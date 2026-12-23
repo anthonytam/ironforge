@@ -652,6 +652,8 @@ name = "ironforge"
 version = "0.2.0"
 dependencies = [
  "dotenv",
+ "fastrand",
+ "httpdate",
  "reqwest",
  "serde",
  "serde_json",

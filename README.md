@@ -240,3 +240,16 @@ Add two Actions repository secrets named `BLIZZARD_CLIENT_ID` and
 `BLIZZARD_CLIENT_SECRET`. The live job runs on main every Monday at 09:17 UTC
 or via **Actions → Ironforge tests → Run workflow** on main. Only the live test
 execution step receives the credentials. Builds and pull request jobs do not.
+
+## Retrying API requests
+
+The default client sends each GET once. Opt in with
+`.retry_policy(ironforge::client::RetryPolicy::exponential())` on the client builder.
+The default exponential policy allows three additional GETs. It uses full jitter,
+starts at 500 ms and caps each delay at 15 seconds. Configure these with
+`max_retries`, `initial_delay` and `max_delay`. Every attempt counts toward the quota.
+
+Connection failures, timeouts while sending, 429 and 5xx responses are eligible.
+If Retry-After exceeds the configured maximum, the client returns the error immediately.
+A 401 can trigger one token refresh within the retry budget. OAuth requests, body
+decoding failures and other client errors are not retried.
