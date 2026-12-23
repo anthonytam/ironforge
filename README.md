@@ -1,5 +1,9 @@
 # Ironforge
-A rust implementation of the [Battle.NET API](https://develop.battle.net/documentation).
+Ironforge is an asynchronous Rust client for the World of Warcraft game data
+and profile APIs on [Battle.net](https://develop.battle.net/documentation).
+
+Start with the [runnable example](examples/README.md) or the
+[migration guide for 0.2 users](MIGRATION.md).
 
 ## Rust support
 
@@ -67,9 +71,16 @@ Shared models such as `world_of_warcraft::types::common::Href` keep their existi
 The old `AuctionTimeLeft` enum re-export remains available without a warning so that
 variant imports continue to compile. Migrate it to `world_of_warcraft::auction_house::types::AuctionTimeLeft` too.
 
+## Handling errors
+
+Use `err.http()` to inspect the final HTTP status, endpoint and optional
+`retry_after` delay without parsing error text. Network and timeout errors
+preserve their transport cause through `std::error::Error::source`.
+For an example see [error handling](MIGRATION.md#review-error-handling).
+
 ## Implemented APIs
 ### General API Features
-- [X] Proper error management
+- [X] Structured HTTP errors and opt-in retries
 - [X] US/EU/KR/TW region API endpoints
 - [X] CN region API endpoints
 - [X] Namespace identification
@@ -79,7 +90,12 @@ variant imports continue to compile. Migrate it to `world_of_warcraft::auction_h
 - [X] CN region endpoint
 ### World of Warcraft API
 <details>
-<summary>52/53 APIs Implemented</summary>
+<summary>Retail resource coverage</summary>
+
+Checked entries indicate resource groups with implemented methods. Some
+groups are partial. For example, the item class index is still missing.
+
+
 Game Data API:
 
 - [X] Achievements
@@ -90,7 +106,7 @@ Game Data API:
 - [X] Creature
 - [X] Guild Crest
 - [X] Heirloom
-- [X] Item
+- [X] Item (partial)
 - [X] Journal
 - [X] Media Search
 - [X] Modified Crafting
@@ -140,53 +156,8 @@ Profile Data API:
 - [X] Guild
 </details>
 
-### World of Warcraft Classic API
-<details>
-<summary>0/23 APIs Implemented</summary>
-Game Data API:
-  
-- [ ] Auction House
-- [ ] Connected Realm
-- [ ] Creature
-- [ ] Guild Crest
-- [ ] Item
-- [ ] Media Search
-- [ ] Playable Class
-- [ ] Playable Race
-- [ ] Power Type
-- [ ] PvP Season
-- [ ] Realm
-- [ ] Region
-- [ ] Wow Token
-      
-Profile Data API:
-- [ ] Account Profile
-- [ ] Character Achievements
-- [ ] Character Appearance
-- [ ] Character Equipment
-- [ ] Character Hunter Pets
-- [ ] Character Media
-- [ ] Character Profile
-- [ ] Character PvP
-- [ ] Character Specializations
-- [ ] Character Statistics
-- [ ] Guild
-</details>
-
-### Diablo III API
-<details>
-<summary>0/8 APIs Implemented</summary>
-</details>
-
-### Hearthstone API
-<details>
-<summary>0/4 APIs Implemented</summary>
-</details>
-
-### StarCraft II API
-<details>
-<summary>0/5 APIs Implemented</summary>
-</details>
+World of Warcraft Classic, Diablo III, Hearthstone and StarCraft II are
+outside the current implementation.
 
 ## Tracing
 
@@ -252,7 +223,8 @@ cargo audit --deny yanked --deny unmaintained
 
 Export `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET` in your shell, then run
 `cargo test --locked --test live_blizzard -- --ignored`. This checks OAuth and public
-US realm, connected realm and achievement data. It reads the process environment
+US realm, connected realm, achievement and specialization data, plus typed
+item and Azerite essence searches. It reads the process environment
 only. A missing credential or failed API call fails the test.
 
 The separate resource tests in the library also support a local, ignored `.env`.
@@ -264,6 +236,7 @@ large auction snapshots. They are excluded from the CI smoke test.
 ### GitHub Actions
 
 Pull requests and pushes to main run the default suite without credentials.
+They also check Rustfmt, the minimum Rust version and the dependency audit.
 Add two Actions repository secrets named `BLIZZARD_CLIENT_ID` and
 `BLIZZARD_CLIENT_SECRET`. The live job runs on main every Monday at 09:17 UTC
 or via **Actions → Ironforge tests → Run workflow** on main. Only the live test

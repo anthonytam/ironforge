@@ -53,6 +53,8 @@ impl fmt::Debug for TransportError {
     }
 }
 
+/// Failures returned by Ironforge. Use [Self::http] for HTTP metadata and
+/// [Self::user_message] for a short description.
 #[derive(Error, Debug, Clone)]
 pub enum BlizzardAPIClientError {
     #[error("Configuration error: {0}")]
@@ -125,6 +127,8 @@ impl BlizzardAPIClientError {
         }
     }
 
+    /// Whether this error category can be transient. This does not enable
+    /// retries or imply that the current request has any retry budget left.
     pub fn is_retryable(&self) -> bool {
         matches!(
             self,
@@ -136,6 +140,7 @@ impl BlizzardAPIClientError {
         )
     }
 
+    /// Describe a failure without including server response bodies.
     pub fn user_message(&self) -> String {
         match self {
             BlizzardAPIClientError::ConfigurationError(msg) => {

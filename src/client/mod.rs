@@ -18,6 +18,8 @@ pub(crate) use request::ApiRequestHelper;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
+/// Authenticated Battle.net client. Clones share the connection pool, OAuth
+/// token cache and request quota. Start with [Self::builder].
 #[derive(Clone)]
 pub struct BlizzardAPIClient {
     #[cfg(test)]
@@ -56,6 +58,7 @@ impl BlizzardAPIClient {
         self.region
     }
 
+    /// Configure credentials, regional defaults, timeouts and request limits.
     pub fn builder() -> BlizzardAPIClientBuilder {
         BlizzardAPIClientBuilder::new()
     }

@@ -11,6 +11,15 @@
 //!     Ok(())
 //! }
 //! ```
+//!
+//! Use [WorldOfWarcraftClient] for resource methods, [SearchQuery] for custom
+//! searches and [ApiResponse] for metadata on Blizzard links. See
+//! [Error::http] for status and retry delays.
+//!
+//! # Migration from 0.2
+//!
+//! See the [migration guide](https://github.com/anthonytam/ironforge/blob/main/MIGRATION.md).
+
 pub mod api_client;
 pub mod types;
 
@@ -32,3 +41,7 @@ pub use world_of_warcraft::{SearchQuery, WorldOfWarcraftClient};
 
 /// The result returned by Ironforge endpoints.
 pub type Result<T> = std::result::Result<T, Error>;
+
+#[cfg(doctest)]
+#[doc = include_str!("../MIGRATION.md")]
+struct MigrationExamples;

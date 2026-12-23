@@ -3,6 +3,9 @@ use super::{RateLimiter, RetryPolicy};
 use std::{sync::Arc, time::Duration};
 use tokio::sync::Mutex;
 use tracing::info;
+
+/// Configure an authenticated client. The default region is US. Omitting the
+/// locale selects the region default. No token is fetched until a request is made.
 pub struct BlizzardAPIClientBuilder {
     retry_policy: RetryPolicy,
     rate_limiter: RateLimiter,
@@ -83,6 +86,11 @@ impl BlizzardAPIClientBuilder {
         self
     }
 
+    /// Build the client without contacting Blizzard.
+    ///
+    /// # Errors
+    /// Returns a configuration error for missing credentials or a client
+    /// initialization error when the HTTP client cannot be configured.
     pub fn build(self) -> Result<BlizzardAPIClient, BlizzardAPIClientError> {
         let client_id = self.client_id.ok_or_else(|| {
             BlizzardAPIClientError::ConfigurationError("Client ID is required".to_string())
