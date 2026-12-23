@@ -9,6 +9,10 @@ use wiremock::{
 };
 
 async fn setup() -> (MockServer, WorldOfWarcraftClient) {
+    setup_with_tokens(1).await
+}
+
+async fn setup_with_tokens(count: u64) -> (MockServer, WorldOfWarcraftClient) {
     let server = MockServer::start().await;
     let mut client = BlizzardAPIClient::builder()
         .client_id("fixture")
@@ -28,7 +32,7 @@ async fn setup() -> (MockServer, WorldOfWarcraftClient) {
             "access_token": "fixture-token", "expires_in": 3600,
             "token_type": "bearer", "sub": "fixture"
         })))
-        .expect(1)
+        .expect(count)
         .mount(&server)
         .await;
     (server, WorldOfWarcraftClient::get(client))
@@ -206,5 +210,42 @@ async fn search_defaults_to_client_locale_and_allows_an_override() {
             })
             .await
             .unwrap();
+    }
+}
+
+#[tokio::test]
+async fn retries_transient_statuses_but_only_refreshes_once() {
+    let (server, mut wow) = setup_with_tokens(2).await;
+    wow.client.retry_policy = super::RetryPolicy::exponential()
+        .max_retries(5)
+        .max_delay(std::time::Duration::ZERO);
+    let endpoint = "/data/wow/item/5";
+    for status in [503, 429, 401, 401] {
+        get(endpoint)
+            .respond_with(ResponseTemplate::new(status).insert_header("Retry-After", "0"))
+            .up_to_n_times(1)
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    assert!(matches!(
+        wow.items().get(5).await,
+        Err(BlizzardAPIClientError::AuthenticationError(_))
+    ));
+}
+
+#[tokio::test]
+async fn retry_budget_is_bounded_and_permanent_failures_are_final() {
+    let (server, mut wow) = setup().await;
+    wow.client.retry_policy = super::RetryPolicy::exponential()
+        .max_retries(2)
+        .initial_delay(std::time::Duration::ZERO);
+    for (id, status, count) in [(1, 500, 3u64), (2, 403, 1), (3, 404, 1), (4, 200, 1)] {
+        get(&format!("/data/wow/item/{id}"))
+            .respond_with(ResponseTemplate::new(status))
+            .expect(count)
+            .mount(&server)
+            .await;
+        assert!(wow.items().get(id).await.is_err());
     }
 }

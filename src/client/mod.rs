@@ -3,6 +3,8 @@ mod auth;
 mod builder;
 mod rate_limit;
 mod request;
+mod retry;
+pub use retry::RetryPolicy;
 #[cfg(test)]
 mod tests;
 pub use rate_limit::RateLimiter;
@@ -22,6 +24,7 @@ pub struct BlizzardAPIClient {
     locale: Locale,
     client_id: String,
     client_secret: String,
+    retry_policy: RetryPolicy,
     rate_limiter: RateLimiter,
     token: Arc<Mutex<Option<auth::Token>>>,
 }

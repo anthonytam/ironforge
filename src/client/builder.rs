@@ -1,9 +1,10 @@
-use super::RateLimiter;
 use super::{BlizzardAPIClient, BlizzardAPIClientError, Locale, Region};
+use super::{RateLimiter, RetryPolicy};
 use std::{sync::Arc, time::Duration};
 use tokio::sync::Mutex;
 use tracing::{Level, info};
 pub struct BlizzardAPIClientBuilder {
+    retry_policy: RetryPolicy,
     rate_limiter: RateLimiter,
     client_id: Option<String>,
     client_secret: Option<String>,
@@ -19,6 +20,7 @@ pub struct BlizzardAPIClientBuilder {
 impl Default for BlizzardAPIClientBuilder {
     fn default() -> Self {
         Self {
+            retry_policy: RetryPolicy::default(),
             rate_limiter: RateLimiter::default(),
             client_id: None,
             client_secret: None,
@@ -36,6 +38,12 @@ impl Default for BlizzardAPIClientBuilder {
 impl BlizzardAPIClientBuilder {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Opt in to bounded retries for authenticated API GETs.
+    pub fn retry_policy(mut self, policy: RetryPolicy) -> Self {
+        self.retry_policy = policy;
+        self
     }
 
     /// Share an application quota with other clients in this process.
@@ -142,6 +150,7 @@ impl BlizzardAPIClientBuilder {
             locale,
             client_id,
             client_secret,
+            retry_policy: self.retry_policy,
             rate_limiter: self.rate_limiter,
             token: Arc::new(Mutex::new(None)),
         })

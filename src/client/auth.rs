@@ -123,6 +123,14 @@ impl BlizzardAPIClient {
         Ok(value)
     }
 
+    // A late 401 must not evict another request's fresh token.
+    pub(super) async fn invalidate_token(&self, rejected: &str) {
+        let mut cached = self.token.lock().await;
+        if cached.as_ref().is_some_and(|token| token.value == rejected) {
+            *cached = None;
+        }
+    }
+
     fn get_token_url(&self) -> Url {
         #[cfg(test)]
         if let Some(origin) = &self.mock_origin {

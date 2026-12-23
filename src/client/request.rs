@@ -103,8 +103,6 @@ impl BlizzardAPIClient {
     ) -> Result<Response, BlizzardAPIClientError> {
         info!("Sending API request to endpoint: {}", api_path);
 
-        let access_token = self.admit_request().await?;
-
         let mut api_url = self.get_api_url();
         api_url.set_path(&api_path);
         api_url.query_pairs_mut().extend_pairs(query);
@@ -114,16 +112,11 @@ impl BlizzardAPIClient {
 
         debug!("Making HTTP request to: {}", api_url);
 
-        let response = self
-            .reqwest_client
-            .get(api_url.as_str())
-            .header(
-                "Battlenet-Namespace",
-                crate::namespace::qualify(namespace.as_ref(), self.region),
-            )
-            .bearer_auth(access_token)
-            .send()
-            .await;
+        let request = self.reqwest_client.get(api_url.as_str()).header(
+            "Battlenet-Namespace",
+            crate::namespace::qualify(namespace.as_ref(), self.region),
+        );
+        let response = self.send_attempts(request).await?;
 
         match response {
             Ok(response) => {
@@ -194,14 +187,8 @@ impl BlizzardAPIClient {
         href: Href,
     ) -> Result<Response, BlizzardAPIClientError> {
         let request_url = self.validated_href(&href)?;
-        let access_token = self.admit_request().await?;
-
-        let response = self
-            .reqwest_client
-            .get(request_url.as_str())
-            .bearer_auth(access_token)
-            .send()
-            .await;
+        let request = self.reqwest_client.get(request_url.as_str());
+        let response = self.send_attempts(request).await?;
 
         match response {
             Ok(response) => {
