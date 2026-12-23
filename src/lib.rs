@@ -25,7 +25,7 @@ pub use namespace::Namespace;
 pub use client::{
     ApiResponse, BlizzardAPIClient, BlizzardAPIClientBuilder, RateLimiter, RetryPolicy,
 };
-pub use error::BlizzardAPIClientError as Error;
+pub use error::{BlizzardAPIClientError as Error, Endpoint, HttpError, TransportError};
 pub use locale::Locale;
 pub use region::Region;
 pub use world_of_warcraft::{SearchQuery, WorldOfWarcraftClient};

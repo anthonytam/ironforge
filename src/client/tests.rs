@@ -172,7 +172,10 @@ async fn authenticated_links_do_not_follow_redirects() {
     };
     assert!(matches!(
         wow.client.get_href_with_metadata::<Value>(href).await,
-        Err(BlizzardAPIClientError::HttpRequestError { status: 302, .. })
+        Err(BlizzardAPIClientError::HttpRequestError(crate::HttpError {
+            status: 302,
+            ..
+        }))
     ));
 }
 
@@ -380,5 +383,58 @@ async fn oauth_errors_do_not_echo_response_bodies() {
         .expect(1)
         .mount(&server)
         .await;
-    assert_safe(&wow.client.access_token().await.unwrap_err());
+    let err = wow.client.access_token().await.unwrap_err();
+    assert_safe(&err);
+    assert_eq!(err.http().unwrap().endpoint, crate::Endpoint::OAuth);
+    assert_eq!(err.http().unwrap().status, 401);
+    assert!(!err.is_retryable());
+}
+
+#[tokio::test]
+async fn final_http_failure_retains_status_endpoint_and_server_delay() {
+    use crate::Endpoint;
+    let (server, mut wow) = setup().await;
+    wow.client.retry_policy = super::RetryPolicy::exponential();
+    get("/data/wow/item/10")
+        .respond_with(ResponseTemplate::new(429).insert_header("Retry-After", "90"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let err = wow.items().get(10).await.unwrap_err();
+    let http = err.http().unwrap();
+    assert_eq!(http.status, 429);
+    assert_eq!(http.endpoint, Endpoint::Api("/data/wow/item/10".into()));
+    assert_eq!(http.retry_after, Some(std::time::Duration::from_secs(90)));
+    assert!(err.is_retryable());
+
+    get("/SENSITIVE_PATH")
+        .respond_with(ResponseTemplate::new(503).insert_header("Retry-After", "invalid"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    wow.client.retry_policy = Default::default();
+    let href = crate::world_of_warcraft::types::common::Href {
+        href: format!("{}/SENSITIVE_PATH?auth=SENSITIVE_QUERY", server.uri()),
+    };
+    let err = wow.get_href_data::<Value>(&href).await.unwrap_err();
+    let http = err.http().unwrap();
+    assert_eq!(http.status, 503);
+    assert_eq!(http.endpoint, Endpoint::Link("/SENSITIVE_PATH".into()));
+    assert_eq!(http.retry_after, None);
+    assert_safe(&err);
+}
+
+#[tokio::test]
+async fn transport_errors_keep_a_source_without_query_strings() {
+    use std::error::Error;
+    let request = reqwest::Client::new()
+        .get("http://127.0.0.1:1/?token=SENSITIVE")
+        .header("invalid", "\n")
+        .send()
+        .await;
+    let err = super::request::checked(request, crate::Endpoint::Link("/".into())).unwrap_err();
+    assert!(err.http().is_none());
+    assert_safe(&err);
+    let cause = err.source().unwrap().source().unwrap();
+    assert!(!format!("{cause:?}").contains("SENSITIVE"));
 }

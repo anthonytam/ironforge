@@ -19,7 +19,7 @@ impl BlizzardAPIClient {
             .basic_auth(&self.client_id, Some(&self.client_secret))
             .send()
             .await;
-        let response = super::request::checked(response, "OAuth")?;
+        let response = super::request::checked(response, crate::error::Endpoint::OAuth)?;
         let token = response
             .json::<BlizzardAccessTokenResponse>()
             .await
