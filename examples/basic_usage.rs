@@ -1,35 +1,30 @@
-use ironforge::{BlizzardAPIClientBuilder, Locale, Region};
+//! Read credentials from the process environment and fetch public game data.
+use ironforge::{BlizzardAPIClient, Region};
+use std::env;
+
+fn credential(name: &str) -> Result<String, String> {
+    env::var(name)
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| format!("Set {name} before running this example"))
+}
 
 #[tokio::main]
-async fn main() {
-    // Create the API client
-    let client = BlizzardAPIClientBuilder::new()
-        .client_id("your_client_id")
-        .client_secret("your_client_secret")
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = BlizzardAPIClient::builder()
+        .client_id(credential("BLIZZARD_CLIENT_ID")?)
+        .client_secret(credential("BLIZZARD_CLIENT_SECRET")?)
         .region(Region::US)
-        .locale(Locale::en_US)
-        .build()
-        .unwrap();
+        .build()?;
+    let wow = client.world_of_warcraft();
 
-    // Create WoW client
-    let wow_client = client.world_of_warcraft();
-
-    // Example: Get achievements index
-    println!("Fetching achievements index...");
-    let achievements = wow_client.achievements().index().await.unwrap();
+    let achievements = wow.achievements().index().await?;
     println!("Found {} achievements", achievements.achievements.len());
 
-    // Example: Get a specific realm
-    println!("Fetching realm information...");
-    let realm = wow_client.realms().get("area-52").await.unwrap();
-    println!("Realm: {} (ID: {})", realm.name, realm.id);
-
-    // Example: Get character profile
-    println!("Fetching character profile...");
-    let character = wow_client
-        .character_profile()
-        .summary("area-52", "CharacterName")
-        .await
-        .unwrap();
-    println!("Character: {} (Level {})", character.name, character.level);
+    let realms = wow.realms().index().await?;
+    if let Some(first) = realms.realms.first() {
+        let realm = wow.realms().get(&first.slug).await?;
+        println!("{} (ID {})", realm.name, realm.id);
+    }
+    Ok(())
 }

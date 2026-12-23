@@ -1,0 +1,91 @@
+# Migrating from Ironforge 0.2
+
+This guide covers changes since the [0.2 code at f012e84](https://github.com/anthonytam/ironforge/tree/f012e84).
+For Git dependencies, check the revision in your application's `Cargo.lock`.
+The version number alone does not identify a Git revision.
+
+## Update your build
+
+Use Rust 1.88 or newer. Ironforge uses edition 2024. Your application can
+keep its own edition. Refresh Ironforge in your application's lockfile and
+check all targets. If Cargo reports a conflict with an older `tower-http`
+0.6 lock, update that package alongside Ironforge. Reqwest 0.13.5 needs at
+least 0.6.8. The library uses Rustls and no longer requires native TLS.
+
+## Switch to resource methods
+
+Build a `BlizzardAPIClient` once and use `client.world_of_warcraft()`. The
+existing `WorldOfWarcraftClient::get(client)` constructor also works.
+[Basic usage](examples/basic_usage.rs) shows a complete application.
+
+| Previous call | Preferred call |
+| --- | --- |
+| `wow.get_realm_index()` | `wow.realms().index()` |
+| `wow.get_realm(slug.to_string())` | `wow.realms().get(slug)` |
+| `wow.get_item(id)` | `wow.items().get(id)` |
+| `wow.get_auctions(id)` | `wow.auction_house().auctions(id)` |
+| `wow.get_commodity_auctions()` | `wow.auction_house().commodities()` |
+
+Move model imports from `world_of_warcraft::types::<resource>` to
+`world_of_warcraft::<resource>::types`. Shared models remain under
+`world_of_warcraft::types::common`. Deprecated resource forwarding methods
+and import aliases are scheduled for removal in v1.0.0. Move enum imports
+too, even if a re-export does not produce a warning.
+
+## Replace removed APIs
+
+- Remove `ApiRequestHelper` imports and calls to `send_request`. Use the typed
+  resource endpoint or `wow.search` for a search document.
+- Replace `send_request_to_href` with `wow.get_href_data::<T>(&href)` for
+  decoded data. For HTTP metadata, call
+  `wow.client.get_href_with_metadata::<T>(href)` and read `data`, `status`
+  and `header("Last-Modified")`. Use links from the configured regional API
+  origin. The client rejects cross-origin links and does not follow redirects.
+- Remove `enable_tracing` and `tracing_level` from the builder. Configure
+  filtering in your [application subscriber](README.md#tracing).
+
+## Review error handling
+
+Use `ironforge::Error` or the existing `BlizzardAPIClientError` name.
+HTTP variants now carry `HttpError` instead of strings or named fields.
+Use `err.http()` to inspect any HTTP failure, including OAuth failures.
+
+```rust
+fn report(err: &ironforge::Error) {
+    if let Some(http) = err.http() {
+        eprintln!("{} returned HTTP {}", http.endpoint, http.status);
+        if let Some(delay) = http.retry_after {
+            eprintln!("Server requested a wait of {delay:?}");
+        }
+    } else {
+        eprintln!("{}", err.user_message());
+    }
+}
+```
+
+`Endpoint::Api(path)` and `Endpoint::Link(path)` contain paths without query
+strings. Paths can identify players. Prefer the endpoint's Display output
+for logs. Network and timeout variants carry `TransportError`. Use
+`std::error::Error::source` for the underlying transport cause. Avoid
+matching error text or depending on response bodies in diagnostics.
+
+Retries are opt-in. Configure `RetryPolicy::exponential()` on the builder if
+you want bounded retries. Clones share the token cache and rate limiter.
+For separate clients using the same application, pass clones of one
+`RateLimiter` to their builders. Limits are local to the process.
+
+## Review response fields
+
+| Area | Change to check |
+| --- | --- |
+| Item search | `quality` and `inventory_type` are optional categories. Read `type_value` and look up the display name with `name.get("en_US")`. |
+| Azerite essence search | Each allowed specialization has an ID and localized names. Only detail responses require a link. |
+| Search pages | Both `result_count` and `result_count_capped` can be absent. Treat missing counts as unknown. |
+| Realm and journal search | Read localized names under `hit.data`. A journal instance can omit its name. |
+| Mount and media search | Mount sources can be absent. Missing media assets decode to an empty list. |
+| Specializations | Read `character_specializations` and `pet_specializations` separately. Detail media links are under `media.key.href`. |
+| Character profiles | Appearance choice names and character media file IDs can be absent. Review field access on the canonical profile models. |
+
+Old type aliases preserve import paths, but changes to fields and shared type
+identities can affect struct literals, pattern matches and trait implementations.
+Run `cargo check --all-targets` and your integration tests after migrating.

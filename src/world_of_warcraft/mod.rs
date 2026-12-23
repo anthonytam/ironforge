@@ -80,6 +80,8 @@ pub mod title;
 pub mod toy;
 pub mod wow_token;
 
+/// Typed WoW resources sharing an authenticated [BlizzardAPIClient].
+/// Obtain this view with [BlizzardAPIClient::world_of_warcraft].
 #[derive(Clone)]
 pub struct WorldOfWarcraftClient {
     pub client: BlizzardAPIClient,
@@ -91,6 +93,8 @@ impl WorldOfWarcraftClient {
         WorldOfWarcraftClient { client }
     }
 
+    /// Request a Blizzard link and parse the Last-Modified header.
+    /// This sends a GET even when the resource has not changed.
     #[instrument(skip_all)]
     pub async fn get_last_update(
         &self,
@@ -110,6 +114,8 @@ impl WorldOfWarcraftClient {
         })
     }
 
+    /// Follow a link on the configured API origin and decode JSON as `T`.
+    /// Use [BlizzardAPIClient::get_href_with_metadata] to inspect headers too.
     #[instrument(skip_all)]
     pub async fn get_href_data<T: for<'de> Deserialize<'de>>(
         &self,

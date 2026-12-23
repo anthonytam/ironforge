@@ -1,29 +1,18 @@
-# Ironforge Examples
+# Running the Ironforge example
 
-This directory contains examples demonstrating how to use the Ironforge library.
+The [basic example](basic_usage.rs) fetches the US achievement index, then
+looks up a realm by the slug returned in the realm index. It only reads public
+game data. You do not need a character or a guild.
 
-## Examples
+Use Rust 1.88 or newer. Set `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET`
+in the process environment with your Battle.net application credentials. The
+example reads those variables directly and does not load a `.env` file.
 
-### `basic_usage.rs`
-A simple example showing how to:
-- Initialize the Blizzard API client
-- Make basic API calls (achievements, realm info, character profile)
+From the repository root, run
 
-### Running Examples
-
-To run an example:
-
-```bash
-# Set your Blizzard API credentials
-export BLIZZARD_CLIENT_ID="your_client_id"
-export BLIZZARD_CLIENT_SECRET="your_client_secret"
-
-# Run the basic usage example
-cargo run --example basic_usage
+```sh
+cargo run --locked --example basic_usage
 ```
 
-### Prerequisites
-
-1. A Blizzard Developer Account with API credentials
-2. The `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET` environment variables set
-3. Rust and Cargo installed
+A missing or blank variable stops the example before authentication and
+prints the name of the variable to set. Never commit credentials.
