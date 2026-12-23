@@ -30,12 +30,7 @@ pub struct AchievementsIndex {
     pub achievements: Vec<AchievementSummary>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct AchievementSummary {
-    pub key: Href,
-    pub name: String,
-    pub id: u32,
-}
+pub use super::common::ResourceReference as AchievementSummary;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Achievement {

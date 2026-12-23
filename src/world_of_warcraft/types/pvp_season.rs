@@ -109,10 +109,7 @@ pub struct FactionType {
     pub faction_type: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct Key {
-    pub href: String,
-}
+pub use super::common::Href as Key;
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct LeaderboardSummary {
@@ -121,12 +118,7 @@ pub struct LeaderboardSummary {
     pub id: u32,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct AchievementSummary {
-    pub key: Key,
-    pub name: String,
-    pub id: u32,
-}
+pub use super::common::ResourceReference as AchievementSummary;
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Faction {
@@ -134,9 +126,4 @@ pub struct Faction {
     pub id: u32,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct SpecializationSummary {
-    pub key: Key,
-    pub name: String,
-    pub id: u32,
-}
+pub use super::common::ResourceReference as SpecializationSummary;

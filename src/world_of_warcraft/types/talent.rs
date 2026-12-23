@@ -105,12 +105,7 @@ pub struct NodeType {
     pub node_type: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct ClassSummary {
-    pub key: Key,
-    pub name: String,
-    pub id: u32,
-}
+pub use super::common::ResourceReference as ClassSummary;
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct RankDescription {
@@ -206,24 +201,11 @@ pub struct MediaLink {
     pub href: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct Key {
-    pub href: String,
-}
+pub use super::common::Href as Key;
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct TalentSummary {
-    pub key: Key,
-    pub name: String,
-    pub id: u32,
-}
+pub use super::common::ResourceReference as TalentSummary;
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct SpecializationSummary {
-    pub key: Key,
-    pub name: String,
-    pub id: u32,
-}
+pub use super::common::ResourceReference as SpecializationSummary;
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct SpellSummary {

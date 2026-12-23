@@ -18,7 +18,4 @@ pub struct PowerTypeSummary {
     pub id: u32,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct Key {
-    pub href: String,
-}
+pub use super::common::Href as Key;

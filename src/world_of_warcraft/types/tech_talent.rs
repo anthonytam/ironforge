@@ -52,29 +52,10 @@ pub struct TalentTree {
     pub name: Option<String>,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct Key {
-    pub href: String,
-}
+pub use super::common::Href as Key;
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct TalentSummary {
-    pub key: Key,
-    pub name: String,
-    pub id: u32,
-}
+pub use super::common::ResourceReference as TalentSummary;
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct MediaAsset {
-    #[serde(rename = "file_data_id")]
-    pub file_data_id: u32,
-    pub key: String,
-    pub value: String,
-}
+pub use super::common::MediaAsset;
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct ClassSummary {
-    pub key: Key,
-    pub name: String,
-    pub id: u32,
-}
+pub use super::common::ResourceReference as ClassSummary;

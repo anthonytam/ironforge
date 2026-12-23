@@ -35,3 +35,19 @@ pub struct SearchResponse<T> {
     pub result_count: u32,
     pub results: Vec<T>,
 }
+
+/// A named resource linked by an API document.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResourceReference {
+    pub key: Href,
+    pub name: String,
+    pub id: u32,
+}
+
+/// A media asset with a required file data ID.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MediaAsset {
+    pub file_data_id: u32,
+    pub key: String,
+    pub value: String,
+}

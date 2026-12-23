@@ -53,10 +53,7 @@ pub struct Tier {
     pub name: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct Key {
-    pub href: String,
-}
+pub use super::common::Href as Key;
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct FactionSummary {
