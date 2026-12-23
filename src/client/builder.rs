@@ -113,10 +113,10 @@ impl BlizzardAPIClientBuilder {
             client_builder = client_builder.pool_max_idle_per_host(pool_size);
         }
 
-        let reqwest_client = client_builder.build().map_err(|e| {
-            BlizzardAPIClientError::ClientInitializationError(format!(
-                "Failed to build HTTP client: {e}"
-            ))
+        let reqwest_client = client_builder.build().map_err(|_| {
+            BlizzardAPIClientError::ClientInitializationError(
+                "Invalid HTTP client configuration".into(),
+            )
         })?;
 
         info!(

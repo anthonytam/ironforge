@@ -1,7 +1,7 @@
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClient, BlizzardAPIClientError};
 use serde::Deserialize;
 use time::{OffsetDateTime, format_description::well_known::Rfc2822};
-use tracing::{debug, error, info, instrument};
+use tracing::{info, instrument};
 use types::common::Href;
 
 // Accessors borrow the authenticated client. Endpoint implementations live
@@ -91,61 +91,31 @@ impl WorldOfWarcraftClient {
         WorldOfWarcraftClient { client }
     }
 
-    #[instrument(skip(self), fields(href = %href.href), level = "info")]
+    #[instrument(skip_all)]
     pub async fn get_last_update(
         &self,
         href: Href,
     ) -> Result<OffsetDateTime, BlizzardAPIClientError> {
-        info!("Getting last update time for HREF: {}", href.href);
-
-        let response = self.client.send_href(href.clone()).await?;
-
-        debug!("Extracting Last-Modified header from response");
-        let last_modified_string = response
+        let response = self.client.send_href(href).await?;
+        let value = response
             .headers()
             .get("Last-Modified")
-            .ok_or_else(|| {
-                BlizzardAPIClientError::MissingHeaderError(
-                    "Last-Modified header not found in response".to_string(),
-                )
-            })?
+            .ok_or_else(|| BlizzardAPIClientError::MissingHeaderError("Last-Modified".into()))?
             .to_str()
-            .map_err(|e| {
-                BlizzardAPIClientError::DeserializationError(format!(
-                    "Failed to decode Last-Modified header: {e}"
-                ))
+            .map_err(|_| {
+                BlizzardAPIClientError::DeserializationError("Invalid Last-Modified header".into())
             })?;
-
-        debug!("Parsing Last-Modified date: {}", last_modified_string);
-
-        let result = OffsetDateTime::parse(last_modified_string, &Rfc2822).map_err(|e| {
-            BlizzardAPIClientError::DateParsingError(format!(
-                "Failed to parse Last-Modified date '{last_modified_string}': {e}"
-            ))
-        });
-
-        match &result {
-            Ok(datetime) => info!("Successfully parsed last update time: {}", datetime),
-            Err(e) => error!("Failed to parse last update time: {:?}", e),
-        }
-
-        result
+        OffsetDateTime::parse(value, &Rfc2822).map_err(|_| {
+            BlizzardAPIClientError::DateParsingError("Invalid Last-Modified date".into())
+        })
     }
 
-    #[instrument(skip(self), fields(href = %href.href), level = "info")]
+    #[instrument(skip_all)]
     pub async fn get_href_data<T: for<'de> Deserialize<'de>>(
         &self,
         href: &Href,
     ) -> Result<T, BlizzardAPIClientError> {
-        info!("Getting HREF data for: {}", href.href);
-        let result = self.client.request_href_and_deserialize(href.clone()).await;
-
-        match &result {
-            Ok(_) => info!("Successfully retrieved HREF data for: {}", href.href),
-            Err(e) => error!("Failed to retrieve HREF data for {}: {:?}", href.href, e),
-        }
-
-        result
+        self.client.request_href_and_deserialize(href.clone()).await
     }
 }
 

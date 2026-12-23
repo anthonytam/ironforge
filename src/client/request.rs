@@ -2,7 +2,7 @@ use super::{BlizzardAPIClient, BlizzardAPIClientError, Region};
 use crate::world_of_warcraft::types::common::Href;
 use reqwest::Response;
 use serde::Deserialize;
-use tracing::{debug, error, info, instrument, warn};
+use tracing::{debug, instrument, warn};
 use url::Url;
 pub(crate) trait ApiRequestHelper {
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
@@ -18,72 +18,67 @@ pub(crate) trait ApiRequestHelper {
 }
 
 impl ApiRequestHelper for BlizzardAPIClient {
-    #[instrument(skip(self, namespace), fields(endpoint = %api_path, namespace = %namespace.as_ref()), level = "info")]
+    #[instrument(skip_all)]
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         api_path: String,
         namespace: impl AsRef<str>,
     ) -> Result<T, BlizzardAPIClientError> {
-        info!(
-            "Requesting and deserializing data from endpoint: {}",
-            api_path
-        );
-
-        let response = self
-            .send_with_query(api_path.clone(), namespace, &[])
-            .await?;
-
-        debug!("Deserializing response from endpoint: {}", api_path);
-        let result = response.json::<T>().await.map_err(|e| {
-            BlizzardAPIClientError::DeserializationError(format!(
-                "Failed to deserialize response from {api_path}: {e}"
-            ))
-        });
-
-        match &result {
-            Ok(_) => info!(
-                "Successfully deserialized response from endpoint: {}",
-                api_path
-            ),
-            Err(e) => error!(
-                "Failed to deserialize response from endpoint {}: {:?}",
-                api_path, e
-            ),
-        }
-
-        result
+        decode_json(self.send_with_query(api_path, namespace, &[]).await?).await
     }
 
-    #[instrument(skip(self), fields(href = %href.href), level = "info")]
+    #[instrument(skip_all)]
     async fn request_href_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         href: Href,
     ) -> Result<T, BlizzardAPIClientError> {
-        info!("Requesting and deserializing data from HREF: {}", href.href);
-
-        let response = self.send_href(href.clone()).await?;
-
-        debug!("Deserializing response from HREF: {}", href.href);
-        let result = response.json::<T>().await.map_err(|e| {
-            BlizzardAPIClientError::DeserializationError(format!(
-                "Failed to deserialize response from href {}: {}",
-                href.href, e
-            ))
-        });
-
-        match &result {
-            Ok(_) => info!(
-                "Successfully deserialized response from HREF: {}",
-                href.href
-            ),
-            Err(e) => error!(
-                "Failed to deserialize response from HREF {}: {:?}",
-                href.href, e
-            ),
-        }
-
-        result
+        decode_json(self.send_href(href).await?).await
     }
+}
+
+// JSON errors can include input values. Keep server-controlled text out of diagnostics.
+pub(crate) async fn decode_json<T: serde::de::DeserializeOwned>(
+    response: Response,
+) -> crate::Result<T> {
+    response
+        .json()
+        .await
+        .map_err(|_| BlizzardAPIClientError::DeserializationError("Invalid API response".into()))
+}
+
+// Avoid logging request URLs, headers, transport errors or response bodies.
+pub(super) fn checked(
+    result: reqwest::Result<Response>,
+    endpoint: &'static str,
+) -> crate::Result<Response> {
+    use BlizzardAPIClientError::*;
+    let response = result.map_err(|err| {
+        if err.is_timeout() {
+            RequestTimeoutError(endpoint.into())
+        } else {
+            NetworkError(endpoint.into())
+        }
+    })?;
+    let status = response.status();
+    debug!(endpoint, status = status.as_u16(), "Received response");
+    if status.is_success() {
+        return Ok(response);
+    }
+    let status = status.as_u16();
+    warn!(endpoint, status, "Request failed");
+    let message = format!("{endpoint} returned HTTP {status}");
+    Err(match status {
+        401 | 403 => AuthenticationError(message),
+        404 => EndpointNotFoundError(endpoint.into()),
+        429 => RateLimitError(message),
+        503 => ServiceUnavailableError(message),
+        500..=599 => ApiInternalError(message),
+        _ => HttpRequestError {
+            status,
+            message,
+            endpoint: endpoint.into(),
+        },
+    })
 }
 
 impl BlizzardAPIClient {
@@ -93,164 +88,24 @@ impl BlizzardAPIClient {
         namespace: impl AsRef<str>,
         query: &[(String, String)],
     ) -> Result<Response, BlizzardAPIClientError> {
-        info!("Sending API request to endpoint: {}", api_path);
-
-        let mut api_url = self.get_api_url();
-        api_url.set_path(&api_path);
-        api_url.query_pairs_mut().extend_pairs(query);
-        api_url
-            .query_pairs_mut()
+        let mut url = self.get_api_url();
+        url.set_path(&api_path);
+        url.query_pairs_mut()
+            .extend_pairs(query)
             .append_pair("locale", &self.locale.to_string());
-
-        debug!("Making HTTP request to: {}", api_url);
-
-        let request = self.reqwest_client.get(api_url.as_str()).header(
+        let request = self.reqwest_client.get(url).header(
             "Battlenet-Namespace",
             crate::namespace::qualify(namespace.as_ref(), self.region),
         );
-        let response = self.send_attempts(request).await?;
-
-        match response {
-            Ok(response) => {
-                let status = response.status();
-                debug!("Received response with status: {}", status);
-
-                if !response.status().is_success() {
-                    let status = response.status().as_u16();
-                    let error_text = response
-                        .text()
-                        .await
-                        .unwrap_or_else(|_| "Unknown error".to_string());
-
-                    warn!("API request failed with status {}: {}", status, error_text);
-
-                    return match status {
-                        401 => Err(BlizzardAPIClientError::AuthenticationError(format!(
-                            "Invalid or expired access token for endpoint {api_path}: {error_text}"
-                        ))),
-                        403 => Err(BlizzardAPIClientError::AuthenticationError(format!(
-                            "Access forbidden for endpoint {api_path}: {error_text}"
-                        ))),
-                        404 => Err(BlizzardAPIClientError::EndpointNotFoundError(api_path)),
-                        429 => Err(BlizzardAPIClientError::RateLimitError(format!(
-                            "Rate limited for endpoint {api_path}: {error_text}"
-                        ))),
-                        503 => Err(BlizzardAPIClientError::ServiceUnavailableError(format!(
-                            "Blizzard API service unavailable for endpoint {api_path}: {error_text}"
-                        ))),
-                        500..=599 => Err(BlizzardAPIClientError::ApiInternalError(format!(
-                            "Blizzard API internal error for endpoint {api_path}: {error_text}"
-                        ))),
-                        _ => Err(BlizzardAPIClientError::HttpRequestError {
-                            status,
-                            message: error_text,
-                            endpoint: api_path,
-                        }),
-                    };
-                }
-
-                info!("API request completed successfully with status: {}", status);
-                Ok(response)
-            }
-            Err(e) => {
-                if e.is_timeout() {
-                    warn!("Request timeout for endpoint {}: {}", api_path, e);
-                    Err(BlizzardAPIClientError::RequestTimeoutError(format!(
-                        "Request timeout for endpoint {api_path}: {e}"
-                    )))
-                } else if e.is_connect() {
-                    error!("Network error for endpoint {}: {}", api_path, e);
-                    Err(BlizzardAPIClientError::NetworkError(format!(
-                        "Network error for endpoint {api_path}: {e}"
-                    )))
-                } else {
-                    error!("Request failed for endpoint {}: {}", api_path, e);
-                    Err(BlizzardAPIClientError::NetworkError(format!(
-                        "Request failed for endpoint {api_path}: {e}"
-                    )))
-                }
-            }
-        }
+        checked(self.send_attempts(request).await?, "API")
     }
 
-    #[instrument(skip(self), fields(href = %href.href), level = "info")]
     pub(crate) async fn send_href(&self, href: Href) -> Result<Response, BlizzardAPIClientError> {
-        let request_url = self.validated_href(&href)?;
-        let request = self.reqwest_client.get(request_url.as_str());
-        let response = self.send_attempts(request).await?;
-
-        match response {
-            Ok(response) => {
-                let status = response.status();
-                debug!("Received HREF response with status: {}", status);
-
-                if !response.status().is_success() {
-                    let status = response.status().as_u16();
-                    let error_text = response
-                        .text()
-                        .await
-                        .unwrap_or_else(|_| "Unknown error".to_string());
-
-                    warn!("HREF request failed with status {}: {}", status, error_text);
-
-                    return match status {
-                        401 => Err(BlizzardAPIClientError::AuthenticationError(format!(
-                            "Invalid or expired access token for href {}: {}",
-                            href.href, error_text
-                        ))),
-                        403 => Err(BlizzardAPIClientError::AuthenticationError(format!(
-                            "Access forbidden for href {}: {}",
-                            href.href, error_text
-                        ))),
-                        404 => Err(BlizzardAPIClientError::EndpointNotFoundError(href.href)),
-                        429 => Err(BlizzardAPIClientError::RateLimitError(format!(
-                            "Rate limited for href {}: {}",
-                            href.href, error_text
-                        ))),
-                        503 => Err(BlizzardAPIClientError::ServiceUnavailableError(format!(
-                            "Blizzard API service unavailable for href {}: {}",
-                            href.href, error_text
-                        ))),
-                        500..=599 => Err(BlizzardAPIClientError::ApiInternalError(format!(
-                            "Blizzard API internal error for href {}: {}",
-                            href.href, error_text
-                        ))),
-                        _ => Err(BlizzardAPIClientError::HttpRequestError {
-                            status,
-                            message: error_text,
-                            endpoint: href.href,
-                        }),
-                    };
-                }
-
-                info!(
-                    "HREF request completed successfully with status: {}",
-                    status
-                );
-                Ok(response)
-            }
-            Err(e) => {
-                if e.is_timeout() {
-                    warn!("Request timeout for href {}: {}", href.href, e);
-                    Err(BlizzardAPIClientError::RequestTimeoutError(format!(
-                        "Request timeout for href {}: {}",
-                        href.href, e
-                    )))
-                } else if e.is_connect() {
-                    error!("Network error for href {}: {}", href.href, e);
-                    Err(BlizzardAPIClientError::NetworkError(format!(
-                        "Network error for href {}: {}",
-                        href.href, e
-                    )))
-                } else {
-                    error!("Request failed for href {}: {}", href.href, e);
-                    Err(BlizzardAPIClientError::NetworkError(format!(
-                        "Request failed for href {}: {}",
-                        href.href, e
-                    )))
-                }
-            }
-        }
+        let url = self.validated_href(&href)?;
+        checked(
+            self.send_attempts(self.reqwest_client.get(url)).await?,
+            "API link",
+        )
     }
 
     // Validate before spending quota, fetching credentials or sending a request.

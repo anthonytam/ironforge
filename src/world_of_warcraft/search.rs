@@ -61,10 +61,6 @@ impl WorldOfWarcraftClient {
             .client
             .send_with_query(path, namespace, &query.0)
             .await?;
-        response.json().await.map_err(|err| {
-            BlizzardAPIClientError::DeserializationError(format!(
-                "Failed to deserialize {document} search results: {err}"
-            ))
-        })
+        crate::client::decode_json(response).await
     }
 }
