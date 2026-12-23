@@ -64,3 +64,9 @@ run `cargo run --locked --example basic_usage`.
 [Open an issue](https://github.com/anthonytam/ironforge/issues) to report a
 bug or request an endpoint. For pull requests, see the
 [contributing guide](https://github.com/anthonytam/ironforge/blob/main/CONTRIBUTING.md).
+
+## License
+
+Ironforge is licensed under the [GNU Lesser General Public License v3.0 only](https://github.com/anthonytam/ironforge/blob/main/LICENSE)
+(`LGPL-3.0-only`). The [GNU GPL v3 text](https://github.com/anthonytam/ironforge/blob/main/COPYING)
+is included in `COPYING` as part of the LGPL terms.

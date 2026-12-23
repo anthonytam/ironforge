@@ -4,6 +4,7 @@
 
 - Renamed the Cargo package to `ironforge-bnet` for crates.io. Rust imports
   still use `ironforge`. See the [Git dependency update](MIGRATION.md#package-rename-in-031).
+- Declared `LGPL-3.0-only` in Cargo metadata and included both license texts in the crate.
 
 ## [0.3.0](https://github.com/anthonytam/ironforge/releases/tag/v0.3.0) — 2026-12-23
 

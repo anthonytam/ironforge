@@ -6,7 +6,7 @@ rust-version = "1.88"
 description = "Async Rust client for Blizzard’s Battle.net APIs, including World of Warcraft game data and profiles"
 repository = "https://github.com/anthonytam/ironforge"
 readme = "README.md"
-license-file = "LICENSE"
+license = "LGPL-3.0-only"
 keywords = ["blizzard", "battlenet", "wow", "warcraft", "api"]
 categories = ["api-bindings", "asynchronous"]
 include = [
@@ -18,6 +18,7 @@ include = [
     "/docs/coverage.md",
     "/CHANGELOG.md",
     "/CONTRIBUTING.md",
+    "/COPYING",
     "/LICENSE",
     "/MIGRATION.md",
     "/README.md",
