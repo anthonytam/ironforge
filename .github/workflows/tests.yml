@@ -66,6 +66,12 @@ jobs:
           cache-bin: false
       - run: cargo +stable check --locked --all-targets
       - run: cargo +stable test --locked
+      - name: Build public documentation
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo +stable doc --locked --no-deps
+      - name: Build and verify the crate archive
+        run: cargo +stable package --locked
 
   live:
     needs: offline
