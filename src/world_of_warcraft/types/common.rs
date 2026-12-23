@@ -27,12 +27,19 @@ pub struct TypeNode {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SearchResponse<T> {
     pub page: u32,
+    #[serde(alias = "page_size")]
     pub page_size: u32,
+    #[serde(alias = "max_page_size")]
     pub max_page_size: u32,
+    #[serde(alias = "page_count")]
     pub page_count: u32,
-    pub result_count: u32,
+    #[serde(alias = "result_count")]
+    pub result_count: Option<u32>,
+    #[serde(alias = "result_count_capped")]
+    pub result_count_capped: Option<bool>,
     pub results: Vec<T>,
 }
 

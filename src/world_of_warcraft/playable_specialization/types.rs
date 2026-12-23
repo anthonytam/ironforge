@@ -8,7 +8,13 @@ pub struct PlayableSpecializationResponse {
     pub name: String,
     pub gender_description: PlayableSpecializationGenderDescription,
     pub playable_class: PlayableSpecializationClass,
-    pub media: Href,
+    pub media: PlayableSpecializationMediaReference,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct PlayableSpecializationMediaReference {
+    pub key: Href,
+    pub id: u32,
 }
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PlayableSpecializationIndexResponse {
