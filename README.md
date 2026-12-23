@@ -7,7 +7,7 @@ handles authentication, token refresh and rate limiting.
 
 ## Installation
 
-The Cargo package is `ironforge-bnet`. In Rust, import it as `ironforge`.
+Install [`ironforge-bnet`](https://crates.io/crates/ironforge-bnet) and import it as `ironforge` in Rust.
 The example uses Tokio. Add both under `[dependencies]` in your `Cargo.toml`.
 
 ```toml
@@ -15,8 +15,7 @@ ironforge-bnet = "0.3.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-To use the Git version, including before the first crates.io release, replace
-the `ironforge-bnet` line with this dependency.
+To follow development on GitHub, replace the `ironforge-bnet` line with this dependency.
 
 ```toml
 ironforge-bnet = { git = "https://github.com/Nullpoint-Inc/ironforge" }

@@ -53,14 +53,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      # Trusted Publishing is available only after the first upload.
       - name: Authenticate with crates.io using GitHub OIDC
         id: auth
-        if: github.event.release.tag_name != 'v0.3.1'
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
       - name: Publish the verified release
         env:
-          CARGO_REGISTRY_TOKEN: ${{ github.event.release.tag_name == 'v0.3.1' && secrets.CRATES_IO_INITIAL_TOKEN || steps.auth.outputs.token }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |
           if [[ -z "$CARGO_REGISTRY_TOKEN" ]]; then
             echo "::error::Missing crates.io credentials. See the release instructions in CONTRIBUTING.md."
