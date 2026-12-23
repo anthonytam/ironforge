@@ -114,3 +114,39 @@ fn media_and_mount_searches_accept_sparse_entries() {
         from_value(json!({"id":1,"creature_displays":[{"id":3}]})).unwrap();
     assert!(mount.source.is_none());
 }
+
+#[test]
+fn item_search_uses_localized_categories() {
+    use ironforge::world_of_warcraft::item::types::ItemSearchData;
+    let mut data = json!({
+        "id":1,"level":10,"is_equippable":true,"is_stackable":false,
+        "max_count":1,"purchase_price":50,"sell_price":1,"purchase_quantity":1,"required_level":1,
+        "quality":{"type":"RARE","name":{"en_US":"Rare","de_DE":"Selten"}},
+        "inventory_type":{"type":"HEAD","name":{"en_US":"Head"}}
+    });
+    let item: ItemSearchData = from_value(data.clone()).unwrap();
+    let quality = item.quality.unwrap();
+    assert_eq!(quality.type_value, "RARE");
+    assert_eq!(quality.name["de_DE"], "Selten");
+    assert_eq!(item.inventory_type.unwrap().name["en_US"], "Head");
+    data.as_object_mut().unwrap().remove("quality");
+    data["inventory_type"] = json!(null);
+    let sparse: ItemSearchData = from_value(data).unwrap();
+    assert!(sparse.quality.is_none() && sparse.inventory_type.is_none());
+}
+
+#[test]
+fn essence_search_and_detail_have_distinct_specializations() {
+    use ironforge::world_of_warcraft::azerite_essence::types::{
+        AzeriteEssenceSearchData, AzeriteEssenceSpecialization,
+    };
+    let data: AzeriteEssenceSearchData = from_value(json!({
+        "allowed_specializations":[{"id":65,"name":{"en_US":"Holy"}}]
+    }))
+    .unwrap();
+    let detail: AzeriteEssenceSpecialization = from_value(json!({
+        "id":65,"name":"Holy","key":{"href":"https://example.invalid/spec"}
+    }))
+    .unwrap();
+    assert_eq!(data.allowed_specializations[0].name["en_US"], detail.name);
+}

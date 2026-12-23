@@ -252,7 +252,7 @@ pub struct ItemSearchResponseItem {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ItemSearchData {
     pub id: u32,
-    pub inventory_type: Option<String>,
+    pub inventory_type: Option<ItemSearchCategory>,
     pub is_equippable: bool,
     pub is_stackable: bool,
     pub item_class: Option<ItemSearchClass>,
@@ -263,7 +263,7 @@ pub struct ItemSearchData {
     pub name: Option<std::collections::HashMap<String, String>>,
     pub purchase_price: u32,
     pub purchase_quantity: u32,
-    pub quality: Option<String>,
+    pub quality: Option<ItemSearchCategory>,
     pub required_level: u32,
     pub sell_price: u32,
 }
@@ -283,4 +283,12 @@ pub struct ItemSearchSubclass {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ItemSearchMedia {
     pub id: u32,
+}
+
+/// Item search results include category names keyed by locale.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemSearchCategory {
+    #[serde(rename = "type")]
+    pub type_value: String,
+    pub name: std::collections::HashMap<String, String>,
 }
