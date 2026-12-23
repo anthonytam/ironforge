@@ -12,6 +12,27 @@ permissions:
   contents: read
 
 jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify and install cargo-audit
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: "0.23.0"
+          SHA256: b77993532b253fcbf550996d7716465ec3d734d4e74e7f87bfb65a19add0fb59
+        run: |
+          archive="cargo-audit-x86_64-unknown-linux-gnu-v$VERSION"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/RustSec/rustsec/releases/download/cargo-audit/v$VERSION/$archive.tgz" -o audit.tgz
+          echo "$SHA256  audit.tgz" | sha256sum --check
+          tar -xzf audit.tgz --strip-components=1 "$archive/cargo-audit"
+      - name: Check for vulnerabilities, yanked crates and unmaintained crates
+        run: '"$RUNNER_TEMP/cargo-audit" audit --deny yanked --deny unmaintained'
+
   offline:
     runs-on: ubuntu-latest
     timeout-minutes: 20
