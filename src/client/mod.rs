@@ -3,6 +3,7 @@ mod auth;
 mod builder;
 mod rate_limit;
 mod request;
+pub(crate) use request::decode_json;
 mod response;
 pub use response::ApiResponse;
 mod retry;
@@ -17,7 +18,7 @@ pub(crate) use request::ApiRequestHelper;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct BlizzardAPIClient {
     #[cfg(test)]
     mock_origin: Option<url::Url>,
@@ -29,6 +30,16 @@ pub struct BlizzardAPIClient {
     retry_policy: RetryPolicy,
     rate_limiter: RateLimiter,
     token: Arc<Mutex<Option<auth::Token>>>,
+}
+
+// Never format credentials, the HTTP client, or the shared token cache.
+impl std::fmt::Debug for BlizzardAPIClient {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BlizzardAPIClient")
+            .field("region", &self.region)
+            .field("locale", &self.locale)
+            .finish_non_exhaustive()
+    }
 }
 
 impl BlizzardAPIClient {

@@ -322,3 +322,63 @@ async fn metadata_requests_preserve_http_and_json_errors() {
         Err(BlizzardAPIClientError::DeserializationError(_))
     ));
 }
+
+fn assert_safe(err: &BlizzardAPIClientError) {
+    for text in [format!("{err:?}"), err.to_string(), err.user_message()] {
+        assert!(
+            !text.contains("SENSITIVE"),
+            "diagnostic leaked request or response data"
+        );
+    }
+}
+
+#[tokio::test]
+async fn diagnostics_omit_credentials_even_after_authentication() {
+    let (server, wow) = setup().await;
+    wow.client.access_token().await.unwrap();
+    let debug = format!("{:#?}", wow.client.clone());
+    assert!(debug.contains("region"));
+    assert!(!debug.contains("fixture"));
+    assert!(!debug.contains("secret"));
+
+    get("/error")
+        .respond_with(ResponseTemplate::new(400).set_body_string("SENSITIVE_BODY"))
+        .mount(&server)
+        .await;
+    get("/ok")
+        .respond_with(
+            ResponseTemplate::new(200)
+                .insert_header("x-test", "SENSITIVE_HEADER")
+                .set_body_json(json!("SENSITIVE_DATA")),
+        )
+        .mount(&server)
+        .await;
+    let link = |path: &str| crate::world_of_warcraft::types::common::Href {
+        href: format!("{}/{path}?access_token=SENSITIVE_QUERY", server.uri()),
+    };
+    assert_safe(
+        &wow.get_href_data::<Value>(&link("error"))
+            .await
+            .unwrap_err(),
+    );
+    assert_safe(&wow.get_href_data::<u64>(&link("ok")).await.unwrap_err());
+    let response = wow
+        .client
+        .get_href_with_metadata::<String>(link("ok"))
+        .await
+        .unwrap();
+    assert_eq!(response.header("x-test"), Some("SENSITIVE_HEADER"));
+    assert!(!format!("{response:?}").contains("SENSITIVE"));
+}
+
+#[tokio::test]
+async fn oauth_errors_do_not_echo_response_bodies() {
+    let (server, wow) = setup_with_tokens(0).await;
+    server.reset().await;
+    Mock::given(path("/token"))
+        .respond_with(ResponseTemplate::new(401).set_body_string("SENSITIVE_OAUTH"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    assert_safe(&wow.client.access_token().await.unwrap_err());
+}

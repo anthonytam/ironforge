@@ -1,15 +1,22 @@
 //! Typed JSON responses for callers that need HTTP metadata.
-use super::{BlizzardAPIClient, BlizzardAPIClientError};
+use super::BlizzardAPIClient;
 use crate::world_of_warcraft::types::common::Href;
 use serde::de::DeserializeOwned;
 
 /// A successful JSON response with the HTTP status and original headers.
 /// Resource methods return the decoded data directly.
-#[derive(Debug)]
 pub struct ApiResponse<T> {
     pub data: T,
     pub status: u16,
     headers: reqwest::header::HeaderMap,
+}
+
+impl<T> std::fmt::Debug for ApiResponse<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ApiResponse")
+            .field("status", &self.status)
+            .finish_non_exhaustive()
+    }
 }
 
 impl<T> ApiResponse<T> {
@@ -25,9 +32,7 @@ async fn decode<T: DeserializeOwned>(
 ) -> crate::Result<ApiResponse<T>> {
     let status = response.status().as_u16();
     let headers = std::mem::take(response.headers_mut());
-    let data = response.json().await.map_err(|err| {
-        BlizzardAPIClientError::DeserializationError(format!("Failed to decode JSON: {err}"))
-    })?;
+    let data = super::request::decode_json(response).await?;
     Ok(ApiResponse {
         data,
         status,
