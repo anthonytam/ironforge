@@ -21,7 +21,7 @@ impl CharacterMediaApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/character-media"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

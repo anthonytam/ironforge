@@ -9,13 +9,13 @@ resource!(RealmApi, realms);
 impl RealmApi<'_> {
     pub async fn index(&self) -> Result<RealmIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/realm/index".to_string(), "dynamic")
+            .request_and_deserialize("/data/wow/realm/index".to_string(), crate::Namespace::Dynamic)
             .await
     }
 
     pub async fn get(&self, realm_slug: String) -> Result<Realm, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/realm/{realm_slug}"), "dynamic")
+            .request_and_deserialize(format!("/data/wow/realm/{realm_slug}"), crate::Namespace::Dynamic)
             .await
     }
 
@@ -33,7 +33,7 @@ impl RealmApi<'_> {
         if let Some(value) = &params.timezone {
             query = query.field("timezone", value);
         }
-        self.wow.search("realm", "dynamic", &query).await
+        self.wow.search("realm", crate::Namespace::Dynamic, &query).await
     }
 }
 

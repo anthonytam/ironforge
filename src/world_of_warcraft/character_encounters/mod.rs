@@ -20,7 +20,7 @@ impl CharacterEncountersApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/encounters"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -35,7 +35,7 @@ impl CharacterEncountersApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/encounters/dungeons"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -50,7 +50,7 @@ impl CharacterEncountersApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/encounters/raids"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

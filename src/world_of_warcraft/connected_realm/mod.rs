@@ -11,7 +11,7 @@ impl ConnectedRealmApi<'_> {
         &self,
     ) -> Result<ConnectedRealmsIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/connected-realm/index".to_string(), "dynamic")
+            .request_and_deserialize("/data/wow/connected-realm/index".to_string(), crate::Namespace::Dynamic)
             .await
     }
 
@@ -20,7 +20,7 @@ impl ConnectedRealmApi<'_> {
         id: u32,
     ) -> Result<ConnectedRealm, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/connected-realm/{id}"), "dynamic")
+            .request_and_deserialize(format!("/data/wow/connected-realm/{id}"), crate::Namespace::Dynamic)
             .await
     }
 }

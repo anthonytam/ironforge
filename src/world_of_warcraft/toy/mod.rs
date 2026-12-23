@@ -9,13 +9,13 @@ resource!(ToyApi, toys);
 impl ToyApi<'_> {
     pub async fn index(&self) -> Result<ToyIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/toy/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/toy/index".to_string(), crate::Namespace::Static)
             .await
     }
 
     pub async fn get(&self, id: u32) -> Result<Toy, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/toy/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/toy/{id}"), crate::Namespace::Static)
             .await
     }
 }

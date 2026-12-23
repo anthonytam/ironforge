@@ -55,7 +55,7 @@ async fn clones_share_oauth_and_decode_both_auction_formats() {
         ),
     ] {
         get(endpoint)
-            .and(header("Battlenet-Namespace", "dynamic-US"))
+            .and(header("Battlenet-Namespace", "dynamic-us"))
             .respond_with(ResponseTemplate::new(200).set_body_raw(fixture, "application/json"))
             .expect(1)
             .mount(&server)
@@ -79,7 +79,7 @@ async fn clones_share_oauth_and_decode_both_auction_formats() {
 async fn search_encodes_each_field_and_value_once() {
     let (server, wow) = setup().await;
     get("/data/wow/search/item")
-        .and(header("Battlenet-Namespace", "static-US"))
+        .and(header("Battlenet-Namespace", "static-us"))
         .and(query_param("name.fr_FR", "Cœur & + #?"))
         .and(query_param("quality.type!", "POOR||COMMON"))
         .and(query_param("id", "[10,100)"))
@@ -170,4 +170,41 @@ async fn authenticated_links_do_not_follow_redirects() {
         wow.client.send_request_to_href(href).await,
         Err(BlizzardAPIClientError::HttpRequestError { status: 302, .. })
     ));
+}
+
+#[tokio::test]
+async fn search_defaults_to_client_locale_and_allows_an_override() {
+    use crate::{
+        Namespace, locale::Locale, region::Region,
+        world_of_warcraft::item::types::ItemSearchParameters,
+    };
+    assert_eq!("eu".parse::<Region>().unwrap(), Region::EU);
+    assert_eq!(Region::EU.default_locale(), Locale::en_GB);
+    assert_eq!(Namespace::Profile.for_region(Region::KR), "profile-kr");
+    let (server, mut wow) = setup().await;
+    wow.client.locale = "fr_FR".parse().unwrap();
+    for (locale, key) in [
+        (None, "name.fr_FR"),
+        (Some("es_ES".to_owned()), "name.es_ES"),
+    ] {
+        Mock::given(path("/data/wow/search/item"))
+            .and(query_param(key, "test"))
+            .and(query_param("locale", "fr_FR"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "page":1,"page_size":100,"max_page_size":1000,"page_count":0,
+                "result_count":0,"results":[]
+            })))
+            .expect(1)
+            .mount(&server)
+            .await;
+        wow.items()
+            .search(&ItemSearchParameters {
+                locale,
+                name: Some("test".into()),
+                _page: None,
+                orderby: None,
+            })
+            .await
+            .unwrap();
+    }
 }

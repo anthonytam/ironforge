@@ -11,14 +11,14 @@ impl AuctionHouseApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/connected-realm/{realm_id}/auctions"),
-                "dynamic",
+                crate::Namespace::Dynamic,
             )
             .await
     }
 
     pub async fn commodities(&self) -> Result<Auctions, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/auctions/commodities".to_string(), "dynamic")
+            .request_and_deserialize("/data/wow/auctions/commodities".to_string(), crate::Namespace::Dynamic)
             .await
     }
 }

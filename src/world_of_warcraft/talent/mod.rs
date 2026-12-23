@@ -16,7 +16,7 @@ impl TalentApi<'_> {
         pvp_talent_id: u32,
     ) -> Result<PvpTalentResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/pvp-talent/{pvp_talent_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/pvp-talent/{pvp_talent_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -24,7 +24,7 @@ impl TalentApi<'_> {
         &self,
     ) -> Result<PvpTalentIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/pvp-talent/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/pvp-talent/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -33,13 +33,13 @@ impl TalentApi<'_> {
         talent_id: u32,
     ) -> Result<TalentResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/talent/{talent_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/talent/{talent_id}"), crate::Namespace::Static)
             .await
     }
 
     pub async fn index(&self) -> Result<TalentIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/talent/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/talent/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -53,7 +53,7 @@ impl TalentApi<'_> {
                 format!(
                     "/data/wow/talent-tree/{talent_tree_id}/playable-specialization/{spec_id}"
                 ),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -62,7 +62,7 @@ impl TalentApi<'_> {
         &self,
     ) -> Result<TalentTreeIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/talent-tree/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/talent-tree/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -73,7 +73,7 @@ impl TalentApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/talent-tree/{talent_tree_id}/nodes"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }

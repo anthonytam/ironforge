@@ -16,7 +16,7 @@ impl GuildApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/guild/{realm_slug}/{name_slug}"),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -29,7 +29,7 @@ impl GuildApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/guild/{realm_slug}/{name_slug}/activity"),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -42,7 +42,7 @@ impl GuildApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/guild/{realm_slug}/{name_slug}/achievements"),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -55,7 +55,7 @@ impl GuildApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/guild/{realm_slug}/{name_slug}/roster"),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

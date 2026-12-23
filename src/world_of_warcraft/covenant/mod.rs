@@ -15,14 +15,14 @@ impl CovenantApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/covenant/conduit/{conduit_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
 
     pub async fn conduit_index(&self) -> Result<ConduitIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/covenant/conduit/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/covenant/conduit/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -31,13 +31,13 @@ impl CovenantApi<'_> {
         covenant_id: u32,
     ) -> Result<CovenantResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/covenant/{covenant_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/covenant/{covenant_id}"), crate::Namespace::Static)
             .await
     }
 
     pub async fn index(&self) -> Result<CovenantIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/covenant/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/covenant/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -48,7 +48,7 @@ impl CovenantApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/covenant/{covenant_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -60,14 +60,14 @@ impl CovenantApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/covenant/soulbind/{soulbind_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
 
     pub async fn soulbind_index(&self) -> Result<SoulbindIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/covenant/soulbind/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/covenant/soulbind/index".to_string(), crate::Namespace::Static)
             .await
     }
 }

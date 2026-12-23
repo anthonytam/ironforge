@@ -15,7 +15,7 @@ resource!(ItemApi, items);
 impl ItemApi<'_> {
     pub async fn get(&self, id: u32) -> Result<Item, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/item/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/item/{id}"), crate::Namespace::Static)
             .await
     }
 
@@ -24,7 +24,7 @@ impl ItemApi<'_> {
         id: u32,
     ) -> Result<ItemMediaResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/item/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/media/item/{id}"), crate::Namespace::Static)
             .await
     }
 
@@ -33,7 +33,7 @@ impl ItemApi<'_> {
     //     &self,
     // ) -> Result<ItemClassIndex, BlizzardAPIClientError> {
     //     self.wow.client
-    //         .request_and_deserialize("/data/wow/item-class/index".to_string(), "static")
+    //         .request_and_deserialize("/data/wow/item-class/index".to_string(), crate::Namespace::Static)
     //         .await
     // }
 
@@ -42,7 +42,7 @@ impl ItemApi<'_> {
         class_id: u32,
     ) -> Result<ItemClassResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/item-class/{class_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/item-class/{class_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -51,7 +51,7 @@ impl ItemApi<'_> {
         set_id: u32,
     ) -> Result<ItemSetResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/item-set/{set_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/item-set/{set_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -63,7 +63,7 @@ impl ItemApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/item-class/{class_id}/item-subclass/{subclass_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -80,10 +80,11 @@ impl ItemApi<'_> {
             query = query.order_by(order);
         }
         if let Some(value) = &params.name {
-            let locale = params.locale.as_deref().unwrap_or("en_US");
+            let default_locale = self.wow.client.locale().to_string();
+            let locale = params.locale.as_deref().unwrap_or(&default_locale);
             query = query.field(format!("name.{locale}"), value);
         }
-        self.wow.search("item", "static", &query).await
+        self.wow.search("item", crate::Namespace::Static, &query).await
     }
 }
 

@@ -13,13 +13,13 @@ resource!(PetApi, pets);
 impl PetApi<'_> {
     pub async fn get(&self, pet_id: u32) -> Result<PetResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/pet/{pet_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/pet/{pet_id}"), crate::Namespace::Static)
             .await
     }
 
     pub async fn index(&self) -> Result<PetIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/pet/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/pet/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -28,7 +28,7 @@ impl PetApi<'_> {
         pet_id: u32,
     ) -> Result<PetMediaResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/pet/{pet_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/media/pet/{pet_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -39,7 +39,7 @@ impl PetApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/pet-ability/{pet_ability_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -48,7 +48,7 @@ impl PetApi<'_> {
         &self,
     ) -> Result<PetAbilityIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/pet-ability/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/pet-ability/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -59,7 +59,7 @@ impl PetApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/pet-ability/{pet_ability_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }

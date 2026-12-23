@@ -20,7 +20,7 @@ impl CharacterMythicKeystoneProfileApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/mythic-keystone-profile"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -36,7 +36,7 @@ impl CharacterMythicKeystoneProfileApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/mythic-keystone-profile/season/{season_id}"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

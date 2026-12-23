@@ -12,13 +12,13 @@ resource!(MountApi, mounts);
 impl MountApi<'_> {
     pub async fn index(&self) -> Result<MountIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/mount/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/mount/index".to_string(), crate::Namespace::Static)
             .await
     }
 
     pub async fn get(&self, id: u32) -> Result<Mount, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/mount/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/mount/{id}"), crate::Namespace::Static)
             .await
     }
 
@@ -34,10 +34,11 @@ impl MountApi<'_> {
             query = query.order_by(order);
         }
         if let Some(value) = &params.name {
-            let locale = params.locale.as_deref().unwrap_or("en_US");
+            let default_locale = self.wow.client.locale().to_string();
+            let locale = params.locale.as_deref().unwrap_or(&default_locale);
             query = query.field(format!("name.{locale}"), value);
         }
-        self.wow.search("mount", "static", &query).await
+        self.wow.search("mount", crate::Namespace::Static, &query).await
     }
 }
 

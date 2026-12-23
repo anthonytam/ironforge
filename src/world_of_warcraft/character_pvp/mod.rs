@@ -18,7 +18,7 @@ impl CharacterPvpApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/pvp-summary"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -34,7 +34,7 @@ impl CharacterPvpApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/pvp-bracket/{bracket}"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

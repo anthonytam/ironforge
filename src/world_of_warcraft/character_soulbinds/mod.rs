@@ -18,7 +18,7 @@ impl CharacterSoulbindsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/soulbinds"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

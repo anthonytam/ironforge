@@ -13,7 +13,7 @@ impl PowerTypeApi<'_> {
         power_type_id: u32,
     ) -> Result<PowerTypeResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/power-type/{power_type_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/power-type/{power_type_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -21,7 +21,7 @@ impl PowerTypeApi<'_> {
         &self,
     ) -> Result<PowerTypeIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/power-type/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/power-type/index".to_string(), crate::Namespace::Static)
             .await
     }
 }

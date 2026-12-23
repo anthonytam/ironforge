@@ -15,7 +15,7 @@ resource!(SpellApi, spells);
 impl SpellApi<'_> {
     pub async fn get(&self, spell_id: u32) -> Result<SpellResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/spell/{spell_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/spell/{spell_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -24,7 +24,7 @@ impl SpellApi<'_> {
         spell_id: u32,
     ) -> Result<SpellMediaResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/spell/{spell_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/media/spell/{spell_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -40,10 +40,11 @@ impl SpellApi<'_> {
             query = query.order_by(order);
         }
         if let Some(value) = &params.name {
-            let locale = params.locale.as_deref().unwrap_or("en_US");
+            let default_locale = self.wow.client.locale().to_string();
+            let locale = params.locale.as_deref().unwrap_or(&default_locale);
             query = query.field(format!("name.{locale}"), value);
         }
-        self.wow.search("spell", "static", &query).await
+        self.wow.search("spell", crate::Namespace::Static, &query).await
     }
 }
 

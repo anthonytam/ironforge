@@ -16,14 +16,14 @@ impl PlayableRaceApi<'_> {
         race_id: u32,
     ) -> Result<PlayableRaceResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/playable-race/{race_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/playable-race/{race_id}"), crate::Namespace::Static)
             .await
     }
     pub async fn index(
         &self,
     ) -> Result<PlayableRaceIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/playable-race/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/playable-race/index".to_string(), crate::Namespace::Static)
             .await
     }
 }

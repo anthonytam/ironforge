@@ -18,7 +18,7 @@ impl MythicKeystoneLeaderboardApi<'_> {
                 format!(
                     "/data/wow/connected-realm/{connected_realm_id}/mythic-leaderboard/index"
                 ),
-                "dynamic",
+                crate::Namespace::Dynamic,
             )
             .await
     }
@@ -34,7 +34,7 @@ impl MythicKeystoneLeaderboardApi<'_> {
                 format!(
                     "/data/wow/connected-realm/{connected_realm_id}/mythic-leaderboard/{dungeon_id}/period/{period}"
                 ),
-                "dynamic",
+                crate::Namespace::Dynamic,
             )
             .await
     }

@@ -22,7 +22,7 @@ impl MediaSearchApi<'_> {
         if let Some(value) = &params.tags {
             query = query.field("tags", value);
         }
-        self.wow.search("media", "static", &query).await
+        self.wow.search("media", crate::Namespace::Static, &query).await
     }
 }
 

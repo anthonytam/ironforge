@@ -9,7 +9,7 @@ resource!(WowTokenApi, wow_token);
 impl WowTokenApi<'_> {
     pub async fn index(&self) -> Result<WowTokenIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/token/index".to_string(), "dynamic")
+            .request_and_deserialize("/data/wow/token/index".to_string(), crate::Namespace::Dynamic)
             .await
     }
 }

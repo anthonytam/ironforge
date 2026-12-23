@@ -27,6 +27,14 @@ pub struct BlizzardAPIClient {
 }
 
 impl BlizzardAPIClient {
+    pub fn locale(&self) -> Locale {
+        self.locale
+    }
+
+    pub fn region(&self) -> Region {
+        self.region
+    }
+
     pub fn builder() -> BlizzardAPIClientBuilder {
         BlizzardAPIClientBuilder::new()
     }

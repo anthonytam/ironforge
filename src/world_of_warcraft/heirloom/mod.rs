@@ -9,13 +9,13 @@ resource!(HeirloomApi, heirlooms);
 impl HeirloomApi<'_> {
     pub async fn index(&self) -> Result<HeirloomIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/heirloom/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/heirloom/index".to_string(), crate::Namespace::Static)
             .await
     }
 
     pub async fn get(&self, id: u32) -> Result<Heirloom, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/heirloom/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/heirloom/{id}"), crate::Namespace::Static)
             .await
     }
 }

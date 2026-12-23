@@ -14,7 +14,7 @@ resource!(GuildCrestApi, guild_crest);
 impl GuildCrestApi<'_> {
     pub async fn index(&self) -> Result<GuildCrestIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/guild-crest/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/guild-crest/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -25,7 +25,7 @@ impl GuildCrestApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/guild-crest/border/{border_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -37,7 +37,7 @@ impl GuildCrestApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/guild-crest/emblem/{emblem_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -48,7 +48,7 @@ impl GuildCrestApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 "/data/wow/guild-crest/index".to_string(),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
