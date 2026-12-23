@@ -8,29 +8,25 @@ use super::{
     },
 };
 
-resource!(SpellApi, spells, {
-    get(spell_id: u32) -> SpellResponse => get_spell;
-    media(spell_id: u32) -> SpellMediaResponse => get_spell_media;
-    search(params: &SpellSearchParameters) -> SearchResponse<SpellSearchResponseItem> => search_spells;
-});
+resource!(SpellApi, spells);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_spell(&self, spell_id: u32) -> Result<SpellResponse, BlizzardAPIClientError> {
-        self.client
+impl SpellApi<'_> {
+    pub async fn get(&self, spell_id: u32) -> Result<SpellResponse, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/spell/{spell_id}"), "static")
             .await
     }
 
-    pub async fn get_spell_media(
+    pub async fn media(
         &self,
         spell_id: u32,
     ) -> Result<SpellMediaResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/media/spell/{spell_id}"), "static")
             .await
     }
 
-    pub async fn search_spells(
+    pub async fn search(
         &self,
         params: &SpellSearchParameters,
     ) -> Result<SearchResponse<SpellSearchResponseItem>, BlizzardAPIClientError> {
@@ -45,6 +41,30 @@ impl WorldOfWarcraftClient {
             let locale = params.locale.as_deref().unwrap_or("en_US");
             query = query.field(format!("name.{locale}"), value);
         }
-        self.search("spell", "static", &query).await
+        self.wow.search("spell", "static", &query).await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use spells().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_spell(&self, spell_id: u32) -> Result<SpellResponse, BlizzardAPIClientError> {
+        self.spells().get(spell_id).await
+    }
+
+    #[deprecated(note = "Use spells().media() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_spell_media(
+        &self,
+        spell_id: u32,
+    ) -> Result<SpellMediaResponse, BlizzardAPIClientError> {
+        self.spells().media(spell_id).await
+    }
+
+    #[deprecated(note = "Use spells().search() instead. This method will be removed in v1.0.0.")]
+    pub async fn search_spells(
+        &self,
+        params: &SpellSearchParameters,
+    ) -> Result<SearchResponse<SpellSearchResponseItem>, BlizzardAPIClientError> {
+        self.spells().search(params).await
     }
 }

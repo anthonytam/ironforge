@@ -6,39 +6,67 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-resource!(MythicKeystoneAffixApi, mythic_keystone_affixes, {
-    index() -> MythicKeystoneAffixIndex => get_mythic_keystone_affix_index;
-    get(affix_id: u32) -> MythicKeystoneAffix => get_mythic_keystone_affix;
-    media(affix_id: u32) -> MythicKeystoneAffixMediaResponse => get_mythic_keystone_affix_media;
-});
+resource!(MythicKeystoneAffixApi, mythic_keystone_affixes);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_mythic_keystone_affix_index(
+impl MythicKeystoneAffixApi<'_> {
+    pub async fn index(
         &self,
     ) -> Result<MythicKeystoneAffixIndex, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/keystone-affix/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_mythic_keystone_affix(
+    pub async fn get(
         &self,
         affix_id: u32,
     ) -> Result<MythicKeystoneAffix, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/keystone-affix/{affix_id}"), "static")
             .await
     }
 
-    pub async fn get_mythic_keystone_affix_media(
+    pub async fn media(
         &self,
         affix_id: u32,
     ) -> Result<MythicKeystoneAffixMediaResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/keystone-affix/{affix_id}"),
                 "static",
             )
             .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use mythic_keystone_affixes().index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_mythic_keystone_affix_index(
+        &self,
+    ) -> Result<MythicKeystoneAffixIndex, BlizzardAPIClientError> {
+        self.mythic_keystone_affixes().index().await
+    }
+
+    #[deprecated(
+        note = "Use mythic_keystone_affixes().get() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_mythic_keystone_affix(
+        &self,
+        affix_id: u32,
+    ) -> Result<MythicKeystoneAffix, BlizzardAPIClientError> {
+        self.mythic_keystone_affixes().get(affix_id).await
+    }
+
+    #[deprecated(
+        note = "Use mythic_keystone_affixes().media() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_mythic_keystone_affix_media(
+        &self,
+        affix_id: u32,
+    ) -> Result<MythicKeystoneAffixMediaResponse, BlizzardAPIClientError> {
+        self.mythic_keystone_affixes().media(affix_id).await
     }
 }

@@ -9,52 +9,43 @@ use super::{
     },
 };
 
-resource!(QuestApi, quests, {
-    get(quest_id: u32) -> QuestResponse => get_quest;
-    index() -> QuestIndexResponse => get_quest_index;
-    area(quest_area_id: u32) -> QuestAreaResponse => get_quest_area;
-    area_index() -> QuestAreaIndexResponse => get_quest_area_index;
-    category(quest_category_id: u32) -> QuestCategoryResponse => get_quest_category;
-    category_index() -> QuestCategoryIndexResponse => get_quest_category_index;
-    quest_type(quest_type_id: u32) -> QuestTypeResponse => get_quest_type;
-    type_index() -> QuestTypeIndexResponse => get_quest_type_index;
-});
+resource!(QuestApi, quests);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_quest(&self, quest_id: u32) -> Result<QuestResponse, BlizzardAPIClientError> {
-        self.client
+impl QuestApi<'_> {
+    pub async fn get(&self, quest_id: u32) -> Result<QuestResponse, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/quest/{quest_id}"), "static")
             .await
     }
 
-    pub async fn get_quest_index(&self) -> Result<QuestIndexResponse, BlizzardAPIClientError> {
-        self.client
+    pub async fn index(&self) -> Result<QuestIndexResponse, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize("/data/wow/quest/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_quest_area(
+    pub async fn area(
         &self,
         quest_area_id: u32,
     ) -> Result<QuestAreaResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/quest-area/{quest_area_id}"), "static")
             .await
     }
 
-    pub async fn get_quest_area_index(
+    pub async fn area_index(
         &self,
     ) -> Result<QuestAreaIndexResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/quest-area/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_quest_category(
+    pub async fn category(
         &self,
         quest_category_id: u32,
     ) -> Result<QuestCategoryResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/quest-category/{quest_category_id}"),
                 "static",
@@ -62,28 +53,94 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_quest_category_index(
+    pub async fn category_index(
         &self,
     ) -> Result<QuestCategoryIndexResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/quest-category/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_quest_type(
+    pub async fn quest_type(
         &self,
         quest_type_id: u32,
     ) -> Result<QuestTypeResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/quest-type/{quest_type_id}"), "static")
             .await
     }
 
+    pub async fn type_index(
+        &self,
+    ) -> Result<QuestTypeIndexResponse, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize("/data/wow/quest-type/index".to_string(), "static")
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use quests().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_quest(&self, quest_id: u32) -> Result<QuestResponse, BlizzardAPIClientError> {
+        self.quests().get(quest_id).await
+    }
+
+    #[deprecated(note = "Use quests().index() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_quest_index(&self) -> Result<QuestIndexResponse, BlizzardAPIClientError> {
+        self.quests().index().await
+    }
+
+    #[deprecated(note = "Use quests().area() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_quest_area(
+        &self,
+        quest_area_id: u32,
+    ) -> Result<QuestAreaResponse, BlizzardAPIClientError> {
+        self.quests().area(quest_area_id).await
+    }
+
+    #[deprecated(
+        note = "Use quests().area_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_quest_area_index(
+        &self,
+    ) -> Result<QuestAreaIndexResponse, BlizzardAPIClientError> {
+        self.quests().area_index().await
+    }
+
+    #[deprecated(note = "Use quests().category() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_quest_category(
+        &self,
+        quest_category_id: u32,
+    ) -> Result<QuestCategoryResponse, BlizzardAPIClientError> {
+        self.quests().category(quest_category_id).await
+    }
+
+    #[deprecated(
+        note = "Use quests().category_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_quest_category_index(
+        &self,
+    ) -> Result<QuestCategoryIndexResponse, BlizzardAPIClientError> {
+        self.quests().category_index().await
+    }
+
+    #[deprecated(
+        note = "Use quests().quest_type() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_quest_type(
+        &self,
+        quest_type_id: u32,
+    ) -> Result<QuestTypeResponse, BlizzardAPIClientError> {
+        self.quests().quest_type(quest_type_id).await
+    }
+
+    #[deprecated(
+        note = "Use quests().type_index() instead. This method will be removed in v1.0.0."
+    )]
     pub async fn get_quest_type_index(
         &self,
     ) -> Result<QuestTypeIndexResponse, BlizzardAPIClientError> {
-        self.client
-            .request_and_deserialize("/data/wow/quest-type/index".to_string(), "static")
-            .await
+        self.quests().type_index().await
     }
 }

@@ -5,37 +5,57 @@ use super::{
     types::pvp_tier::{PvpTierIndexResponse, PvpTierMediaResponse, PvpTierResponse},
 };
 
-resource!(PvpTierApi, pvp_tiers, {
-    get(pvp_tier_id: u32) -> PvpTierResponse => get_pvp_tier;
-    index() -> PvpTierIndexResponse => get_pvp_tier_index;
-    media(pvp_tier_id: u32) -> PvpTierMediaResponse => get_pvp_tier_media;
-});
+resource!(PvpTierApi, pvp_tiers);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_pvp_tier(
+impl PvpTierApi<'_> {
+    pub async fn get(
         &self,
         pvp_tier_id: u32,
     ) -> Result<PvpTierResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/pvp-tier/{pvp_tier_id}"), "static")
             .await
     }
 
-    pub async fn get_pvp_tier_index(&self) -> Result<PvpTierIndexResponse, BlizzardAPIClientError> {
-        self.client
+    pub async fn index(&self) -> Result<PvpTierIndexResponse, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize("/data/wow/pvp-tier/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_pvp_tier_media(
+    pub async fn media(
         &self,
         pvp_tier_id: u32,
     ) -> Result<PvpTierMediaResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/pvp-tier/{pvp_tier_id}"),
                 "static",
             )
             .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use pvp_tiers().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_pvp_tier(
+        &self,
+        pvp_tier_id: u32,
+    ) -> Result<PvpTierResponse, BlizzardAPIClientError> {
+        self.pvp_tiers().get(pvp_tier_id).await
+    }
+
+    #[deprecated(note = "Use pvp_tiers().index() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_pvp_tier_index(&self) -> Result<PvpTierIndexResponse, BlizzardAPIClientError> {
+        self.pvp_tiers().index().await
+    }
+
+    #[deprecated(note = "Use pvp_tiers().media() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_pvp_tier_media(
+        &self,
+        pvp_tier_id: u32,
+    ) -> Result<PvpTierMediaResponse, BlizzardAPIClientError> {
+        self.pvp_tiers().media(pvp_tier_id).await
     }
 }

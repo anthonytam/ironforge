@@ -7,19 +7,15 @@ use super::{
     },
 };
 
-resource!(CharacterEncountersApi, character_encounters, {
-    summary(realm_slug: &str, character_name: &str) -> CharacterEncountersSummaryResponse => get_character_encounters_summary;
-    dungeons(realm_slug: &str, character_name: &str) -> CharacterDungeonsResponse => get_character_dungeons;
-    raids(realm_slug: &str, character_name: &str) -> CharacterRaidsResponse => get_character_raids;
-});
+resource!(CharacterEncountersApi, character_encounters);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_encounters_summary(
+impl CharacterEncountersApi<'_> {
+    pub async fn summary(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterEncountersSummaryResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/encounters"
@@ -29,12 +25,12 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_character_dungeons(
+    pub async fn dungeons(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterDungeonsResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/encounters/dungeons"
@@ -44,18 +40,60 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_character_raids(
+    pub async fn raids(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterRaidsResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/encounters/raids"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_encounters().summary() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_encounters_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterEncountersSummaryResponse, BlizzardAPIClientError> {
+        self.character_encounters()
+            .summary(realm_slug, character_name)
+            .await
+    }
+
+    #[deprecated(
+        note = "Use character_encounters().dungeons() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_dungeons(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterDungeonsResponse, BlizzardAPIClientError> {
+        self.character_encounters()
+            .dungeons(realm_slug, character_name)
+            .await
+    }
+
+    #[deprecated(
+        note = "Use character_encounters().raids() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_raids(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterRaidsResponse, BlizzardAPIClientError> {
+        self.character_encounters()
+            .raids(realm_slug, character_name)
             .await
     }
 }
@@ -70,13 +108,13 @@ mod character_encounters_tests {
         
         println!("\n=== Testing Character Encounters Functions ===");
         
-        let result = client.get_character_encounters_summary("zuljin", "panchäm").await;
+        let result = client.character_encounters().summary("zuljin", "panchäm").await;
         print_error(&result, "get_character_encounters_summary");
 
-        let result = client.get_character_dungeons("zuljin", "panchäm").await;
+        let result = client.character_encounters().dungeons("zuljin", "panchäm").await;
         print_error(&result, "get_character_dungeons");
 
-        let result = client.get_character_raids("zuljin", "panchäm").await;
+        let result = client.character_encounters().raids("zuljin", "panchäm").await;
         print_error(&result, "get_character_raids");
     }
 }

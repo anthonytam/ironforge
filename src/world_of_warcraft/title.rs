@@ -4,21 +4,31 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-resource!(TitleApi, titles, {
-    index() -> TitleIndex => get_title_index;
-    get(id: u32) -> Title => get_title;
-});
+resource!(TitleApi, titles);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_title_index(&self) -> Result<TitleIndex, BlizzardAPIClientError> {
-        self.client
+impl TitleApi<'_> {
+    pub async fn index(&self) -> Result<TitleIndex, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize("/data/wow/title/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_title(&self, id: u32) -> Result<Title, BlizzardAPIClientError> {
-        self.client
+    pub async fn get(&self, id: u32) -> Result<Title, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/title/{id}"), "static")
             .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use titles().index() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_title_index(&self) -> Result<TitleIndex, BlizzardAPIClientError> {
+        self.titles().index().await
+    }
+
+    #[deprecated(note = "Use titles().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_title(&self, id: u32) -> Result<Title, BlizzardAPIClientError> {
+        self.titles().get(id).await
     }
 }

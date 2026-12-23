@@ -5,18 +5,15 @@ use super::{
     types::character_quests::{CharacterCompletedQuestsResponse, CharacterQuestsResponse},
 };
 
-resource!(CharacterQuestsApi, character_quests, {
-    get(realm_slug: &str, character_name: &str) -> CharacterQuestsResponse => get_character_quests;
-    completed_quests(realm_slug: &str, character_name: &str) -> CharacterCompletedQuestsResponse => get_character_completed_quests;
-});
+resource!(CharacterQuestsApi, character_quests);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_quests(
+impl CharacterQuestsApi<'_> {
+    pub async fn get(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterQuestsResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/quests"
@@ -26,18 +23,47 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_character_completed_quests(
+    pub async fn completed_quests(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterCompletedQuestsResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/quests/completed"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_quests().get() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_quests(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterQuestsResponse, BlizzardAPIClientError> {
+        self.character_quests()
+            .get(realm_slug, character_name)
+            .await
+    }
+
+    #[deprecated(
+        note = "Use character_quests().completed_quests() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_completed_quests(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterCompletedQuestsResponse, BlizzardAPIClientError> {
+        self.character_quests()
+            .completed_quests(realm_slug, character_name)
             .await
     }
 }
@@ -52,10 +78,10 @@ mod character_quests_tests {
         
         println!("\n=== Testing Character Quests Functions ===");
         
-        let result = client.get_character_quests("zuljin", "panchäm").await;
+        let result = client.character_quests().get("zuljin", "panchäm").await;
         print_error(&result, "get_character_quests");
 
-        let result = client.get_character_completed_quests("zuljin", "panchäm").await;
+        let result = client.character_quests().completed_quests("zuljin", "panchäm").await;
         print_error(&result, "get_character_completed_quests");
     }
 }

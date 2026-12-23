@@ -2,23 +2,37 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{WorldOfWarcraftClient, types::character_equipment::CharacterEquipmentSummaryResponse};
 
-resource!(CharacterEquipmentApi, character_equipment, {
-    summary(realm_slug: &str, character_name: &str) -> CharacterEquipmentSummaryResponse => get_character_equipment_summary;
-});
+resource!(CharacterEquipmentApi, character_equipment);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_equipment_summary(
+impl CharacterEquipmentApi<'_> {
+    pub async fn summary(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterEquipmentSummaryResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/equipment"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_equipment().summary() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_equipment_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterEquipmentSummaryResponse, BlizzardAPIClientError> {
+        self.character_equipment()
+            .summary(realm_slug, character_name)
             .await
     }
 }
@@ -33,7 +47,7 @@ mod character_equipment_tests {
         
         println!("\n=== Testing Character Equipment Functions ===");
         
-        let result = client.get_character_equipment_summary("zuljin", "panchäm").await;
+        let result = client.character_equipment().summary("zuljin", "panchäm").await;
         print_error(&result, "get_character_equipment_summary");
     }
 }

@@ -4,23 +4,37 @@ use super::{
     WorldOfWarcraftClient, types::character_professions::CharacterProfessionsSummaryResponse,
 };
 
-resource!(CharacterProfessionsApi, character_professions, {
-    summary(realm_slug: &str, character_name: &str) -> CharacterProfessionsSummaryResponse => get_character_professions_summary;
-});
+resource!(CharacterProfessionsApi, character_professions);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_professions_summary(
+impl CharacterProfessionsApi<'_> {
+    pub async fn summary(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterProfessionsSummaryResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/professions"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_professions().summary() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_professions_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterProfessionsSummaryResponse, BlizzardAPIClientError> {
+        self.character_professions()
+            .summary(realm_slug, character_name)
             .await
     }
 }
@@ -35,7 +49,7 @@ mod character_professions_tests {
         
         println!("\n=== Testing Character Professions Functions ===");
         
-        let result = client.get_character_professions_summary("zuljin", "panchäm").await;
+        let result = client.character_professions().summary("zuljin", "panchäm").await;
         print_error(&result, "get_character_professions_summary");
     }
 }

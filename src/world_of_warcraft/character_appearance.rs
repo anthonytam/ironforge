@@ -65,23 +65,37 @@ pub struct Transmog {
     pub display_string: String,
 }
 
-resource!(CharacterAppearanceApi, character_appearance, {
-    summary(realm_slug: &str, character_name: &str) -> CharacterAppearanceSummaryResponse => get_character_appearance_summary;
-});
+resource!(CharacterAppearanceApi, character_appearance);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_appearance_summary(
+impl CharacterAppearanceApi<'_> {
+    pub async fn summary(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterAppearanceSummaryResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/appearance"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_appearance().summary() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_appearance_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterAppearanceSummaryResponse, BlizzardAPIClientError> {
+        self.character_appearance()
+            .summary(realm_slug, character_name)
             .await
     }
 }
@@ -97,7 +111,7 @@ mod character_appearance_tests {
         
         println!("\n=== Testing Character Appearance Functions ===");
         
-        let result = client.get_character_appearance_summary("zuljin", "panchäm").await;
+        let result = client.character_appearance().summary("zuljin", "panchäm").await;
         print_error(&result, "get_character_appearance_summary");
     }
 }

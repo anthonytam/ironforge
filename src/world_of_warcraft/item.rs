@@ -8,27 +8,20 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-resource!(ItemApi, items, {
-    get(id: u32) -> Item => get_item;
-    media(id: u32) -> ItemMediaResponse => get_item_media;
-    class(class_id: u32) -> ItemClassResponse => get_item_class;
-    set(set_id: u32) -> ItemSetResponse => get_item_set;
-    subclass(class_id: u32, subclass_id: u32) -> ItemSubclassResponse => get_item_subclass;
-    search(params: &ItemSearchParameters) -> SearchResponse<ItemSearchResponseItem> => search_items;
-});
+resource!(ItemApi, items);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_item(&self, id: u32) -> Result<Item, BlizzardAPIClientError> {
-        self.client
+impl ItemApi<'_> {
+    pub async fn get(&self, id: u32) -> Result<Item, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/item/{id}"), "static")
             .await
     }
 
-    pub async fn get_item_media(
+    pub async fn media(
         &self,
         id: u32,
     ) -> Result<ItemMediaResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/media/item/{id}"), "static")
             .await
     }
@@ -37,35 +30,35 @@ impl WorldOfWarcraftClient {
     // pub async fn get_item_class_index(
     //     &self,
     // ) -> Result<ItemClassIndex, BlizzardAPIClientError> {
-    //     self.client
+    //     self.wow.client
     //         .request_and_deserialize("/data/wow/item-class/index".to_string(), "static")
     //         .await
     // }
 
-    pub async fn get_item_class(
+    pub async fn class(
         &self,
         class_id: u32,
     ) -> Result<ItemClassResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/item-class/{class_id}"), "static")
             .await
     }
 
-    pub async fn get_item_set(
+    pub async fn set(
         &self,
         set_id: u32,
     ) -> Result<ItemSetResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/item-set/{set_id}"), "static")
             .await
     }
 
-    pub async fn get_item_subclass(
+    pub async fn subclass(
         &self,
         class_id: u32,
         subclass_id: u32,
     ) -> Result<ItemSubclassResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/item-class/{class_id}/item-subclass/{subclass_id}"),
                 "static",
@@ -73,7 +66,7 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn search_items(
+    pub async fn search(
         &self,
         params: &ItemSearchParameters,
     ) -> Result<SearchResponse<ItemSearchResponseItem>, BlizzardAPIClientError> {
@@ -88,7 +81,56 @@ impl WorldOfWarcraftClient {
             let locale = params.locale.as_deref().unwrap_or("en_US");
             query = query.field(format!("name.{locale}"), value);
         }
-        self.search("item", "static", &query).await
+        self.wow.search("item", "static", &query).await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use items().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_item(&self, id: u32) -> Result<Item, BlizzardAPIClientError> {
+        self.items().get(id).await
+    }
+
+    #[deprecated(note = "Use items().media() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_item_media(
+        &self,
+        id: u32,
+    ) -> Result<ItemMediaResponse, BlizzardAPIClientError> {
+        self.items().media(id).await
+    }
+
+    #[deprecated(note = "Use items().class() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_item_class(
+        &self,
+        class_id: u32,
+    ) -> Result<ItemClassResponse, BlizzardAPIClientError> {
+        self.items().class(class_id).await
+    }
+
+    #[deprecated(note = "Use items().set() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_item_set(
+        &self,
+        set_id: u32,
+    ) -> Result<ItemSetResponse, BlizzardAPIClientError> {
+        self.items().set(set_id).await
+    }
+
+    #[deprecated(note = "Use items().subclass() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_item_subclass(
+        &self,
+        class_id: u32,
+        subclass_id: u32,
+    ) -> Result<ItemSubclassResponse, BlizzardAPIClientError> {
+        self.items().subclass(class_id, subclass_id).await
+    }
+
+    #[deprecated(note = "Use items().search() instead. This method will be removed in v1.0.0.")]
+    pub async fn search_items(
+        &self,
+        params: &ItemSearchParameters,
+    ) -> Result<SearchResponse<ItemSearchResponseItem>, BlizzardAPIClientError> {
+        self.items().search(params).await
     }
 }
 
@@ -102,7 +144,7 @@ mod item_tests {
         
         println!("\n=== Testing Item Functions ===");
         
-        let item_search = client.search_items(&ItemSearchParameters {
+        let item_search = client.items().search(&ItemSearchParameters {
             _page: Some(1),
             locale: Some("en_US".to_string()),
             name: Some("Thunderfury".to_string()),
@@ -112,10 +154,10 @@ mod item_tests {
         
         let item_search = item_search.unwrap();
         let item_id = client.get_href_data::<ItemSearchResponseItem>(&item_search.results.first().unwrap().key).await.unwrap().data.id;
-        let result = client.get_item(item_id).await;
+        let result = client.items().get(item_id).await;
         print_error(&result, "get_item");
 
-        let result = client.get_item_media(item_id).await;
+        let result = client.items().media(item_id).await;
         print_error(&result, "get_item_media");
     }
 }   

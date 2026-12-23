@@ -5,12 +5,10 @@ use super::{
     types::media_search::{MediaSearchParameters, MediaSearchResponse},
 };
 
-resource!(MediaSearchApi, media, {
-    search(params: &MediaSearchParameters) -> MediaSearchResponse => search_media;
-});
+resource!(MediaSearchApi, media);
 
-impl WorldOfWarcraftClient {
-    pub async fn search_media(
+impl MediaSearchApi<'_> {
+    pub async fn search(
         &self,
         params: &MediaSearchParameters,
     ) -> Result<MediaSearchResponse, BlizzardAPIClientError> {
@@ -24,6 +22,17 @@ impl WorldOfWarcraftClient {
         if let Some(value) = &params.tags {
             query = query.field("tags", value);
         }
-        self.search("media", "static", &query).await
+        self.wow.search("media", "static", &query).await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use media().search() instead. This method will be removed in v1.0.0.")]
+    pub async fn search_media(
+        &self,
+        params: &MediaSearchParameters,
+    ) -> Result<MediaSearchResponse, BlizzardAPIClientError> {
+        self.media().search(params).await
     }
 }

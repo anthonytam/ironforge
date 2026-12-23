@@ -8,42 +8,35 @@ use super::{
     },
 };
 
-resource!(PetApi, pets, {
-    get(pet_id: u32) -> PetResponse => get_pet;
-    index() -> PetIndexResponse => get_pet_index;
-    media(pet_id: u32) -> PetMediaResponse => get_pet_media;
-    ability(pet_ability_id: u32) -> PetAbilityResponse => get_pet_ability;
-    ability_index() -> PetAbilityIndexResponse => get_pet_ability_index;
-    ability_media(pet_ability_id: u32) -> PetAbilityMediaResponse => get_pet_ability_media;
-});
+resource!(PetApi, pets);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_pet(&self, pet_id: u32) -> Result<PetResponse, BlizzardAPIClientError> {
-        self.client
+impl PetApi<'_> {
+    pub async fn get(&self, pet_id: u32) -> Result<PetResponse, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/pet/{pet_id}"), "static")
             .await
     }
 
-    pub async fn get_pet_index(&self) -> Result<PetIndexResponse, BlizzardAPIClientError> {
-        self.client
+    pub async fn index(&self) -> Result<PetIndexResponse, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize("/data/wow/pet/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_pet_media(
+    pub async fn media(
         &self,
         pet_id: u32,
     ) -> Result<PetMediaResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/media/pet/{pet_id}"), "static")
             .await
     }
 
-    pub async fn get_pet_ability(
+    pub async fn ability(
         &self,
         pet_ability_id: u32,
     ) -> Result<PetAbilityResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/pet-ability/{pet_ability_id}"),
                 "static",
@@ -51,23 +44,71 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_pet_ability_index(
+    pub async fn ability_index(
         &self,
     ) -> Result<PetAbilityIndexResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/pet-ability/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_pet_ability_media(
+    pub async fn ability_media(
         &self,
         pet_ability_id: u32,
     ) -> Result<PetAbilityMediaResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/pet-ability/{pet_ability_id}"),
                 "static",
             )
             .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use pets().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_pet(&self, pet_id: u32) -> Result<PetResponse, BlizzardAPIClientError> {
+        self.pets().get(pet_id).await
+    }
+
+    #[deprecated(note = "Use pets().index() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_pet_index(&self) -> Result<PetIndexResponse, BlizzardAPIClientError> {
+        self.pets().index().await
+    }
+
+    #[deprecated(note = "Use pets().media() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_pet_media(
+        &self,
+        pet_id: u32,
+    ) -> Result<PetMediaResponse, BlizzardAPIClientError> {
+        self.pets().media(pet_id).await
+    }
+
+    #[deprecated(note = "Use pets().ability() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_pet_ability(
+        &self,
+        pet_ability_id: u32,
+    ) -> Result<PetAbilityResponse, BlizzardAPIClientError> {
+        self.pets().ability(pet_ability_id).await
+    }
+
+    #[deprecated(
+        note = "Use pets().ability_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_pet_ability_index(
+        &self,
+    ) -> Result<PetAbilityIndexResponse, BlizzardAPIClientError> {
+        self.pets().ability_index().await
+    }
+
+    #[deprecated(
+        note = "Use pets().ability_media() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_pet_ability_media(
+        &self,
+        pet_ability_id: u32,
+    ) -> Result<PetAbilityMediaResponse, BlizzardAPIClientError> {
+        self.pets().ability_media(pet_ability_id).await
     }
 }
