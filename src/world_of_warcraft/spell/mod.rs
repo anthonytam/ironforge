@@ -4,27 +4,32 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{
     WorldOfWarcraftClient,
-    types::common::SearchResponse,
     spell::types::{
         SpellMediaResponse, SpellResponse, SpellSearchParameters, SpellSearchResponseItem,
     },
+    types::common::SearchResponse,
 };
 
 resource!(SpellApi, spells);
 
 impl SpellApi<'_> {
     pub async fn get(&self, spell_id: u32) -> Result<SpellResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/spell/{spell_id}"), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/spell/{spell_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
-    pub async fn media(
-        &self,
-        spell_id: u32,
-    ) -> Result<SpellMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/spell/{spell_id}"), crate::Namespace::Static)
+    pub async fn media(&self, spell_id: u32) -> Result<SpellMediaResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/media/spell/{spell_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -44,7 +49,9 @@ impl SpellApi<'_> {
             let locale = params.locale.as_deref().unwrap_or(&default_locale);
             query = query.field(format!("name.{locale}"), value);
         }
-        self.wow.search("spell", crate::Namespace::Static, &query).await
+        self.wow
+            .search("spell", crate::Namespace::Static, &query)
+            .await
     }
 }
 

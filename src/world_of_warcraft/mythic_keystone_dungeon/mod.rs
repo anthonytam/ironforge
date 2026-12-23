@@ -13,10 +13,9 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(MythicKeystoneDungeonApi, mythic_keystone_dungeons);
 
 impl MythicKeystoneDungeonApi<'_> {
-    pub async fn index(
-        &self,
-    ) -> Result<MythicKeystoneDungeonIndex, BlizzardAPIClientError> {
-        self.wow.client
+    pub async fn index(&self) -> Result<MythicKeystoneDungeonIndex, BlizzardAPIClientError> {
+        self.wow
+            .client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/dungeon/index".to_string(),
                 crate::Namespace::Static,
@@ -28,7 +27,8 @@ impl MythicKeystoneDungeonApi<'_> {
         &self,
         dungeon_id: u32,
     ) -> Result<MythicKeystoneDungeon, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/mythic-keystone/dungeon/{dungeon_id}"),
                 crate::Namespace::Static,
@@ -39,15 +39,20 @@ impl MythicKeystoneDungeonApi<'_> {
     pub async fn mythic_keystone_index(
         &self,
     ) -> Result<MythicKeystoneIndex, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/mythic-keystone/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/mythic-keystone/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
     pub async fn mythic_keystone_period_index(
         &self,
     ) -> Result<MythicKeystonePeriodIndex, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/period/index".to_string(),
                 crate::Namespace::Static,
@@ -59,7 +64,8 @@ impl MythicKeystoneDungeonApi<'_> {
         &self,
         period_id: u32,
     ) -> Result<MythicKeystonePeriod, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/mythic-keystone/period/{period_id}"),
                 crate::Namespace::Static,
@@ -70,7 +76,8 @@ impl MythicKeystoneDungeonApi<'_> {
     pub async fn mythic_keystone_season_index(
         &self,
     ) -> Result<MythicKeystoneSeasonIndex, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/season/index".to_string(),
                 crate::Namespace::Static,
@@ -82,7 +89,8 @@ impl MythicKeystoneDungeonApi<'_> {
         &self,
         season_id: u32,
     ) -> Result<MythicKeystoneSeason, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/mythic-keystone/season/{season_id}"),
                 crate::Namespace::Static,

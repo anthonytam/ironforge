@@ -1,4 +1,3 @@
-
 use crate::{
     api_client::{BlizzardAPIClient, Locale, Region},
     world_of_warcraft::WorldOfWarcraftClient,

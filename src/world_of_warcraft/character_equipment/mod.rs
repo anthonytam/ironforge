@@ -2,8 +2,8 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::CharacterEquipmentSummaryResponse;
+use super::WorldOfWarcraftClient;
 
 resource!(CharacterEquipmentApi, character_equipment);
 
@@ -13,11 +13,10 @@ impl CharacterEquipmentApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterEquipmentSummaryResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/equipment"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/equipment"),
                 crate::Namespace::Profile,
             )
             .await

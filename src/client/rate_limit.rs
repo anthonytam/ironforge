@@ -29,10 +29,10 @@ impl BlizzardAPIClient {
     // herd, and cancellation while waiting consumes no quota.
     pub(super) async fn admit_request(&self) -> Result<String, BlizzardAPIClientError> {
         let mut history = self.rate_limiter.0.lock().await;
-        if let Some(deadline) = next_slot(&history) {
-            if deadline > Instant::now() {
-                sleep_until(deadline).await;
-            }
+        if let Some(deadline) = next_slot(&history)
+            && deadline > Instant::now()
+        {
+            sleep_until(deadline).await;
         }
         // OAuth uses a separate endpoint. Refresh after a potentially long wait.
         let token = self.access_token().await?;

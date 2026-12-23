@@ -1,9 +1,7 @@
 pub mod types;
 
+use self::types::{MythicKeystoneLeaderboard, MythicKeystoneLeaderboardIndex};
 use super::WorldOfWarcraftClient;
-use self::types::{
-        MythicKeystoneLeaderboard, MythicKeystoneLeaderboardIndex,
-    };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(MythicKeystoneLeaderboardApi, mythic_keystone_leaderboards);
@@ -13,11 +11,10 @@ impl MythicKeystoneLeaderboardApi<'_> {
         &self,
         connected_realm_id: u32,
     ) -> Result<MythicKeystoneLeaderboardIndex, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/data/wow/connected-realm/{connected_realm_id}/mythic-leaderboard/index"
-                ),
+                format!("/data/wow/connected-realm/{connected_realm_id}/mythic-leaderboard/index"),
                 crate::Namespace::Dynamic,
             )
             .await

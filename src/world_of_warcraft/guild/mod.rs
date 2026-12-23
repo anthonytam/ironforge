@@ -2,8 +2,8 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::*;
+use super::WorldOfWarcraftClient;
 
 resource!(GuildApi, guilds);
 
@@ -13,7 +13,8 @@ impl GuildApi<'_> {
         realm_slug: &str,
         name_slug: &str,
     ) -> Result<GuildResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/guild/{realm_slug}/{name_slug}"),
                 crate::Namespace::Profile,
@@ -26,7 +27,8 @@ impl GuildApi<'_> {
         realm_slug: &str,
         name_slug: &str,
     ) -> Result<GuildActivityResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/guild/{realm_slug}/{name_slug}/activity"),
                 crate::Namespace::Profile,
@@ -39,7 +41,8 @@ impl GuildApi<'_> {
         realm_slug: &str,
         name_slug: &str,
     ) -> Result<GuildAchievementsResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/guild/{realm_slug}/{name_slug}/achievements"),
                 crate::Namespace::Profile,
@@ -52,7 +55,8 @@ impl GuildApi<'_> {
         realm_slug: &str,
         name_slug: &str,
     ) -> Result<GuildRosterResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/guild/{realm_slug}/{name_slug}/roster"),
                 crate::Namespace::Profile,

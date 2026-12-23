@@ -2,10 +2,8 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+use self::types::{CharacterAchievementStatisticsResponse, CharacterAchievementsSummaryResponse};
 use super::WorldOfWarcraftClient;
-use self::types::{
-        CharacterAchievementStatisticsResponse, CharacterAchievementsSummaryResponse,
-    };
 
 resource!(CharacterAchievementsApi, character_achievements);
 
@@ -15,11 +13,10 @@ impl CharacterAchievementsApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterAchievementsSummaryResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/achievements"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/achievements"),
                 crate::Namespace::Profile,
             )
             .await
@@ -30,7 +27,8 @@ impl CharacterAchievementsApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterAchievementStatisticsResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/achievements/statistics"

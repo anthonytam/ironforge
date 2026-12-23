@@ -22,8 +22,8 @@ macro_rules! resource {
     };
 }
 
-pub mod types;
 pub mod search;
+pub mod types;
 pub use search::SearchQuery;
 
 pub mod achievements;

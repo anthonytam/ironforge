@@ -1,28 +1,31 @@
 pub mod types;
 
-use super::WorldOfWarcraftClient;
 use self::types::{
-        MythicKeystoneAffix, MythicKeystoneAffixIndex, MythicKeystoneAffixMediaResponse,
-    };
+    MythicKeystoneAffix, MythicKeystoneAffixIndex, MythicKeystoneAffixMediaResponse,
+};
+use super::WorldOfWarcraftClient;
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(MythicKeystoneAffixApi, mythic_keystone_affixes);
 
 impl MythicKeystoneAffixApi<'_> {
-    pub async fn index(
-        &self,
-    ) -> Result<MythicKeystoneAffixIndex, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/keystone-affix/index".to_string(), crate::Namespace::Static)
+    pub async fn index(&self) -> Result<MythicKeystoneAffixIndex, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/keystone-affix/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
-    pub async fn get(
-        &self,
-        affix_id: u32,
-    ) -> Result<MythicKeystoneAffix, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/keystone-affix/{affix_id}"), crate::Namespace::Static)
+    pub async fn get(&self, affix_id: u32) -> Result<MythicKeystoneAffix, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/keystone-affix/{affix_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -30,7 +33,8 @@ impl MythicKeystoneAffixApi<'_> {
         &self,
         affix_id: u32,
     ) -> Result<MythicKeystoneAffixMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/media/keystone-affix/{affix_id}"),
                 crate::Namespace::Static,

@@ -1,27 +1,30 @@
 pub mod types;
 
-use super::WorldOfWarcraftClient;
 use self::types::{
-        ModifiedCraftingCategory, ModifiedCraftingCategoryIndex, ModifiedCraftingIndex,
-        ModifiedCraftingReagentSlotType, ModifiedCraftingReagentSlotTypeIndex,
-    };
+    ModifiedCraftingCategory, ModifiedCraftingCategoryIndex, ModifiedCraftingIndex,
+    ModifiedCraftingReagentSlotType, ModifiedCraftingReagentSlotTypeIndex,
+};
+use super::WorldOfWarcraftClient;
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(ModifiedCraftingApi, modified_crafting);
 
 impl ModifiedCraftingApi<'_> {
-    pub async fn index(
-        &self,
-    ) -> Result<ModifiedCraftingIndex, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/modified-crafting/index".to_string(), crate::Namespace::Static)
+    pub async fn index(&self) -> Result<ModifiedCraftingIndex, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/modified-crafting/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
     pub async fn category_index(
         &self,
     ) -> Result<ModifiedCraftingCategoryIndex, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 "/data/wow/modified-crafting/category/index".to_string(),
                 crate::Namespace::Static,
@@ -32,7 +35,8 @@ impl ModifiedCraftingApi<'_> {
     pub async fn reagent_slot_type_index(
         &self,
     ) -> Result<ModifiedCraftingReagentSlotTypeIndex, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 "/data/wow/modified-crafting/reagent-slot-type/index".to_string(),
                 crate::Namespace::Static,
@@ -44,7 +48,8 @@ impl ModifiedCraftingApi<'_> {
         &self,
         category_id: u32,
     ) -> Result<ModifiedCraftingCategory, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/modified-crafting/category/{category_id}"),
                 crate::Namespace::Static,
@@ -56,11 +61,10 @@ impl ModifiedCraftingApi<'_> {
         &self,
         slot_type_id: u32,
     ) -> Result<ModifiedCraftingReagentSlotType, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/data/wow/modified-crafting/reagent-slot-type/{slot_type_id}"
-                ),
+                format!("/data/wow/modified-crafting/reagent-slot-type/{slot_type_id}"),
                 crate::Namespace::Static,
             )
             .await

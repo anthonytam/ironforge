@@ -1,26 +1,29 @@
 pub mod types;
 
-use super::WorldOfWarcraftClient;
 use self::types::{ConnectedRealm, ConnectedRealmsIndex};
+use super::WorldOfWarcraftClient;
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(ConnectedRealmApi, connected_realms);
 
 impl ConnectedRealmApi<'_> {
-    pub async fn index(
-        &self,
-    ) -> Result<ConnectedRealmsIndex, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/connected-realm/index".to_string(), crate::Namespace::Dynamic)
+    pub async fn index(&self) -> Result<ConnectedRealmsIndex, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/connected-realm/index".to_string(),
+                crate::Namespace::Dynamic,
+            )
             .await
     }
 
-    pub async fn get(
-        &self,
-        id: u32,
-    ) -> Result<ConnectedRealm, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/connected-realm/{id}"), crate::Namespace::Dynamic)
+    pub async fn get(&self, id: u32) -> Result<ConnectedRealm, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/connected-realm/{id}"),
+                crate::Namespace::Dynamic,
+            )
             .await
     }
 }

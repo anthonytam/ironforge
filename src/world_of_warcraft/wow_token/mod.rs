@@ -1,15 +1,19 @@
 pub mod types;
 
-use super::WorldOfWarcraftClient;
 use self::types::WowTokenIndex;
+use super::WorldOfWarcraftClient;
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(WowTokenApi, wow_token);
 
 impl WowTokenApi<'_> {
     pub async fn index(&self) -> Result<WowTokenIndex, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/token/index".to_string(), crate::Namespace::Dynamic)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/token/index".to_string(),
+                crate::Namespace::Dynamic,
+            )
             .await
     }
 }

@@ -2,11 +2,11 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{
-        PlayableClassIndexResponse, PlayableClassMediaResponse, PlayableClassResponse,
-        PvpTalentSlotsResponse,
-    };
+    PlayableClassIndexResponse, PlayableClassMediaResponse, PlayableClassResponse,
+    PvpTalentSlotsResponse,
+};
+use super::WorldOfWarcraftClient;
 
 resource!(PlayableClassApi, playable_classes);
 
@@ -15,16 +15,22 @@ impl PlayableClassApi<'_> {
         &self,
         class_id: u32,
     ) -> Result<PlayableClassResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/playable-class/{class_id}"), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/playable-class/{class_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
-    pub async fn index(
-        &self,
-    ) -> Result<PlayableClassIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/playable-class/index".to_string(), crate::Namespace::Static)
+    pub async fn index(&self) -> Result<PlayableClassIndexResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/playable-class/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -32,7 +38,8 @@ impl PlayableClassApi<'_> {
         &self,
         class_id: u32,
     ) -> Result<PlayableClassMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/media/playable-class/{class_id}"),
                 crate::Namespace::Static,
@@ -44,7 +51,8 @@ impl PlayableClassApi<'_> {
         &self,
         class_id: u32,
     ) -> Result<PvpTalentSlotsResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/playable-class/{class_id}/pvp-talent-slots"),
                 crate::Namespace::Static,

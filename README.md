@@ -214,6 +214,23 @@ You can control log verbosity with the `RUST_LOG` environment variable:
 RUST_LOG=ironforge=debug cargo run
 ```
 
+## Formatting and linting
+
+To enable the pre-commit formatting check in this clone, run
+
+```sh
+rustup component add rustfmt clippy --toolchain stable
+git config --local core.hooksPath .githooks
+```
+
+If you already use custom Git hooks, call `.githooks/pre-commit` from your
+existing hook to keep both checks. The hook checks a temporary copy of the
+staged files and leaves your index and working tree untouched. CI also checks
+formatting on every pull request.
+
+Run `cargo +stable fmt --all` to format, then review and stage your changes.
+Run `cargo +stable clippy --locked --all-targets -- -D warnings` to check lints.
+
 ## Testing
 
 Run `cargo test --locked` for the default suite. It uses synthetic auction fixtures

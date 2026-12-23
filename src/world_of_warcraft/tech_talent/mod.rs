@@ -2,11 +2,11 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{
-        TechTalentIndexResponse, TechTalentMediaResponse, TechTalentResponse,
-        TechTalentTreeIndexResponse, TechTalentTreeResponse,
-    };
+    TechTalentIndexResponse, TechTalentMediaResponse, TechTalentResponse,
+    TechTalentTreeIndexResponse, TechTalentTreeResponse,
+};
+use super::WorldOfWarcraftClient;
 
 resource!(TechTalentApi, tech_talents);
 
@@ -15,7 +15,8 @@ impl TechTalentApi<'_> {
         &self,
         tech_talent_id: u32,
     ) -> Result<TechTalentResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/tech-talent/{tech_talent_id}"),
                 crate::Namespace::Static,
@@ -23,11 +24,13 @@ impl TechTalentApi<'_> {
             .await
     }
 
-    pub async fn index(
-        &self,
-    ) -> Result<TechTalentIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/tech-talent/index".to_string(), crate::Namespace::Static)
+    pub async fn index(&self) -> Result<TechTalentIndexResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/tech-talent/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -35,7 +38,8 @@ impl TechTalentApi<'_> {
         &self,
         tech_talent_id: u32,
     ) -> Result<TechTalentMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/media/tech-talent/{tech_talent_id}"),
                 crate::Namespace::Static,
@@ -47,7 +51,8 @@ impl TechTalentApi<'_> {
         &self,
         tech_talent_tree_id: u32,
     ) -> Result<TechTalentTreeResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/tech-talent-tree/{tech_talent_tree_id}"),
                 crate::Namespace::Static,
@@ -55,11 +60,13 @@ impl TechTalentApi<'_> {
             .await
     }
 
-    pub async fn tree_index(
-        &self,
-    ) -> Result<TechTalentTreeIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/tech-talent-tree/index".to_string(), crate::Namespace::Static)
+    pub async fn tree_index(&self) -> Result<TechTalentTreeIndexResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/tech-talent-tree/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 }

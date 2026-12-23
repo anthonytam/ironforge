@@ -2,8 +2,8 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{PowerTypeIndexResponse, PowerTypeResponse};
+use super::WorldOfWarcraftClient;
 
 resource!(PowerTypeApi, power_types);
 
@@ -12,16 +12,22 @@ impl PowerTypeApi<'_> {
         &self,
         power_type_id: u32,
     ) -> Result<PowerTypeResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/power-type/{power_type_id}"), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/power-type/{power_type_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
-    pub async fn index(
-        &self,
-    ) -> Result<PowerTypeIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/power-type/index".to_string(), crate::Namespace::Static)
+    pub async fn index(&self) -> Result<PowerTypeIndexResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/power-type/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 }

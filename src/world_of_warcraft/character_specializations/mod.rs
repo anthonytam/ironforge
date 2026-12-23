@@ -2,8 +2,8 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::CharacterSpecializationsSummaryResponse;
+use super::WorldOfWarcraftClient;
 
 resource!(CharacterSpecializationsApi, character_specializations);
 
@@ -13,11 +13,10 @@ impl CharacterSpecializationsApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterSpecializationsSummaryResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/specializations"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/specializations"),
                 crate::Namespace::Profile,
             )
             .await

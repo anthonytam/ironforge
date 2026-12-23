@@ -112,10 +112,10 @@ impl BlizzardAPIClient {
     // A cancelled refresh drops the guard and lets the next waiter retry.
     pub(super) async fn access_token(&self) -> Result<String, BlizzardAPIClientError> {
         let mut cached = self.token.lock().await;
-        if let Some(token) = cached.as_ref() {
-            if token.expires.saturating_duration_since(Instant::now()) > Duration::from_secs(30) {
-                return Ok(token.value.clone());
-            }
+        if let Some(token) = cached.as_ref()
+            && token.expires.saturating_duration_since(Instant::now()) > Duration::from_secs(30)
+        {
+            return Ok(token.value.clone());
         }
         let token = self.get_new_access_token().await?;
         let value = token.value.clone();

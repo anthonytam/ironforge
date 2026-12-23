@@ -1,7 +1,7 @@
 pub mod types;
 
-use super::WorldOfWarcraftClient;
 use self::types::MythicRaidLeaderboard;
+use super::WorldOfWarcraftClient;
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(MythicRaidLeaderboardApi, mythic_raid_leaderboards);
@@ -12,7 +12,8 @@ impl MythicRaidLeaderboardApi<'_> {
         raid_name: &str,
         faction: &str,
     ) -> Result<MythicRaidLeaderboard, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/leaderboard/hall-of-fame/{raid_name}/{faction}"),
                 crate::Namespace::Dynamic,

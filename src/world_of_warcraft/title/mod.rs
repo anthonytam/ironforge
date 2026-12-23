@@ -1,20 +1,25 @@
 pub mod types;
 
-use super::WorldOfWarcraftClient;
 use self::types::{Title, TitleIndex};
+use super::WorldOfWarcraftClient;
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(TitleApi, titles);
 
 impl TitleApi<'_> {
     pub async fn index(&self) -> Result<TitleIndex, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/title/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/title/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
     pub async fn get(&self, id: u32) -> Result<Title, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(format!("/data/wow/title/{id}"), crate::Namespace::Static)
             .await
     }

@@ -2,8 +2,8 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{CharacterProfileResponse, CharacterProfileStatusResponse};
+use super::WorldOfWarcraftClient;
 
 resource!(CharacterProfileApi, character_profile);
 
@@ -13,7 +13,8 @@ impl CharacterProfileApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterProfileResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/profile/wow/character/{realm_slug}/{character_name}"),
                 crate::Namespace::Profile,
@@ -26,11 +27,10 @@ impl CharacterProfileApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterProfileStatusResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/status"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/status"),
                 crate::Namespace::Profile,
             )
             .await

@@ -2,24 +2,29 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{PvpTierIndexResponse, PvpTierMediaResponse, PvpTierResponse};
+use super::WorldOfWarcraftClient;
 
 resource!(PvpTierApi, pvp_tiers);
 
 impl PvpTierApi<'_> {
-    pub async fn get(
-        &self,
-        pvp_tier_id: u32,
-    ) -> Result<PvpTierResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/pvp-tier/{pvp_tier_id}"), crate::Namespace::Static)
+    pub async fn get(&self, pvp_tier_id: u32) -> Result<PvpTierResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/pvp-tier/{pvp_tier_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
     pub async fn index(&self) -> Result<PvpTierIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/pvp-tier/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/pvp-tier/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -27,7 +32,8 @@ impl PvpTierApi<'_> {
         &self,
         pvp_tier_id: u32,
     ) -> Result<PvpTierMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/media/pvp-tier/{pvp_tier_id}"),
                 crate::Namespace::Static,

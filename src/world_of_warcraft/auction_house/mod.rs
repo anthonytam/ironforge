@@ -1,14 +1,15 @@
 pub mod types;
 
-use super::WorldOfWarcraftClient;
 use self::types::Auctions;
+use super::WorldOfWarcraftClient;
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(AuctionHouseApi, auction_house);
 
 impl AuctionHouseApi<'_> {
     pub async fn auctions(&self, realm_id: u32) -> Result<Auctions, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/connected-realm/{realm_id}/auctions"),
                 crate::Namespace::Dynamic,
@@ -17,8 +18,12 @@ impl AuctionHouseApi<'_> {
     }
 
     pub async fn commodities(&self) -> Result<Auctions, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/auctions/commodities".to_string(), crate::Namespace::Dynamic)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/auctions/commodities".to_string(),
+                crate::Namespace::Dynamic,
+            )
             .await
     }
 }
