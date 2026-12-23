@@ -21,21 +21,16 @@ impl WorldOfWarcraftClient {
         &self,
         params: &RealmSearchParameters,
     ) -> Result<RealmSearchResponse, BlizzardAPIClientError> {
-        let mut path = "/data/wow/search/realm".to_string();
-        let mut query_params = Vec::new();
+        let mut query = super::SearchQuery::new();
         if let Some(page) = params._page {
-            query_params.push(format!("_page={page}"));
+            query = query.page(page);
         }
-        if let Some(ref orderby) = params.orderby {
-            query_params.push(format!("orderby={orderby}"));
+        if let Some(order) = &params.orderby {
+            query = query.order_by(order);
         }
-        if let Some(ref timezone) = params.timezone {
-            query_params.push(format!("timezone={timezone}"));
+        if let Some(value) = &params.timezone {
+            query = query.field("timezone", value);
         }
-        if !query_params.is_empty() {
-            path.push('?');
-            path.push_str(&query_params.join("&"));
-        }
-        self.client.request_and_deserialize(path, "dynamic").await
+        self.search("realm", "dynamic", &query).await
     }
 }

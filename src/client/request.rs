@@ -92,12 +92,22 @@ impl BlizzardAPIClient {
         api_path: String,
         namespace: &str,
     ) -> Result<Response, BlizzardAPIClientError> {
+        self.send_with_query(api_path, namespace, &[]).await
+    }
+
+    pub(crate) async fn send_with_query(
+        &self,
+        api_path: String,
+        namespace: &str,
+        query: &[(String, String)],
+    ) -> Result<Response, BlizzardAPIClientError> {
         info!("Sending API request to endpoint: {}", api_path);
 
         let access_token = self.admit_request().await?;
 
         let mut api_url = self.get_api_url();
         api_url.set_path(&api_path);
+        api_url.query_pairs_mut().extend_pairs(query);
         api_url
             .query_pairs_mut()
             .append_pair("locale", &self.locale.to_string());
