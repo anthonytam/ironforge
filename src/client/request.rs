@@ -9,7 +9,7 @@ pub trait ApiRequestHelper {
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         api_path: String,
-        namespace: &str,
+        namespace: impl AsRef<str>,
     ) -> Result<T, BlizzardAPIClientError>;
 
     async fn request_href_and_deserialize<T: for<'de> Deserialize<'de>>(
@@ -19,11 +19,11 @@ pub trait ApiRequestHelper {
 }
 
 impl ApiRequestHelper for BlizzardAPIClient {
-    #[instrument(skip(self), fields(endpoint = %api_path, namespace = %namespace), level = "info")]
+    #[instrument(skip(self, namespace), fields(endpoint = %api_path, namespace = %namespace.as_ref()), level = "info")]
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         api_path: String,
-        namespace: &str,
+        namespace: impl AsRef<str>,
     ) -> Result<T, BlizzardAPIClientError> {
         info!(
             "Requesting and deserializing data from endpoint: {}",
@@ -86,11 +86,11 @@ impl ApiRequestHelper for BlizzardAPIClient {
 }
 
 impl BlizzardAPIClient {
-    #[instrument(skip(self), fields(endpoint = %api_path, namespace = %namespace), level = "info")]
+    #[instrument(skip(self, namespace), fields(endpoint = %api_path, namespace = %namespace.as_ref()), level = "info")]
     pub async fn send_request(
         &self,
         api_path: String,
-        namespace: &str,
+        namespace: impl AsRef<str>,
     ) -> Result<Response, BlizzardAPIClientError> {
         self.send_with_query(api_path, namespace, &[]).await
     }
@@ -98,7 +98,7 @@ impl BlizzardAPIClient {
     pub(crate) async fn send_with_query(
         &self,
         api_path: String,
-        namespace: &str,
+        namespace: impl AsRef<str>,
         query: &[(String, String)],
     ) -> Result<Response, BlizzardAPIClientError> {
         info!("Sending API request to endpoint: {}", api_path);
@@ -119,7 +119,7 @@ impl BlizzardAPIClient {
             .get(api_url.as_str())
             .header(
                 "Battlenet-Namespace",
-                format!("{}-{}", namespace, self.region),
+                crate::namespace::qualify(namespace.as_ref(), self.region),
             )
             .bearer_auth(access_token)
             .send()

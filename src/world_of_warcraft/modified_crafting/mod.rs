@@ -14,7 +14,7 @@ impl ModifiedCraftingApi<'_> {
         &self,
     ) -> Result<ModifiedCraftingIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/modified-crafting/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/modified-crafting/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -24,7 +24,7 @@ impl ModifiedCraftingApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 "/data/wow/modified-crafting/category/index".to_string(),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -35,7 +35,7 @@ impl ModifiedCraftingApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 "/data/wow/modified-crafting/reagent-slot-type/index".to_string(),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -47,7 +47,7 @@ impl ModifiedCraftingApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/modified-crafting/category/{category_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -61,7 +61,7 @@ impl ModifiedCraftingApi<'_> {
                 format!(
                     "/data/wow/modified-crafting/reagent-slot-type/{slot_type_id}"
                 ),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }

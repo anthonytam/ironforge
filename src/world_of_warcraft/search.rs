@@ -53,7 +53,7 @@ impl WorldOfWarcraftClient {
     pub async fn search<T: DeserializeOwned>(
         &self,
         document: &str,
-        namespace: &str,
+        namespace: impl AsRef<str>,
         query: &SearchQuery,
     ) -> Result<T, BlizzardAPIClientError> {
         let path = format!("/data/wow/search/{document}");

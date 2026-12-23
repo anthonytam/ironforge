@@ -13,7 +13,7 @@ impl MythicKeystoneAffixApi<'_> {
         &self,
     ) -> Result<MythicKeystoneAffixIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/keystone-affix/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/keystone-affix/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -22,7 +22,7 @@ impl MythicKeystoneAffixApi<'_> {
         affix_id: u32,
     ) -> Result<MythicKeystoneAffix, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/keystone-affix/{affix_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/keystone-affix/{affix_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -33,7 +33,7 @@ impl MythicKeystoneAffixApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/keystone-affix/{affix_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }

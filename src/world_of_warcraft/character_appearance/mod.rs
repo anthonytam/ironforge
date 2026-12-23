@@ -21,7 +21,7 @@ impl CharacterAppearanceApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/appearance"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

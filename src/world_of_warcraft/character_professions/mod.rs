@@ -18,7 +18,7 @@ impl CharacterProfessionsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/professions"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

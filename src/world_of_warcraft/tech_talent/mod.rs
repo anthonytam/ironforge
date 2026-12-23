@@ -18,7 +18,7 @@ impl TechTalentApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/tech-talent/{tech_talent_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -27,7 +27,7 @@ impl TechTalentApi<'_> {
         &self,
     ) -> Result<TechTalentIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/tech-talent/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/tech-talent/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -38,7 +38,7 @@ impl TechTalentApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/tech-talent/{tech_talent_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -50,7 +50,7 @@ impl TechTalentApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/tech-talent-tree/{tech_talent_tree_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -59,7 +59,7 @@ impl TechTalentApi<'_> {
         &self,
     ) -> Result<TechTalentTreeIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/tech-talent-tree/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/tech-talent-tree/index".to_string(), crate::Namespace::Static)
             .await
     }
 }

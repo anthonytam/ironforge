@@ -18,7 +18,7 @@ impl PlayableSpecializationApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/playable-specialization/{spec_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -28,7 +28,7 @@ impl PlayableSpecializationApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 "/data/wow/playable-specialization/index".to_string(),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -39,7 +39,7 @@ impl PlayableSpecializationApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/playable-specialization/{spec_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }

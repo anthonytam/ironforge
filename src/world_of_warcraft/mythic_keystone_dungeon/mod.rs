@@ -19,7 +19,7 @@ impl MythicKeystoneDungeonApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/dungeon/index".to_string(),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -31,7 +31,7 @@ impl MythicKeystoneDungeonApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/mythic-keystone/dungeon/{dungeon_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -40,7 +40,7 @@ impl MythicKeystoneDungeonApi<'_> {
         &self,
     ) -> Result<MythicKeystoneIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/mythic-keystone/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/mythic-keystone/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -50,7 +50,7 @@ impl MythicKeystoneDungeonApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/period/index".to_string(),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -62,7 +62,7 @@ impl MythicKeystoneDungeonApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/mythic-keystone/period/{period_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -73,7 +73,7 @@ impl MythicKeystoneDungeonApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/season/index".to_string(),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -85,7 +85,7 @@ impl MythicKeystoneDungeonApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/mythic-keystone/season/{season_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }

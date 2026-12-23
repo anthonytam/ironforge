@@ -14,13 +14,13 @@ resource!(QuestApi, quests);
 impl QuestApi<'_> {
     pub async fn get(&self, quest_id: u32) -> Result<QuestResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/quest/{quest_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/quest/{quest_id}"), crate::Namespace::Static)
             .await
     }
 
     pub async fn index(&self) -> Result<QuestIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/quest/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/quest/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -29,7 +29,7 @@ impl QuestApi<'_> {
         quest_area_id: u32,
     ) -> Result<QuestAreaResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/quest-area/{quest_area_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/quest-area/{quest_area_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -37,7 +37,7 @@ impl QuestApi<'_> {
         &self,
     ) -> Result<QuestAreaIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/quest-area/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/quest-area/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -48,7 +48,7 @@ impl QuestApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/quest-category/{quest_category_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -57,7 +57,7 @@ impl QuestApi<'_> {
         &self,
     ) -> Result<QuestCategoryIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/quest-category/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/quest-category/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -66,7 +66,7 @@ impl QuestApi<'_> {
         quest_type_id: u32,
     ) -> Result<QuestTypeResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/quest-type/{quest_type_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/quest-type/{quest_type_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -74,7 +74,7 @@ impl QuestApi<'_> {
         &self,
     ) -> Result<QuestTypeIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/quest-type/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/quest-type/index".to_string(), crate::Namespace::Static)
             .await
     }
 }

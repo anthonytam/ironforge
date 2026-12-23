@@ -15,7 +15,7 @@ impl AchievementsApi<'_> {
         &self,
     ) -> Result<AchievementCategoryIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/achievement-category/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/achievement-category/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -24,7 +24,7 @@ impl AchievementsApi<'_> {
         id: u32,
     ) -> Result<AchievementSummaryCategory, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/achievement-category/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/achievement-category/{id}"), crate::Namespace::Static)
             .await
     }
 
@@ -32,13 +32,13 @@ impl AchievementsApi<'_> {
         &self,
     ) -> Result<AchievementsIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/achievement/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/achievement/index".to_string(), crate::Namespace::Static)
             .await
     }
 
     pub async fn get(&self, id: u32) -> Result<Achievement, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/achievement/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/achievement/{id}"), crate::Namespace::Static)
             .await
     }
 
@@ -47,7 +47,7 @@ impl AchievementsApi<'_> {
         id: u32,
     ) -> Result<AchievementMedia, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/achievement/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/media/achievement/{id}"), crate::Namespace::Static)
             .await
     }
 }

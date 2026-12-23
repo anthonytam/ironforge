@@ -21,7 +21,7 @@ impl CharacterHunterPetsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/hunter-pets"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

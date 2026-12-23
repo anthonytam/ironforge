@@ -16,7 +16,7 @@ impl ProfessionApi<'_> {
         profession_id: u32,
     ) -> Result<ProfessionResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/profession/{profession_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/profession/{profession_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -24,7 +24,7 @@ impl ProfessionApi<'_> {
         &self,
     ) -> Result<ProfessionIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/profession/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/profession/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -35,7 +35,7 @@ impl ProfessionApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/profession/{profession_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -50,7 +50,7 @@ impl ProfessionApi<'_> {
                 format!(
                     "/data/wow/profession/{profession_id}/skill-tier/{skill_tier_id}"
                 ),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -60,7 +60,7 @@ impl ProfessionApi<'_> {
         recipe_id: u32,
     ) -> Result<RecipeResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/recipe/{recipe_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/recipe/{recipe_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -69,7 +69,7 @@ impl ProfessionApi<'_> {
         recipe_id: u32,
     ) -> Result<RecipeMediaResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/recipe/{recipe_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/media/recipe/{recipe_id}"), crate::Namespace::Static)
             .await
     }
 }

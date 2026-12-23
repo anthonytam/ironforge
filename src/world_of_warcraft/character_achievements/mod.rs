@@ -20,7 +20,7 @@ impl CharacterAchievementsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/achievements"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -35,7 +35,7 @@ impl CharacterAchievementsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/achievements/statistics"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

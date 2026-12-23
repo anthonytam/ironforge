@@ -16,7 +16,7 @@ impl PlayableClassApi<'_> {
         class_id: u32,
     ) -> Result<PlayableClassResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/playable-class/{class_id}"), "static")
+            .request_and_deserialize(format!("/data/wow/playable-class/{class_id}"), crate::Namespace::Static)
             .await
     }
 
@@ -24,7 +24,7 @@ impl PlayableClassApi<'_> {
         &self,
     ) -> Result<PlayableClassIndexResponse, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/playable-class/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/playable-class/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -35,7 +35,7 @@ impl PlayableClassApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/playable-class/{class_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -47,7 +47,7 @@ impl PlayableClassApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/playable-class/{class_id}/pvp-talent-slots"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }

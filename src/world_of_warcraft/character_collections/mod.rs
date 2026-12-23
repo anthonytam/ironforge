@@ -22,7 +22,7 @@ impl CharacterCollectionsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/collections"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -37,7 +37,7 @@ impl CharacterCollectionsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/collections/mounts"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -52,7 +52,7 @@ impl CharacterCollectionsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/collections/pets"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -67,7 +67,7 @@ impl CharacterCollectionsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/collections/toys"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -82,7 +82,7 @@ impl CharacterCollectionsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/collections/heirlooms"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -97,7 +97,7 @@ impl CharacterCollectionsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/collections/transmog"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

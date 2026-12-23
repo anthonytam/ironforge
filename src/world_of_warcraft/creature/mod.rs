@@ -15,7 +15,7 @@ resource!(CreatureApi, creatures);
 impl CreatureApi<'_> {
     pub async fn get(&self, id: u32) -> Result<Creature, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/creature/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/creature/{id}"), crate::Namespace::Static)
             .await
     }
 
@@ -23,13 +23,13 @@ impl CreatureApi<'_> {
         &self,
     ) -> Result<CreatureFamilyIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/creature-family/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/creature-family/index".to_string(), crate::Namespace::Static)
             .await
     }
 
     pub async fn display_media(&self, id: u32) -> Result<CreatureDisplay, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/creature-display/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/media/creature-display/{id}"), crate::Namespace::Static)
             .await
     }
 
@@ -38,13 +38,13 @@ impl CreatureApi<'_> {
         id: u32,
     ) -> Result<CreatureFamily, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/creature-family/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/creature-family/{id}"), crate::Namespace::Static)
             .await
     }
 
     pub async fn family_media(&self, id: u32) -> Result<CreatureFamilyMedia, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/creature-family/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/media/creature-family/{id}"), crate::Namespace::Static)
             .await
     }
 
@@ -52,13 +52,13 @@ impl CreatureApi<'_> {
         &self,
     ) -> Result<CreatureTypesIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/creature-type/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/creature-type/index".to_string(), crate::Namespace::Static)
             .await
     }
 
     pub async fn creature_type(&self, id: u32) -> Result<CreatureType, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/creature-type/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/creature-type/{id}"), crate::Namespace::Static)
             .await
     }
 
@@ -74,10 +74,11 @@ impl CreatureApi<'_> {
             query = query.order_by(order);
         }
         if let Some(value) = &params.name {
-            let locale = params.locale.as_deref().unwrap_or("en_US");
+            let default_locale = self.wow.client.locale().to_string();
+            let locale = params.locale.as_deref().unwrap_or(&default_locale);
             query = query.field(format!("name.{locale}"), value);
         }
-        self.wow.search("creature", "static", &query).await
+        self.wow.search("creature", crate::Namespace::Static, &query).await
     }
 }
 

@@ -18,7 +18,7 @@ impl CharacterQuestsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/quests"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -33,7 +33,7 @@ impl CharacterQuestsApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/quests/completed"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }

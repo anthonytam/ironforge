@@ -13,7 +13,7 @@ impl ReputationsApi<'_> {
         &self,
     ) -> Result<ReputationFactionIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/reputation-faction/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/reputation-faction/index".to_string(), crate::Namespace::Static)
             .await
     }
     pub async fn faction(
@@ -21,14 +21,14 @@ impl ReputationsApi<'_> {
         id: u32,
     ) -> Result<ReputationFaction, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/reputation-faction/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/reputation-faction/{id}"), crate::Namespace::Static)
             .await
     }
     pub async fn tiers_index(
         &self,
     ) -> Result<ReputationTiersIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/reputation-tiers/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/reputation-tiers/index".to_string(), crate::Namespace::Static)
             .await
     }
     pub async fn tiers(
@@ -36,7 +36,7 @@ impl ReputationsApi<'_> {
         id: u32,
     ) -> Result<ReputationTiers, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize(format!("/data/wow/reputation-tiers/{id}"), "static")
+            .request_and_deserialize(format!("/data/wow/reputation-tiers/{id}"), crate::Namespace::Static)
             .await
     }
 }

@@ -23,7 +23,7 @@ impl Default for BlizzardAPIClientBuilder {
             client_id: None,
             client_secret: None,
             region: Some(Region::US),
-            locale: Some(Locale::en_US),
+            locale: None,
             timeout: Some(Duration::from_secs(30)),
             user_agent: Some("ironforge/0.2.0".to_string()),
             connection_pool_size: Some(10),
@@ -102,9 +102,7 @@ impl BlizzardAPIClientBuilder {
             BlizzardAPIClientError::ConfigurationError("Region is required".to_string())
         })?;
 
-        let locale = self.locale.ok_or_else(|| {
-            BlizzardAPIClientError::ConfigurationError("Locale is required".to_string())
-        })?;
+        let locale = self.locale.unwrap_or_else(|| region.default_locale());
 
         let mut client_builder =
             reqwest::ClientBuilder::new().redirect(reqwest::redirect::Policy::none());
@@ -190,7 +188,7 @@ mod tests {
     fn test_builder_defaults() {
         let builder = BlizzardAPIClientBuilder::new();
         assert_eq!(builder.region, Some(Region::US));
-        assert_eq!(builder.locale, Some(Locale::en_US));
+        assert_eq!(builder.locale, None);
         assert_eq!(builder.timeout, Some(Duration::from_secs(30)));
         assert_eq!(builder.user_agent, Some("ironforge/0.2.0".to_string()));
         assert_eq!(builder.connection_pool_size, Some(10));

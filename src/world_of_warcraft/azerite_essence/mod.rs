@@ -18,7 +18,7 @@ impl AzeriteEssenceApi<'_> {
         &self,
     ) -> Result<AzeriteEssenceIndex, BlizzardAPIClientError> {
         self.wow.client
-            .request_and_deserialize("/data/wow/azerite-essence/index".to_string(), "static")
+            .request_and_deserialize("/data/wow/azerite-essence/index".to_string(), crate::Namespace::Static)
             .await
     }
 
@@ -29,7 +29,7 @@ impl AzeriteEssenceApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/azerite-essence/{essence_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -41,7 +41,7 @@ impl AzeriteEssenceApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/azerite-essence/{essence_media_id}"),
-                "static",
+                crate::Namespace::Static,
             )
             .await
     }
@@ -60,7 +60,7 @@ impl AzeriteEssenceApi<'_> {
         if let Some(value) = &params.allowed_specializations_id {
             query = query.field("allowed_specializations.id", value);
         }
-        self.wow.search("azerite-essence", "static", &query).await
+        self.wow.search("azerite-essence", crate::Namespace::Static, &query).await
     }
 }
 

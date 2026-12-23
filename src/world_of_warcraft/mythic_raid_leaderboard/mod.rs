@@ -15,7 +15,7 @@ impl MythicRaidLeaderboardApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/leaderboard/hall-of-fame/{raid_name}/{faction}"),
-                "dynamic",
+                crate::Namespace::Dynamic,
             )
             .await
     }

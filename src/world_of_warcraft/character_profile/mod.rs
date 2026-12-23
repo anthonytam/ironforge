@@ -16,7 +16,7 @@ impl CharacterProfileApi<'_> {
         self.wow.client
             .request_and_deserialize(
                 format!("/profile/wow/character/{realm_slug}/{character_name}"),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
@@ -31,7 +31,7 @@ impl CharacterProfileApi<'_> {
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/status"
                 ),
-                "profile",
+                crate::Namespace::Profile,
             )
             .await
     }
