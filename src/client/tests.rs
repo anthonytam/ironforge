@@ -17,7 +17,11 @@ async fn setup() -> (MockServer, WorldOfWarcraftClient) {
         .unwrap();
     client.mock_origin = Some(server.uri().parse().unwrap());
     // Keep loopback traffic local even on machines with an HTTP proxy.
-    client.reqwest_client = reqwest::Client::builder().no_proxy().build().unwrap();
+    client.reqwest_client = reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
     Mock::given(method("POST"))
         .and(path("/token"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -116,4 +120,54 @@ async fn rate_limit_and_schema_errors_remain_distinct() {
         BlizzardAPIClientError::DeserializationError(_)
     ));
     assert!(!err.is_retryable());
+}
+
+#[tokio::test]
+async fn untrusted_links_fail_before_authentication() {
+    use crate::world_of_warcraft::types::common::Href;
+    let client = BlizzardAPIClient::builder()
+        .client_id("fake")
+        .client_secret("fake")
+        .build()
+        .unwrap();
+    for href in [
+        "http://us.api.blizzard.com/data",
+        "https://us.api.blizzard.com:444/data",
+        "https://us.api.blizzard.com.example.invalid/",
+        "https://us.api.blizzard.com@example.invalid/",
+        "https://user@us.api.blizzard.com/",
+        "https://eu.api.blizzard.com/",
+        "/data",
+    ] {
+        assert!(matches!(
+            client
+                .send_request_to_href(Href { href: href.into() })
+                .await,
+            Err(BlizzardAPIClientError::InvalidResponseError(_))
+        ));
+    }
+    assert!(client.token.lock().await.is_none());
+}
+
+#[tokio::test]
+async fn authenticated_links_do_not_follow_redirects() {
+    use crate::world_of_warcraft::types::common::Href;
+    let (server, wow) = setup().await;
+    get("/link")
+        .respond_with(ResponseTemplate::new(302).insert_header("location", "/other"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(path("/other"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(0)
+        .mount(&server)
+        .await;
+    let href = Href {
+        href: format!("{}/link", server.uri()),
+    };
+    assert!(matches!(
+        wow.client.send_request_to_href(href).await,
+        Err(BlizzardAPIClientError::HttpRequestError { status: 302, .. })
+    ));
 }

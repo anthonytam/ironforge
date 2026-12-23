@@ -106,7 +106,8 @@ impl BlizzardAPIClientBuilder {
             BlizzardAPIClientError::ConfigurationError("Locale is required".to_string())
         })?;
 
-        let mut client_builder = reqwest::ClientBuilder::new();
+        let mut client_builder =
+            reqwest::ClientBuilder::new().redirect(reqwest::redirect::Policy::none());
 
         if let Some(timeout) = self.timeout {
             client_builder = client_builder.timeout(timeout);
