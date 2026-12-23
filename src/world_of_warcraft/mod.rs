@@ -4,7 +4,27 @@ use time::{OffsetDateTime, format_description::well_known::Rfc2822};
 use tracing::{debug, error, info, instrument};
 use types::common::Href;
 
+// Accessors borrow the authenticated client. Endpoint implementations live
+// directly on the resource structs and need no entry in a forwarding table.
+macro_rules! resource {
+    ($name:ident, $accessor:ident) => {
+        #[derive(Clone, Copy)]
+        pub struct $name<'a> {
+            wow: &'a WorldOfWarcraftClient,
+        }
+
+        impl WorldOfWarcraftClient {
+            #[doc = concat!("Borrow the `", stringify!($accessor), "` endpoints.")]
+            pub fn $accessor(&self) -> $name<'_> {
+                $name { wow: self }
+            }
+        }
+    };
+}
+
 pub mod types;
+pub mod search;
+pub use search::SearchQuery;
 
 pub mod achievements;
 pub mod auction_house;

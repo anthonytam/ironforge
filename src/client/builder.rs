@@ -1,8 +1,10 @@
+use super::RateLimiter;
 use super::{BlizzardAPIClient, BlizzardAPIClientError, Locale, Region};
 use std::{sync::Arc, time::Duration};
 use tokio::sync::Mutex;
 use tracing::{Level, info};
 pub struct BlizzardAPIClientBuilder {
+    rate_limiter: RateLimiter,
     client_id: Option<String>,
     client_secret: Option<String>,
     region: Option<Region>,
@@ -17,6 +19,7 @@ pub struct BlizzardAPIClientBuilder {
 impl Default for BlizzardAPIClientBuilder {
     fn default() -> Self {
         Self {
+            rate_limiter: RateLimiter::default(),
             client_id: None,
             client_secret: None,
             region: Some(Region::US),
@@ -33,6 +36,12 @@ impl Default for BlizzardAPIClientBuilder {
 impl BlizzardAPIClientBuilder {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Share an application quota with other clients in this process.
+    pub fn rate_limiter(mut self, limiter: RateLimiter) -> Self {
+        self.rate_limiter = limiter;
+        self
     }
 
     pub fn client_id(mut self, client_id: impl Into<String>) -> Self {
@@ -132,6 +141,7 @@ impl BlizzardAPIClientBuilder {
             locale,
             client_id,
             client_secret,
+            rate_limiter: self.rate_limiter,
             token: Arc::new(Mutex::new(None)),
         })
     }
@@ -164,7 +174,7 @@ mod tests {
             .expect("Failed to create BlizzardAPIClient");
 
         let wow_client = WorldOfWarcraftClient::get(blizzard_client);
-        let _achievements_index = wow_client.get_achievements_index().await;
+        let _achievements_index = wow_client.achievements().index().await;
     }
 
     #[test]

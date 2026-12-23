@@ -1,6 +1,36 @@
 # Ironforge
 A rust implementation of the [Battle.NET API](https://develop.battle.net/documentation).
 
+## Resource accessors
+
+Use the relevant resource on a `WorldOfWarcraftClient` to discover its endpoints.
+These views borrow the client and share its connection pool, token and rate limits.
+Direct endpoint methods on `WorldOfWarcraftClient` are deprecated and will be removed in v1.0.0.
+For example, replace `wow.get_auctions(id)` with `wow.auction_house().auctions(id)`.
+The compiler warning for each deprecated method shows its replacement.
+
+```rust
+async fn load(wow: &ironforge::world_of_warcraft::WorldOfWarcraftClient)
+    -> Result<(), ironforge::error::BlizzardAPIClientError>
+{
+    let realms = wow.connected_realms().index().await?;
+    let item = wow.items().get(19019).await?;
+    let commodities = wow.auction_house().commodities().await?;
+    Ok(())
+}
+```
+
+See [basic usage](examples/basic_usage.rs) for setup.
+
+## Model imports
+
+Import models from their resource module, for example
+`ironforge::world_of_warcraft::connected_realm::types::ConnectedRealm`.
+The old `world_of_warcraft::types::<resource>` paths are deprecated until removal in v1.0.0.
+Shared models such as `world_of_warcraft::types::common::Href` keep their existing paths.
+The old `AuctionTimeLeft` enum re-export remains available without a warning so that
+variant imports continue to compile. Migrate it to `world_of_warcraft::auction_house::types::AuctionTimeLeft` too.
+
 ## Implemented APIs
 ### General API Features
 - [X] Proper error management
