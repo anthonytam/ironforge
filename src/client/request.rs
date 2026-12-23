@@ -4,8 +4,7 @@ use reqwest::Response;
 use serde::Deserialize;
 use tracing::{debug, error, info, instrument, warn};
 use url::Url;
-#[allow(async_fn_in_trait)]
-pub trait ApiRequestHelper {
+pub(crate) trait ApiRequestHelper {
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         api_path: String,
@@ -88,18 +87,6 @@ impl ApiRequestHelper for BlizzardAPIClient {
 }
 
 impl BlizzardAPIClient {
-    #[instrument(skip(self, namespace), fields(endpoint = %api_path, namespace = %namespace.as_ref()), level = "info")]
-    #[deprecated(
-        note = "Use a resource method or get_with_metadata() instead. This method will be removed in v1.0.0."
-    )]
-    pub async fn send_request(
-        &self,
-        api_path: String,
-        namespace: impl AsRef<str>,
-    ) -> Result<Response, BlizzardAPIClientError> {
-        self.send_with_query(api_path, namespace, &[]).await
-    }
-
     pub(crate) async fn send_with_query(
         &self,
         api_path: String,
@@ -184,16 +171,6 @@ impl BlizzardAPIClient {
                 }
             }
         }
-    }
-
-    #[deprecated(
-        note = "Use get_href_data() on the WoW client or get_href_with_metadata() instead. This method will be removed in v1.0.0."
-    )]
-    pub async fn send_request_to_href(
-        &self,
-        href: Href,
-    ) -> Result<Response, BlizzardAPIClientError> {
-        self.send_href(href).await
     }
 
     #[instrument(skip(self), fields(href = %href.href), level = "info")]

@@ -22,29 +22,30 @@ async fn load(wow: &ironforge::world_of_warcraft::WorldOfWarcraftClient)
 
 See [basic usage](examples/basic_usage.rs) for setup.
 
-## HTTP response metadata
+## Following Blizzard links
 
-Resource methods return decoded data. When you also need the HTTP status or a
-header, use `BlizzardAPIClient::get_with_metadata` for an endpoint or
-`get_href_with_metadata` for a Blizzard link. Both return an
-`ironforge::ApiResponse<T>` on success and the usual Ironforge error on failure.
+Use typed resource methods for known endpoints. When Blizzard returns an
+`Href`, use `wow.get_href_data::<T>(&href)` for the decoded data or
+`wow.client.get_href_with_metadata::<T>(href)` for an `ironforge::ApiResponse<T>`
+with the data, HTTP status and case-insensitive header lookup. Both methods
+validate the link against the configured API origin.
 
 ```rust
-use ironforge::{BlizzardAPIClient, Namespace, world_of_warcraft::realm::types::RealmIndex};
+use ironforge::{WorldOfWarcraftClient, world_of_warcraft::connected_realm::types::ConnectedRealm};
 
-async fn load_index(client: &BlizzardAPIClient) -> ironforge::Result<RealmIndex> {
-    let response = client
-        .get_with_metadata::<RealmIndex>("/data/wow/realm/index", Namespace::Dynamic)
-        .await?;
-    println!("HTTP {} updated {:?}", response.status, response.header("Last-Modified"));
-    Ok(response.data)
+async fn example(wow: &WorldOfWarcraftClient) -> ironforge::Result<()> {
+    let index = wow.connected_realms().index().await?;
+    for href in index.connected_realms {
+        let response = wow.client.get_href_with_metadata::<ConnectedRealm>(href).await?;
+        println!("Realm {} updated {:?}", response.data.id, response.header("Last-Modified"));
+    }
+    Ok(())
 }
 ```
 
-Ironforge now uses Reqwest 0.13 with Rustls. The legacy `send_request` and
-`send_request_to_href` methods are deprecated until removal in v1.0.0. Their
-raw responses now use Reqwest 0.13. If your code expects a Reqwest 0.12
-response, migrate to the typed methods above or update that type explicitly.
+Ironforge now uses Reqwest 0.13 with Rustls. The raw `send_request` and
+`send_request_to_href` methods have been removed and `ApiRequestHelper` is
+internal. Migrate to resource methods or the link helpers above.
 
 ## Model imports
 

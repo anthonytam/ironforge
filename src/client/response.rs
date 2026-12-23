@@ -36,29 +36,20 @@ async fn decode<T: DeserializeOwned>(
 }
 
 impl BlizzardAPIClient {
-    /// Fetch a JSON endpoint and retain its HTTP status and headers.
+    /// Follow a link on the configured API origin and retain its status and headers.
     ///
     /// ```no_run
-    /// use ironforge::{BlizzardAPIClient, Namespace, world_of_warcraft::realm::types::RealmIndex};
+    /// use ironforge::{WorldOfWarcraftClient, world_of_warcraft::connected_realm::types::ConnectedRealm};
     ///
-    /// async fn example(client: &BlizzardAPIClient) -> ironforge::Result<()> {
-    ///     let response = client.get_with_metadata::<RealmIndex>(
-    ///         "/data/wow/realm/index", Namespace::Dynamic
-    ///     ).await?;
-    ///     println!("{} realms, updated {:?}", response.data.realms.len(),
-    ///         response.header("Last-Modified"));
+    /// async fn example(wow: &WorldOfWarcraftClient) -> ironforge::Result<()> {
+    ///     let index = wow.connected_realms().index().await?;
+    ///     for href in index.connected_realms {
+    ///         let response = wow.client.get_href_with_metadata::<ConnectedRealm>(href).await?;
+    ///         println!("Realm {} updated {:?}", response.data.id, response.header("Last-Modified"));
+    ///     }
     ///     Ok(())
     /// }
     /// ```
-    pub async fn get_with_metadata<T: DeserializeOwned>(
-        &self,
-        path: impl Into<String>,
-        namespace: impl AsRef<str>,
-    ) -> crate::Result<ApiResponse<T>> {
-        decode(self.send_with_query(path.into(), namespace, &[]).await?).await
-    }
-
-    /// Follow a link on the configured API origin and retain its status and headers.
     pub async fn get_href_with_metadata<T: DeserializeOwned>(
         &self,
         href: Href,
