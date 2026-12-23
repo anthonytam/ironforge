@@ -6,7 +6,7 @@
   still use `ironforge`. See the [Git dependency update](MIGRATION.md#package-rename-in-031).
 - Declared `LGPL-3.0-only` in Cargo metadata and included both license texts in the crate.
 
-## [0.3.0](https://github.com/anthonytam/ironforge/releases/tag/v0.3.0) — 2026-12-23
+## [0.3.0](https://github.com/Nullpoint-Inc/ironforge/releases/tag/v0.3.0) — 2026-12-23
 
 See the [migration guide](MIGRATION.md) for call replacements, error handling
 and a field-by-field guide to the model changes.
@@ -32,7 +32,7 @@ and a field-by-field guide to the model changes.
 - Fixed token refresh and added shared rate limiting and opt-in bounded retries.
 - Restricted diagnostic output to keep credentials and response bodies out of logs.
 
-## [0.2.0](https://github.com/anthonytam/ironforge/releases/tag/v0.2.0)
+## [0.2.0](https://github.com/Nullpoint-Inc/ironforge/releases/tag/v0.2.0)
 
 The July 16, 2025 snapshot introduced a fallible client builder, expanded
 character and guild APIs, and corrected response decoding.

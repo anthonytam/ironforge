@@ -7,7 +7,7 @@ The package name changes from `ironforge` to `ironforge-bnet`. Keep your
 dependency with the following entry and run `cargo check --all-targets`.
 
 ```toml
-ironforge-bnet = { git = "https://github.com/anthonytam/ironforge" }
+ironforge-bnet = { git = "https://github.com/Nullpoint-Inc/ironforge" }
 ```
 
 For the registry release, use `ironforge-bnet = "0.3.1"`. The package named
@@ -16,7 +16,7 @@ keep their original package name.
 
 ## Upgrading from Ironforge 0.2
 
-This guide covers changes from [v0.2.0](https://github.com/anthonytam/ironforge/releases/tag/v0.2.0) to 0.3.0.
+This guide covers changes from [v0.2.0](https://github.com/Nullpoint-Inc/ironforge/releases/tag/v0.2.0) to 0.3.0.
 For Git dependencies, check the revision in your application's `Cargo.lock`.
 The version number alone does not identify a Git revision.
 

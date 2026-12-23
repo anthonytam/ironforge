@@ -18,7 +18,7 @@
 //!
 //! # Migration from 0.2
 //!
-//! See the [migration guide](https://github.com/anthonytam/ironforge/blob/main/MIGRATION.md).
+//! See the [migration guide](https://github.com/Nullpoint-Inc/ironforge/blob/main/MIGRATION.md).
 
 pub mod api_client;
 pub mod types;

@@ -98,7 +98,7 @@ the token in a commit or release notes.
 
 After the first upload, revoke the token and remove the environment secret.
 In the crate's [Trusted Publishing settings](https://crates.io/docs/trusted-publishing/),
-add GitHub repository `anthonytam/ironforge`, workflow filename `publish.yml`
+add GitHub repository `Nullpoint-Inc/ironforge`, workflow filename `publish.yml`
 and environment `crates-io`. Later releases use short-lived credentials from
 GitHub OIDC.
 
