@@ -1,9 +1,6 @@
 use super::{BlizzardAPIClient, BlizzardAPIClientError, Locale, Region};
-use std::{
-    sync::Arc,
-    time::{Duration, SystemTime},
-};
-use tokio::sync::{Mutex, RwLock};
+use std::{sync::Arc, time::Duration};
+use tokio::sync::Mutex;
 use tracing::{Level, info};
 pub struct BlizzardAPIClientBuilder {
     client_id: Option<String>,
@@ -135,9 +132,7 @@ impl BlizzardAPIClientBuilder {
             locale,
             client_id,
             client_secret,
-            access_token: Arc::new(RwLock::new(None)),
-            token_expiration: Arc::new(RwLock::new(SystemTime::now())),
-            refresh_in_progress: Arc::new(Mutex::new(None)),
+            token: Arc::new(Mutex::new(None)),
         })
     }
 }

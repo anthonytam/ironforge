@@ -6,9 +6,9 @@ mod request;
 use crate::{error::BlizzardAPIClientError, locale::Locale, region::Region};
 pub use builder::BlizzardAPIClientBuilder;
 pub use request::ApiRequestHelper;
-use std::{sync::Arc, time::SystemTime};
-use tokio::sync::{Mutex, RwLock};
-type TokenRefreshReceiver = tokio::sync::oneshot::Receiver<Result<(), BlizzardAPIClientError>>;
+use std::sync::Arc;
+use tokio::sync::Mutex;
+
 #[derive(Clone, Debug)]
 pub struct BlizzardAPIClient {
     reqwest_client: reqwest::Client,
@@ -16,9 +16,7 @@ pub struct BlizzardAPIClient {
     locale: Locale,
     client_id: String,
     client_secret: String,
-    access_token: Arc<RwLock<Option<String>>>,
-    token_expiration: Arc<RwLock<SystemTime>>,
-    refresh_in_progress: Arc<Mutex<Option<TokenRefreshReceiver>>>,
+    token: Arc<Mutex<Option<auth::Token>>>,
 }
 
 impl BlizzardAPIClient {
