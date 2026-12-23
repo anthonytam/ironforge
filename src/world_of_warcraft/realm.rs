@@ -4,20 +4,22 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-impl WorldOfWarcraftClient {
-    pub async fn get_realm_index(&self) -> Result<RealmIndex, BlizzardAPIClientError> {
-        self.client
+resource!(RealmApi, realms);
+
+impl RealmApi<'_> {
+    pub async fn index(&self) -> Result<RealmIndex, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize("/data/wow/realm/index".to_string(), "dynamic")
             .await
     }
 
-    pub async fn get_realm(&self, realm_slug: String) -> Result<Realm, BlizzardAPIClientError> {
-        self.client
+    pub async fn get(&self, realm_slug: String) -> Result<Realm, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/realm/{realm_slug}"), "dynamic")
             .await
     }
 
-    pub async fn search_realm(
+    pub async fn search(
         &self,
         params: &RealmSearchParameters,
     ) -> Result<RealmSearchResponse, BlizzardAPIClientError> {
@@ -31,6 +33,27 @@ impl WorldOfWarcraftClient {
         if let Some(value) = &params.timezone {
             query = query.field("timezone", value);
         }
-        self.search("realm", "dynamic", &query).await
+        self.wow.search("realm", "dynamic", &query).await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use realms().index() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_realm_index(&self) -> Result<RealmIndex, BlizzardAPIClientError> {
+        self.realms().index().await
+    }
+
+    #[deprecated(note = "Use realms().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_realm(&self, realm_slug: String) -> Result<Realm, BlizzardAPIClientError> {
+        self.realms().get(realm_slug).await
+    }
+
+    #[deprecated(note = "Use realms().search() instead. This method will be removed in v1.0.0.")]
+    pub async fn search_realm(
+        &self,
+        params: &RealmSearchParameters,
+    ) -> Result<RealmSearchResponse, BlizzardAPIClientError> {
+        self.realms().search(params).await
     }
 }

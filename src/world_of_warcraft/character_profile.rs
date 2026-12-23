@@ -5,13 +5,15 @@ use super::{
     types::character_profile::{CharacterProfileResponse, CharacterProfileStatusResponse},
 };
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_profile_summary(
+resource!(CharacterProfileApi, character_profile);
+
+impl CharacterProfileApi<'_> {
+    pub async fn summary(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterProfileResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/profile/wow/character/{realm_slug}/{character_name}"),
                 "profile",
@@ -19,18 +21,47 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_character_profile_status(
+    pub async fn status(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterProfileStatusResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/status"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_profile().summary() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_profile_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterProfileResponse, BlizzardAPIClientError> {
+        self.character_profile()
+            .summary(realm_slug, character_name)
+            .await
+    }
+
+    #[deprecated(
+        note = "Use character_profile().status() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_profile_status(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterProfileStatusResponse, BlizzardAPIClientError> {
+        self.character_profile()
+            .status(realm_slug, character_name)
             .await
     }
 }
@@ -45,10 +76,10 @@ mod character_profile_tests {
         
         println!("\n=== Testing Character Profile Functions ===");
         
-        let result = client.get_character_profile_summary("zuljin", "panchäm").await;
+        let result = client.character_profile().summary("zuljin", "panchäm").await;
         print_error(&result, "get_character_profile_summary");
 
-        let result = client.get_character_profile_status("zuljin", "panchäm").await;
+        let result = client.character_profile().status("zuljin", "panchäm").await;
         print_error(&result, "get_character_profile_status");
     }
 }

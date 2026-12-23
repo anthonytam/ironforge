@@ -4,19 +4,37 @@ use super::{
     WorldOfWarcraftClient, types::character_reputations::CharacterReputationsSummaryResponse,
 };
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_reputations_summary(
+resource!(CharacterReputationsApi, character_reputations);
+
+impl CharacterReputationsApi<'_> {
+    pub async fn summary(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterReputationsSummaryResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/reputations"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_reputations().summary() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_reputations_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterReputationsSummaryResponse, BlizzardAPIClientError> {
+        self.character_reputations()
+            .summary(realm_slug, character_name)
             .await
     }
 }
@@ -31,7 +49,7 @@ mod character_reputations_tests {
         
         println!("\n=== Testing Character Reputations Functions ===");
         
-        let result = client.get_character_reputations_summary("zuljin", "panchäm").await;
+        let result = client.character_reputations().summary("zuljin", "panchäm").await;
         print_error(&result, "get_character_reputations_summary");
     }
 }

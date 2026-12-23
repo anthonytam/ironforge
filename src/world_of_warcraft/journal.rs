@@ -2,12 +2,14 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{WorldOfWarcraftClient, types::common::SearchResponse, types::journal::*};
 
-impl WorldOfWarcraftClient {
-    pub async fn get_journal_encounter(
+resource!(JournalApi, journal);
+
+impl JournalApi<'_> {
+    pub async fn encounter(
         &self,
         journal_encounter_id: u32,
     ) -> Result<JournalEncounterResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/journal-encounter/{journal_encounter_id}"),
                 "static",
@@ -15,15 +17,15 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_journal_encounter_index(
+    pub async fn encounter_index(
         &self,
     ) -> Result<JournalEncounterIndexResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/journal-encounter/index".to_string(), "static")
             .await
     }
 
-    pub async fn journal_encounter_search(
+    pub async fn encounter_search(
         &self,
         options: &JournalEncounterSearchParameters,
     ) -> Result<SearchResponse<JournalEncounterSearchResponseItem>, BlizzardAPIClientError> {
@@ -38,14 +40,14 @@ impl WorldOfWarcraftClient {
             let locale = options.locale.as_deref().unwrap_or("en_US");
             query = query.field(format!("instance.name.{locale}"), value);
         }
-        self.search("journal-encounter", "static", &query).await
+        self.wow.search("journal-encounter", "static", &query).await
     }
 
-    pub async fn get_journal_expansion(
+    pub async fn expansion(
         &self,
         journal_expansion_id: u32,
     ) -> Result<JournalExpansionResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/journal-expansion/{journal_expansion_id}"),
                 "static",
@@ -53,19 +55,19 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_journal_expansion_index(
+    pub async fn expansion_index(
         &self,
     ) -> Result<JournalExpansionIndexResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/journal-expansion/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_journal_instance(
+    pub async fn instance(
         &self,
         journal_instance_id: u32,
     ) -> Result<JournalInstanceResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/journal-instance/{journal_instance_id}"),
                 "static",
@@ -73,23 +75,101 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_journal_instance_index(
+    pub async fn instance_index(
         &self,
     ) -> Result<JournalInstanceIndexResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/journal-instance/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_journal_instance_media(
+    pub async fn instance_media(
         &self,
         journal_instance_id: u32,
     ) -> Result<JournalInstanceMediaResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/journal-instance/{journal_instance_id}"),
                 "static",
             )
             .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use journal().encounter() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_journal_encounter(
+        &self,
+        journal_encounter_id: u32,
+    ) -> Result<JournalEncounterResponse, BlizzardAPIClientError> {
+        self.journal().encounter(journal_encounter_id).await
+    }
+
+    #[deprecated(
+        note = "Use journal().encounter_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_journal_encounter_index(
+        &self,
+    ) -> Result<JournalEncounterIndexResponse, BlizzardAPIClientError> {
+        self.journal().encounter_index().await
+    }
+
+    #[deprecated(
+        note = "Use journal().encounter_search() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn journal_encounter_search(
+        &self,
+        options: &JournalEncounterSearchParameters,
+    ) -> Result<SearchResponse<JournalEncounterSearchResponseItem>, BlizzardAPIClientError> {
+        self.journal().encounter_search(options).await
+    }
+
+    #[deprecated(
+        note = "Use journal().expansion() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_journal_expansion(
+        &self,
+        journal_expansion_id: u32,
+    ) -> Result<JournalExpansionResponse, BlizzardAPIClientError> {
+        self.journal().expansion(journal_expansion_id).await
+    }
+
+    #[deprecated(
+        note = "Use journal().expansion_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_journal_expansion_index(
+        &self,
+    ) -> Result<JournalExpansionIndexResponse, BlizzardAPIClientError> {
+        self.journal().expansion_index().await
+    }
+
+    #[deprecated(note = "Use journal().instance() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_journal_instance(
+        &self,
+        journal_instance_id: u32,
+    ) -> Result<JournalInstanceResponse, BlizzardAPIClientError> {
+        self.journal().instance(journal_instance_id).await
+    }
+
+    #[deprecated(
+        note = "Use journal().instance_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_journal_instance_index(
+        &self,
+    ) -> Result<JournalInstanceIndexResponse, BlizzardAPIClientError> {
+        self.journal().instance_index().await
+    }
+
+    #[deprecated(
+        note = "Use journal().instance_media() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_journal_instance_media(
+        &self,
+        journal_instance_id: u32,
+    ) -> Result<JournalInstanceMediaResponse, BlizzardAPIClientError> {
+        self.journal().instance_media(journal_instance_id).await
     }
 }

@@ -1,10 +1,20 @@
 use super::{WorldOfWarcraftClient, types::wow_token::WowTokenIndex};
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-impl WorldOfWarcraftClient {
-    pub async fn get_wow_token_index(&self) -> Result<WowTokenIndex, BlizzardAPIClientError> {
-        self.client
+resource!(WowTokenApi, wow_token);
+
+impl WowTokenApi<'_> {
+    pub async fn index(&self) -> Result<WowTokenIndex, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize("/data/wow/token/index".to_string(), "dynamic")
             .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use wow_token().index() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_wow_token_index(&self) -> Result<WowTokenIndex, BlizzardAPIClientError> {
+        self.wow_token().index().await
     }
 }

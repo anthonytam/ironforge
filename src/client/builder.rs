@@ -174,7 +174,7 @@ mod tests {
             .expect("Failed to create BlizzardAPIClient");
 
         let wow_client = WorldOfWarcraftClient::get(blizzard_client);
-        let _achievements_index = wow_client.get_achievements_index().await;
+        let _achievements_index = wow_client.achievements().index().await;
     }
 
     #[test]

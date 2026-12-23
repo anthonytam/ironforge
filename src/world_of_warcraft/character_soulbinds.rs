@@ -2,19 +2,37 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{WorldOfWarcraftClient, types::character_soulbinds::CharacterSoulbindsResponse};
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_soulbinds(
+resource!(CharacterSoulbindsApi, character_soulbinds);
+
+impl CharacterSoulbindsApi<'_> {
+    pub async fn get(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterSoulbindsResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/soulbinds"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_soulbinds().get() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_soulbinds(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterSoulbindsResponse, BlizzardAPIClientError> {
+        self.character_soulbinds()
+            .get(realm_slug, character_name)
             .await
     }
 }
@@ -29,7 +47,7 @@ mod character_soulbinds_tests {
         
         println!("\n=== Testing Character Soulbinds Functions ===");
         
-        let result = client.get_character_soulbinds("zuljin", "panchäm").await;
+        let result = client.character_soulbinds().get("zuljin", "panchäm").await;
         print_error(&result, "get_character_soulbinds");
     }
 }
