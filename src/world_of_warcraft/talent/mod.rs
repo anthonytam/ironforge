@@ -2,11 +2,11 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{
-        PvpTalentIndexResponse, PvpTalentResponse, TalentIndexResponse, TalentResponse,
-        TalentTreeIndexResponse, TalentTreeNodesResponse, TalentTreeResponse,
-    };
+    PvpTalentIndexResponse, PvpTalentResponse, TalentIndexResponse, TalentResponse,
+    TalentTreeIndexResponse, TalentTreeNodesResponse, TalentTreeResponse,
+};
+use super::WorldOfWarcraftClient;
 
 resource!(TalentApi, talents);
 
@@ -15,31 +15,42 @@ impl TalentApi<'_> {
         &self,
         pvp_talent_id: u32,
     ) -> Result<PvpTalentResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/pvp-talent/{pvp_talent_id}"), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/pvp-talent/{pvp_talent_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
-    pub async fn pvp_talent_index(
-        &self,
-    ) -> Result<PvpTalentIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/pvp-talent/index".to_string(), crate::Namespace::Static)
+    pub async fn pvp_talent_index(&self) -> Result<PvpTalentIndexResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/pvp-talent/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
-    pub async fn get(
-        &self,
-        talent_id: u32,
-    ) -> Result<TalentResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/talent/{talent_id}"), crate::Namespace::Static)
+    pub async fn get(&self, talent_id: u32) -> Result<TalentResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/talent/{talent_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
     pub async fn index(&self) -> Result<TalentIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/talent/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/talent/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -48,21 +59,22 @@ impl TalentApi<'_> {
         talent_tree_id: u32,
         spec_id: u32,
     ) -> Result<TalentTreeResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/data/wow/talent-tree/{talent_tree_id}/playable-specialization/{spec_id}"
-                ),
+                format!("/data/wow/talent-tree/{talent_tree_id}/playable-specialization/{spec_id}"),
                 crate::Namespace::Static,
             )
             .await
     }
 
-    pub async fn tree_index(
-        &self,
-    ) -> Result<TalentTreeIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/talent-tree/index".to_string(), crate::Namespace::Static)
+    pub async fn tree_index(&self) -> Result<TalentTreeIndexResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/talent-tree/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -70,7 +82,8 @@ impl TalentApi<'_> {
         &self,
         talent_tree_id: u32,
     ) -> Result<TalentTreeNodesResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/talent-tree/{talent_tree_id}/nodes"),
                 crate::Namespace::Static,

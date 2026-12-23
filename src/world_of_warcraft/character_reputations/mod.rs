@@ -2,8 +2,8 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::CharacterReputationsSummaryResponse;
+use super::WorldOfWarcraftClient;
 
 resource!(CharacterReputationsApi, character_reputations);
 
@@ -13,11 +13,10 @@ impl CharacterReputationsApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterReputationsSummaryResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/reputations"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/reputations"),
                 crate::Namespace::Profile,
             )
             .await

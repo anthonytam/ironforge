@@ -1,20 +1,25 @@
 pub mod types;
 
-use super::WorldOfWarcraftClient;
 use self::types::{Region, RegionIndex};
+use super::WorldOfWarcraftClient;
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(RegionApi, regions);
 
 impl RegionApi<'_> {
     pub async fn index(&self) -> Result<RegionIndex, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/region/index".to_string(), crate::Namespace::Dynamic)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/region/index".to_string(),
+                crate::Namespace::Dynamic,
+            )
             .await
     }
 
     pub async fn get(&self, id: u32) -> Result<Region, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(format!("/data/wow/region/{id}"), crate::Namespace::Dynamic)
             .await
     }

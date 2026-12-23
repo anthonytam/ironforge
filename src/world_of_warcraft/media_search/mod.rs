@@ -2,8 +2,8 @@ pub mod types;
 
 use crate::api_client::BlizzardAPIClientError;
 
-use super::WorldOfWarcraftClient;
 use self::types::{MediaSearchParameters, MediaSearchResponse};
+use super::WorldOfWarcraftClient;
 
 resource!(MediaSearchApi, media);
 
@@ -22,7 +22,9 @@ impl MediaSearchApi<'_> {
         if let Some(value) = &params.tags {
             query = query.field("tags", value);
         }
-        self.wow.search("media", crate::Namespace::Static, &query).await
+        self.wow
+            .search("media", crate::Namespace::Static, &query)
+            .await
     }
 }
 

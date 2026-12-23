@@ -2,8 +2,8 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::*;
+use super::WorldOfWarcraftClient;
 
 resource!(CovenantApi, covenants);
 
@@ -12,7 +12,8 @@ impl CovenantApi<'_> {
         &self,
         conduit_id: u32,
     ) -> Result<ConduitResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/covenant/conduit/{conduit_id}"),
                 crate::Namespace::Static,
@@ -21,23 +22,32 @@ impl CovenantApi<'_> {
     }
 
     pub async fn conduit_index(&self) -> Result<ConduitIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/covenant/conduit/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/covenant/conduit/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
-    pub async fn get(
-        &self,
-        covenant_id: u32,
-    ) -> Result<CovenantResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/covenant/{covenant_id}"), crate::Namespace::Static)
+    pub async fn get(&self, covenant_id: u32) -> Result<CovenantResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/covenant/{covenant_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
     pub async fn index(&self) -> Result<CovenantIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/covenant/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/covenant/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -45,7 +55,8 @@ impl CovenantApi<'_> {
         &self,
         covenant_id: u32,
     ) -> Result<CovenantMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/media/covenant/{covenant_id}"),
                 crate::Namespace::Static,
@@ -57,7 +68,8 @@ impl CovenantApi<'_> {
         &self,
         soulbind_id: u32,
     ) -> Result<SoulbindResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/covenant/soulbind/{soulbind_id}"),
                 crate::Namespace::Static,
@@ -66,8 +78,12 @@ impl CovenantApi<'_> {
     }
 
     pub async fn soulbind_index(&self) -> Result<SoulbindIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/covenant/soulbind/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/covenant/soulbind/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 }

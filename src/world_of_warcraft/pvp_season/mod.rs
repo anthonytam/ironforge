@@ -2,11 +2,11 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{
-        PvpLeaderboardIndexResponse, PvpLeaderboardResponse, PvpRewardsIndexResponse,
-        PvpSeasonIndexResponse, PvpSeasonResponse,
-    };
+    PvpLeaderboardIndexResponse, PvpLeaderboardResponse, PvpRewardsIndexResponse,
+    PvpSeasonIndexResponse, PvpSeasonResponse,
+};
+use super::WorldOfWarcraftClient;
 
 resource!(PvpSeasonApi, pvp_seasons);
 
@@ -15,16 +15,22 @@ impl PvpSeasonApi<'_> {
         &self,
         pvp_season_id: u32,
     ) -> Result<PvpSeasonResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/pvp-season/{pvp_season_id}"), crate::Namespace::Dynamic)
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/pvp-season/{pvp_season_id}"),
+                crate::Namespace::Dynamic,
+            )
             .await
     }
 
-    pub async fn index(
-        &self,
-    ) -> Result<PvpSeasonIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/pvp-season/index".to_string(), crate::Namespace::Dynamic)
+    pub async fn index(&self) -> Result<PvpSeasonIndexResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/pvp-season/index".to_string(),
+                crate::Namespace::Dynamic,
+            )
             .await
     }
 
@@ -33,11 +39,10 @@ impl PvpSeasonApi<'_> {
         pvp_season_id: u32,
         bracket: &str,
     ) -> Result<PvpLeaderboardResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/data/wow/pvp-season/{pvp_season_id}/pvp-leaderboard/{bracket}"
-                ),
+                format!("/data/wow/pvp-season/{pvp_season_id}/pvp-leaderboard/{bracket}"),
                 crate::Namespace::Dynamic,
             )
             .await
@@ -47,11 +52,10 @@ impl PvpSeasonApi<'_> {
         &self,
         pvp_season_id: u32,
     ) -> Result<PvpLeaderboardIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/data/wow/pvp-season/{pvp_season_id}/pvp-leaderboard/index"
-                ),
+                format!("/data/wow/pvp-season/{pvp_season_id}/pvp-leaderboard/index"),
                 crate::Namespace::Dynamic,
             )
             .await
@@ -61,7 +65,8 @@ impl PvpSeasonApi<'_> {
         &self,
         pvp_season_id: u32,
     ) -> Result<PvpRewardsIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/pvp-season/{pvp_season_id}/pvp-reward/index"),
                 crate::Namespace::Dynamic,

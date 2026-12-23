@@ -2,10 +2,10 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{
-        CharacterDungeonsResponse, CharacterEncountersSummaryResponse, CharacterRaidsResponse,
-    };
+    CharacterDungeonsResponse, CharacterEncountersSummaryResponse, CharacterRaidsResponse,
+};
+use super::WorldOfWarcraftClient;
 
 resource!(CharacterEncountersApi, character_encounters);
 
@@ -15,11 +15,10 @@ impl CharacterEncountersApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterEncountersSummaryResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/encounters"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/encounters"),
                 crate::Namespace::Profile,
             )
             .await
@@ -30,11 +29,10 @@ impl CharacterEncountersApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterDungeonsResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/encounters/dungeons"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/encounters/dungeons"),
                 crate::Namespace::Profile,
             )
             .await
@@ -45,11 +43,10 @@ impl CharacterEncountersApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterRaidsResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/encounters/raids"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/encounters/raids"),
                 crate::Namespace::Profile,
             )
             .await

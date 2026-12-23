@@ -2,7 +2,7 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::{WorldOfWarcraftClient, types::common::SearchResponse, journal::types::*};
+use super::{WorldOfWarcraftClient, journal::types::*, types::common::SearchResponse};
 
 resource!(JournalApi, journal);
 
@@ -11,7 +11,8 @@ impl JournalApi<'_> {
         &self,
         journal_encounter_id: u32,
     ) -> Result<JournalEncounterResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/journal-encounter/{journal_encounter_id}"),
                 crate::Namespace::Static,
@@ -22,8 +23,12 @@ impl JournalApi<'_> {
     pub async fn encounter_index(
         &self,
     ) -> Result<JournalEncounterIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/journal-encounter/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/journal-encounter/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -43,14 +48,17 @@ impl JournalApi<'_> {
             let locale = options.locale.as_deref().unwrap_or(&default_locale);
             query = query.field(format!("instance.name.{locale}"), value);
         }
-        self.wow.search("journal-encounter", crate::Namespace::Static, &query).await
+        self.wow
+            .search("journal-encounter", crate::Namespace::Static, &query)
+            .await
     }
 
     pub async fn expansion(
         &self,
         journal_expansion_id: u32,
     ) -> Result<JournalExpansionResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/journal-expansion/{journal_expansion_id}"),
                 crate::Namespace::Static,
@@ -61,8 +69,12 @@ impl JournalApi<'_> {
     pub async fn expansion_index(
         &self,
     ) -> Result<JournalExpansionIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/journal-expansion/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/journal-expansion/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -70,7 +82,8 @@ impl JournalApi<'_> {
         &self,
         journal_instance_id: u32,
     ) -> Result<JournalInstanceResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/journal-instance/{journal_instance_id}"),
                 crate::Namespace::Static,
@@ -81,8 +94,12 @@ impl JournalApi<'_> {
     pub async fn instance_index(
         &self,
     ) -> Result<JournalInstanceIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/journal-instance/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/journal-instance/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -90,7 +107,8 @@ impl JournalApi<'_> {
         &self,
         journal_instance_id: u32,
     ) -> Result<JournalInstanceMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/media/journal-instance/{journal_instance_id}"),
                 crate::Namespace::Static,

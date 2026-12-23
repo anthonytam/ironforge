@@ -2,12 +2,15 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{
-        CharacterMythicKeystoneProfileIndexResponse, CharacterMythicKeystoneSeasonDetailsResponse,
-    };
+    CharacterMythicKeystoneProfileIndexResponse, CharacterMythicKeystoneSeasonDetailsResponse,
+};
+use super::WorldOfWarcraftClient;
 
-resource!(CharacterMythicKeystoneProfileApi, character_mythic_keystone_profile);
+resource!(
+    CharacterMythicKeystoneProfileApi,
+    character_mythic_keystone_profile
+);
 
 impl CharacterMythicKeystoneProfileApi<'_> {
     pub async fn index(
@@ -15,7 +18,8 @@ impl CharacterMythicKeystoneProfileApi<'_> {
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterMythicKeystoneProfileIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/mythic-keystone-profile"

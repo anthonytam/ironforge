@@ -2,8 +2,8 @@ pub mod types;
 
 use super::{
     WorldOfWarcraftClient,
-    types::common::SearchResponse,
     mount::types::{Mount, MountIndex, MountSearchParameters, MountSearchResponseItem},
+    types::common::SearchResponse,
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
@@ -11,13 +11,18 @@ resource!(MountApi, mounts);
 
 impl MountApi<'_> {
     pub async fn index(&self) -> Result<MountIndex, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/mount/index".to_string(), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/mount/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
     pub async fn get(&self, id: u32) -> Result<Mount, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(format!("/data/wow/mount/{id}"), crate::Namespace::Static)
             .await
     }
@@ -38,7 +43,9 @@ impl MountApi<'_> {
             let locale = params.locale.as_deref().unwrap_or(&default_locale);
             query = query.field(format!("name.{locale}"), value);
         }
-        self.wow.search("mount", crate::Namespace::Static, &query).await
+        self.wow
+            .search("mount", crate::Namespace::Static, &query)
+            .await
     }
 }
 

@@ -2,11 +2,11 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::WorldOfWarcraftClient;
 use self::types::{
-        ProfessionIndexResponse, ProfessionMediaResponse, ProfessionResponse,
-        ProfessionSkillTierResponse, RecipeMediaResponse, RecipeResponse,
-    };
+    ProfessionIndexResponse, ProfessionMediaResponse, ProfessionResponse,
+    ProfessionSkillTierResponse, RecipeMediaResponse, RecipeResponse,
+};
+use super::WorldOfWarcraftClient;
 
 resource!(ProfessionApi, professions);
 
@@ -15,16 +15,22 @@ impl ProfessionApi<'_> {
         &self,
         profession_id: u32,
     ) -> Result<ProfessionResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/profession/{profession_id}"), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/profession/{profession_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
-    pub async fn index(
-        &self,
-    ) -> Result<ProfessionIndexResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize("/data/wow/profession/index".to_string(), crate::Namespace::Static)
+    pub async fn index(&self) -> Result<ProfessionIndexResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/profession/index".to_string(),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -32,7 +38,8 @@ impl ProfessionApi<'_> {
         &self,
         profession_id: u32,
     ) -> Result<ProfessionMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/media/profession/{profession_id}"),
                 crate::Namespace::Static,
@@ -45,22 +52,22 @@ impl ProfessionApi<'_> {
         profession_id: u32,
         skill_tier_id: u32,
     ) -> Result<ProfessionSkillTierResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/data/wow/profession/{profession_id}/skill-tier/{skill_tier_id}"
-                ),
+                format!("/data/wow/profession/{profession_id}/skill-tier/{skill_tier_id}"),
                 crate::Namespace::Static,
             )
             .await
     }
 
-    pub async fn recipe(
-        &self,
-        recipe_id: u32,
-    ) -> Result<RecipeResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/recipe/{recipe_id}"), crate::Namespace::Static)
+    pub async fn recipe(&self, recipe_id: u32) -> Result<RecipeResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/recipe/{recipe_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -68,8 +75,12 @@ impl ProfessionApi<'_> {
         &self,
         recipe_id: u32,
     ) -> Result<RecipeMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/recipe/{recipe_id}"), crate::Namespace::Static)
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/media/recipe/{recipe_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 }

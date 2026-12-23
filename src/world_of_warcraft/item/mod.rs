@@ -2,11 +2,11 @@ pub mod types;
 
 use super::{
     WorldOfWarcraftClient,
-    types::common::SearchResponse,
     item::types::{
-        Item, ItemClassResponse, ItemMediaResponse, ItemSearchParameters,
-        ItemSearchResponseItem, ItemSetResponse, ItemSubclassResponse,
+        Item, ItemClassResponse, ItemMediaResponse, ItemSearchParameters, ItemSearchResponseItem,
+        ItemSetResponse, ItemSubclassResponse,
     },
+    types::common::SearchResponse,
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
@@ -14,17 +14,19 @@ resource!(ItemApi, items);
 
 impl ItemApi<'_> {
     pub async fn get(&self, id: u32) -> Result<Item, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(format!("/data/wow/item/{id}"), crate::Namespace::Static)
             .await
     }
 
-    pub async fn media(
-        &self,
-        id: u32,
-    ) -> Result<ItemMediaResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/media/item/{id}"), crate::Namespace::Static)
+    pub async fn media(&self, id: u32) -> Result<ItemMediaResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/media/item/{id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -37,21 +39,23 @@ impl ItemApi<'_> {
     //         .await
     // }
 
-    pub async fn class(
-        &self,
-        class_id: u32,
-    ) -> Result<ItemClassResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/item-class/{class_id}"), crate::Namespace::Static)
+    pub async fn class(&self, class_id: u32) -> Result<ItemClassResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/item-class/{class_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
-    pub async fn set(
-        &self,
-        set_id: u32,
-    ) -> Result<ItemSetResponse, BlizzardAPIClientError> {
-        self.wow.client
-            .request_and_deserialize(format!("/data/wow/item-set/{set_id}"), crate::Namespace::Static)
+    pub async fn set(&self, set_id: u32) -> Result<ItemSetResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/data/wow/item-set/{set_id}"),
+                crate::Namespace::Static,
+            )
             .await
     }
 
@@ -60,7 +64,8 @@ impl ItemApi<'_> {
         class_id: u32,
         subclass_id: u32,
     ) -> Result<ItemSubclassResponse, BlizzardAPIClientError> {
-        self.wow.client
+        self.wow
+            .client
             .request_and_deserialize(
                 format!("/data/wow/item-class/{class_id}/item-subclass/{subclass_id}"),
                 crate::Namespace::Static,
@@ -84,7 +89,9 @@ impl ItemApi<'_> {
             let locale = params.locale.as_deref().unwrap_or(&default_locale);
             query = query.field(format!("name.{locale}"), value);
         }
-        self.wow.search("item", crate::Namespace::Static, &query).await
+        self.wow
+            .search("item", crate::Namespace::Static, &query)
+            .await
     }
 }
 
