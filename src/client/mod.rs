@@ -1,7 +1,9 @@
 //! Shared HTTP client and configuration.
 mod auth;
 mod builder;
+mod rate_limit;
 mod request;
+pub use rate_limit::RateLimiter;
 
 use crate::{error::BlizzardAPIClientError, locale::Locale, region::Region};
 pub use builder::BlizzardAPIClientBuilder;
@@ -16,6 +18,7 @@ pub struct BlizzardAPIClient {
     locale: Locale,
     client_id: String,
     client_secret: String,
+    rate_limiter: RateLimiter,
     token: Arc<Mutex<Option<auth::Token>>>,
 }
 
