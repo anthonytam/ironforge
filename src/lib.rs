@@ -22,7 +22,9 @@ pub mod region;
 pub mod world_of_warcraft;
 pub use namespace::Namespace;
 
-pub use client::{BlizzardAPIClient, BlizzardAPIClientBuilder, RateLimiter, RetryPolicy};
+pub use client::{
+    ApiResponse, BlizzardAPIClient, BlizzardAPIClientBuilder, RateLimiter, RetryPolicy,
+};
 pub use error::BlizzardAPIClientError as Error;
 pub use locale::Locale;
 pub use region::Region;

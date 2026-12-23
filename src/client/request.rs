@@ -4,8 +4,7 @@ use reqwest::Response;
 use serde::Deserialize;
 use tracing::{debug, error, info, instrument, warn};
 use url::Url;
-#[allow(async_fn_in_trait)]
-pub trait ApiRequestHelper {
+pub(crate) trait ApiRequestHelper {
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         api_path: String,
@@ -30,7 +29,9 @@ impl ApiRequestHelper for BlizzardAPIClient {
             api_path
         );
 
-        let response = self.send_request(api_path.clone(), namespace).await?;
+        let response = self
+            .send_with_query(api_path.clone(), namespace, &[])
+            .await?;
 
         debug!("Deserializing response from endpoint: {}", api_path);
         let result = response.json::<T>().await.map_err(|e| {
@@ -60,7 +61,7 @@ impl ApiRequestHelper for BlizzardAPIClient {
     ) -> Result<T, BlizzardAPIClientError> {
         info!("Requesting and deserializing data from HREF: {}", href.href);
 
-        let response = self.send_request_to_href(href.clone()).await?;
+        let response = self.send_href(href.clone()).await?;
 
         debug!("Deserializing response from HREF: {}", href.href);
         let result = response.json::<T>().await.map_err(|e| {
@@ -86,15 +87,6 @@ impl ApiRequestHelper for BlizzardAPIClient {
 }
 
 impl BlizzardAPIClient {
-    #[instrument(skip(self, namespace), fields(endpoint = %api_path, namespace = %namespace.as_ref()), level = "info")]
-    pub async fn send_request(
-        &self,
-        api_path: String,
-        namespace: impl AsRef<str>,
-    ) -> Result<Response, BlizzardAPIClientError> {
-        self.send_with_query(api_path, namespace, &[]).await
-    }
-
     pub(crate) async fn send_with_query(
         &self,
         api_path: String,
@@ -182,10 +174,7 @@ impl BlizzardAPIClient {
     }
 
     #[instrument(skip(self), fields(href = %href.href), level = "info")]
-    pub async fn send_request_to_href(
-        &self,
-        href: Href,
-    ) -> Result<Response, BlizzardAPIClientError> {
+    pub(crate) async fn send_href(&self, href: Href) -> Result<Response, BlizzardAPIClientError> {
         let request_url = self.validated_href(&href)?;
         let request = self.reqwest_client.get(request_url.as_str());
         let response = self.send_attempts(request).await?;

@@ -145,7 +145,7 @@ async fn untrusted_links_fail_before_authentication() {
     ] {
         assert!(matches!(
             client
-                .send_request_to_href(Href { href: href.into() })
+                .get_href_with_metadata::<Value>(Href { href: href.into() })
                 .await,
             Err(BlizzardAPIClientError::InvalidResponseError(_))
         ));
@@ -171,7 +171,7 @@ async fn authenticated_links_do_not_follow_redirects() {
         href: format!("{}/link", server.uri()),
     };
     assert!(matches!(
-        wow.client.send_request_to_href(href).await,
+        wow.client.get_href_with_metadata::<Value>(href).await,
         Err(BlizzardAPIClientError::HttpRequestError { status: 302, .. })
     ));
 }
@@ -248,4 +248,77 @@ async fn retry_budget_is_bounded_and_permanent_failures_are_final() {
             .await;
         assert!(wow.items().get(id).await.is_err());
     }
+}
+
+#[tokio::test]
+async fn typed_responses_preserve_metadata_when_following_links() {
+    use crate::{ApiResponse, world_of_warcraft::types::common::Href};
+    let (server, wow) = setup().await;
+    get("/data/wow/connected-realm/index")
+        .and(header("Battlenet-Namespace", "dynamic-us"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "_links": {"self": {"href": format!("{}/data/wow/connected-realm/index", server.uri())}},
+            "connected_realms": [{"href": format!("{}/detail", server.uri())}]
+        })))
+        .expect(1)
+        .mount(&server).await;
+    get("/detail")
+        .respond_with(
+            ResponseTemplate::new(203)
+                .insert_header("last-modified", "Wed, 21 Oct 2015 07:28:00 GMT")
+                .set_body_json(json!({"href":format!("{}/next",server.uri())})),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+    get("/next")
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!([42])))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let index = wow.connected_realms().index().await.unwrap();
+    let href = index.connected_realms.into_iter().next().unwrap();
+    let detail: ApiResponse<Href> = wow.client.get_href_with_metadata(href).await.unwrap();
+    assert_eq!(detail.status, 203);
+    assert_eq!(
+        detail.header("Last-Modified"),
+        Some("Wed, 21 Oct 2015 07:28:00 GMT")
+    );
+    let next = wow
+        .client
+        .get_href_with_metadata::<Vec<u32>>(detail.data)
+        .await
+        .unwrap();
+    assert_eq!(next.data, [42]);
+    assert_eq!(next.header("last-modified"), None);
+}
+
+#[tokio::test]
+async fn metadata_requests_preserve_http_and_json_errors() {
+    use crate::world_of_warcraft::types::common::Href;
+    let (server, wow) = setup().await;
+    for (endpoint, status) in [("/missing", 404), ("/invalid", 200)] {
+        get(endpoint)
+            .respond_with(ResponseTemplate::new(status).set_body_string("invalid"))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    assert!(matches!(
+        wow.client
+            .get_href_with_metadata::<Value>(Href {
+                href: format!("{}/missing", server.uri())
+            })
+            .await,
+        Err(BlizzardAPIClientError::EndpointNotFoundError(_))
+    ));
+    assert!(matches!(
+        wow.client
+            .get_href_with_metadata::<Value>(Href {
+                href: format!("{}/invalid", server.uri())
+            })
+            .await,
+        Err(BlizzardAPIClientError::DeserializationError(_))
+    ));
 }

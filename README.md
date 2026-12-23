@@ -22,6 +22,31 @@ async fn load(wow: &ironforge::world_of_warcraft::WorldOfWarcraftClient)
 
 See [basic usage](examples/basic_usage.rs) for setup.
 
+## Following Blizzard links
+
+Use typed resource methods for known endpoints. When Blizzard returns an
+`Href`, use `wow.get_href_data::<T>(&href)` for the decoded data or
+`wow.client.get_href_with_metadata::<T>(href)` for an `ironforge::ApiResponse<T>`
+with the data, HTTP status and case-insensitive header lookup. Both methods
+validate the link against the configured API origin.
+
+```rust
+use ironforge::{WorldOfWarcraftClient, world_of_warcraft::connected_realm::types::ConnectedRealm};
+
+async fn example(wow: &WorldOfWarcraftClient) -> ironforge::Result<()> {
+    let index = wow.connected_realms().index().await?;
+    for href in index.connected_realms {
+        let response = wow.client.get_href_with_metadata::<ConnectedRealm>(href).await?;
+        println!("Realm {} updated {:?}", response.data.id, response.header("Last-Modified"));
+    }
+    Ok(())
+}
+```
+
+Ironforge now uses Reqwest 0.13 with Rustls. The raw `send_request` and
+`send_request_to_href` methods have been removed and `ApiRequestHelper` is
+internal. Migrate to resource methods or the link helpers above.
+
 ## Model imports
 
 Import models from their resource module, for example

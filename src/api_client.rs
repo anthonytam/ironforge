@@ -1,3 +1,4 @@
 //! Compatibility exports for the original client API.
-pub use crate::client::{ApiRequestHelper, BlizzardAPIClient, BlizzardAPIClientBuilder};
+pub(crate) use crate::client::ApiRequestHelper;
+pub use crate::client::{BlizzardAPIClient, BlizzardAPIClientBuilder};
 pub use crate::{error::BlizzardAPIClientError, locale::Locale, region::Region};

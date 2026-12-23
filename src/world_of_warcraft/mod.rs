@@ -98,7 +98,7 @@ impl WorldOfWarcraftClient {
     ) -> Result<OffsetDateTime, BlizzardAPIClientError> {
         info!("Getting last update time for HREF: {}", href.href);
 
-        let response = self.client.send_request_to_href(href.clone()).await?;
+        let response = self.client.send_href(href.clone()).await?;
 
         debug!("Extracting Last-Modified header from response");
         let last_modified_string = response
