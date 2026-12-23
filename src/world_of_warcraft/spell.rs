@@ -28,24 +28,17 @@ impl WorldOfWarcraftClient {
         &self,
         params: &SpellSearchParameters,
     ) -> Result<SearchResponse<SpellSearchResponseItem>, BlizzardAPIClientError> {
-        let mut query = vec![];
+        let mut query = super::SearchQuery::new();
         if let Some(page) = params._page {
-            query.push(format!("_page={page}"));
+            query = query.page(page);
         }
-        if let Some(locale) = &params.locale {
-            if let Some(name) = &params.name {
-                query.push(format!("name.{locale}={name}"));
-            }
+        if let Some(order) = &params.orderby {
+            query = query.order_by(order);
         }
-        if let Some(orderby) = &params.orderby {
-            query.push(format!("orderby={orderby}"));
+        if let Some(value) = &params.name {
+            let locale = params.locale.as_deref().unwrap_or("en_US");
+            query = query.field(format!("name.{locale}"), value);
         }
-        let query_string = if query.is_empty() {
-            String::new()
-        } else {
-            format!("?{}", query.join("&"))
-        };
-        let path = format!("/data/wow/search/spell{query_string}");
-        self.client.request_and_deserialize(path, "static").await
+        self.search("spell", "static", &query).await
     }
 }

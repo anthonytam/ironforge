@@ -27,29 +27,18 @@ impl WorldOfWarcraftClient {
         &self,
         options: &JournalEncounterSearchParameters,
     ) -> Result<SearchResponse<JournalEncounterSearchResponseItem>, BlizzardAPIClientError> {
-        let mut params = vec![];
-
+        let mut query = super::SearchQuery::new();
         if let Some(page) = options._page {
-            params.push(format!("_page={page}"));
+            query = query.page(page);
         }
-
-        if let Some(instance_name) = &options.instance_name {
+        if let Some(order) = &options.orderby {
+            query = query.order_by(order);
+        }
+        if let Some(value) = &options.instance_name {
             let locale = options.locale.as_deref().unwrap_or("en_US");
-            params.push(format!("instance.name.{locale}={instance_name}"));
+            query = query.field(format!("instance.name.{locale}"), value);
         }
-
-        if let Some(orderby) = &options.orderby {
-            params.push(format!("orderby={orderby}"));
-        }
-
-        let query_string = if params.is_empty() {
-            String::new()
-        } else {
-            format!("?{}", params.join("&"))
-        };
-
-        let path = format!("/data/wow/search/journal-encounter{query_string}");
-        self.client.request_and_deserialize(path, "static").await
+        self.search("journal-encounter", "static", &query).await
     }
 
     pub async fn get_journal_expansion(

@@ -46,25 +46,17 @@ impl WorldOfWarcraftClient {
         &self,
         params: &AzeriteEssenceSearchParameters,
     ) -> Result<SearchResponse<AzeriteEssenceSearchResponseItem>, BlizzardAPIClientError> {
-        let mut query = vec![];
+        let mut query = super::SearchQuery::new();
         if let Some(page) = params._page {
-            query.push(format!("_page={page}"));
+            query = query.page(page);
         }
-        if let Some(orderby) = &params.orderby {
-            query.push(format!("orderby={orderby}"));
+        if let Some(order) = &params.orderby {
+            query = query.order_by(order);
         }
-        if let Some(allowed_specializations_id) = params.allowed_specializations_id {
-            query.push(format!(
-                "allowed_specializations.id={allowed_specializations_id}"
-            ));
+        if let Some(value) = &params.allowed_specializations_id {
+            query = query.field("allowed_specializations.id", value);
         }
-        let query_string = if query.is_empty() {
-            String::new()
-        } else {
-            format!("?{}", query.join("&"))
-        };
-        let path = format!("/data/wow/search/azerite-essence{query_string}");
-        self.client.request_and_deserialize(path, "static").await
+        self.search("azerite-essence", "static", &query).await
     }
 }
 

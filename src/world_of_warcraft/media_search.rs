@@ -1,4 +1,4 @@
-use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
+use crate::api_client::BlizzardAPIClientError;
 
 use super::{
     WorldOfWarcraftClient,
@@ -10,26 +10,16 @@ impl WorldOfWarcraftClient {
         &self,
         params: &MediaSearchParameters,
     ) -> Result<MediaSearchResponse, BlizzardAPIClientError> {
-        let mut path = "/data/wow/search/media".to_string();
-        let mut query_params = Vec::new();
-
+        let mut query = super::SearchQuery::new();
         if let Some(page) = params._page {
-            query_params.push(format!("_page={page}"));
+            query = query.page(page);
         }
-
-        if let Some(ref orderby) = params.orderby {
-            query_params.push(format!("orderby={orderby}"));
+        if let Some(order) = &params.orderby {
+            query = query.order_by(order);
         }
-
-        if let Some(ref tags) = params.tags {
-            query_params.push(format!("tags={tags}"));
+        if let Some(value) = &params.tags {
+            query = query.field("tags", value);
         }
-
-        if !query_params.is_empty() {
-            path.push('?');
-            path.push_str(&query_params.join("&"));
-        }
-
-        self.client.request_and_deserialize(path, "static").await
+        self.search("media", "static", &query).await
     }
 }

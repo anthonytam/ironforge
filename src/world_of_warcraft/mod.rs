@@ -5,6 +5,8 @@ use tracing::{debug, error, info, instrument};
 use types::common::Href;
 
 pub mod types;
+pub mod search;
+pub use search::SearchQuery;
 
 pub mod achievements;
 pub mod auction_house;
