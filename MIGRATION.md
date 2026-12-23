@@ -1,5 +1,20 @@
 # Migrating Ironforge
 
+## Search responses in 0.4.0
+
+All eight typed searches return resource-specific aliases for
+`SearchResponse<T>`. Existing calls to `wow.spells().search(&params)` still
+return the same page type. You can now name it `spell::types::SpellSearchResponse`.
+
+If you constructed the old standalone `SpellSearchResponse` directly, remove
+the page-level `links` field and supply `result_count` and `result_count_capped`
+as `None` when unknown. Each result still carries its spell URL in `hit.key.href`.
+Spell detail and media responses keep their own `links` fields.
+
+Use `SpellSearchResponseItem` instead of `SpellSearchResult`. Both names now
+refer to the same type, so combine any separate trait implementations.
+The alias `SpellSearchResult` is deprecated until v1.0.0.
+
 ## Package rename in 0.3.1
 
 The package name changes from `ironforge` to `ironforge-bnet`. Keep your

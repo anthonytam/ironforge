@@ -1,6 +1,6 @@
 [package]
 name = "ironforge-bnet"
-version = "0.3.1"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Async Rust client for Blizzard’s Battle.net APIs, including World of Warcraft game data and profiles"

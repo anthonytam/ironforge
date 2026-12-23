@@ -2,8 +2,10 @@
 use ironforge::{
     api_client::{BlizzardAPIClient, BlizzardAPIClientError},
     world_of_warcraft::{
-        WorldOfWarcraftClient, azerite_essence::types::AzeriteEssenceSearchParameters,
-        item::types::ItemSearchParameters, spell::types::SpellSearchParameters,
+        WorldOfWarcraftClient,
+        azerite_essence::types::AzeriteEssenceSearchParameters,
+        item::types::ItemSearchParameters,
+        spell::types::{SpellSearchParameters, SpellSearchResponse},
     },
 };
 use std::env;
@@ -86,7 +88,7 @@ async fn public_game_data() {
             .iter()
             .any(|hit| hit.data.quality.is_some() && hit.data.inventory_type.is_some())
     );
-    let spells = checked(
+    let spells: SpellSearchResponse = checked(
         "spell search",
         wow.spells()
             .search(&SpellSearchParameters {

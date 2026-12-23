@@ -6,10 +6,10 @@ pub mod common;
 // Give old struct paths their own aliases so the new paths stay warning-free.
 // Freeze this list at migration time and remove it in v1.0.0.
 macro_rules! legacy_types {
-    ($resource:ident, $note:literal, [$($model:ident),* $(,)?] $(, enum $variant_type:ident)?) => {
+    ($resource:ident, $note:literal, [$($(#[$attr:meta])* $model:ident),* $(,)?] $(, enum $variant_type:ident)?) => {
         #[deprecated(note = $note)]
         pub mod $resource {
-            $(pub type $model = crate::world_of_warcraft::$resource::types::$model;)*
+            $( $(#[$attr])* pub type $model = crate::world_of_warcraft::$resource::types::$model;)*
 
             // A type alias would break imports such as AuctionTimeLeft::SHORT.
             // Preserve enum variant imports even though this re-export cannot warn.
@@ -1021,6 +1021,7 @@ legacy_types!(
         SpellSearchParameters,
         SpellSearchResponse,
         SpellSearchResponseItem,
+        #[allow(deprecated)]
         SpellSearchResult,
     ]
 );

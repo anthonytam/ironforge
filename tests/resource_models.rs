@@ -151,10 +151,8 @@ fn essence_search_and_detail_have_distinct_specializations() {
 
 #[test]
 fn spell_search_uses_per_result_links_without_a_page_link() {
-    use ironforge::world_of_warcraft::{
-        spell::types::SpellSearchResponseItem, types::common::SearchResponse,
-    };
-    let page: SearchResponse<SpellSearchResponseItem> = from_value(json!({
+    use ironforge::world_of_warcraft::spell::types::SpellSearchResponse;
+    let page: SpellSearchResponse = from_value(json!({
         "page":1,"pageSize":1,"maxPageSize":1000,"pageCount":1,
         "results":[{
             "key":{"href":"https://example.invalid/spell/7"},
