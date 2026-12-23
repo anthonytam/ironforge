@@ -3,7 +3,7 @@ use crate::{
     api_client::{BlizzardAPIClient, Locale, Region},
     world_of_warcraft::WorldOfWarcraftClient,
 };
-use dotenv::dotenv;
+use dotenvy::dotenv;
 use std::env;
 
 pub fn create_test_client() -> WorldOfWarcraftClient {
