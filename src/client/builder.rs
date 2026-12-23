@@ -2,7 +2,7 @@ use super::{BlizzardAPIClient, BlizzardAPIClientError, Locale, Region};
 use super::{RateLimiter, RetryPolicy};
 use std::{sync::Arc, time::Duration};
 use tokio::sync::Mutex;
-use tracing::{Level, info};
+use tracing::info;
 pub struct BlizzardAPIClientBuilder {
     retry_policy: RetryPolicy,
     rate_limiter: RateLimiter,
@@ -13,8 +13,6 @@ pub struct BlizzardAPIClientBuilder {
     timeout: Option<Duration>,
     user_agent: Option<String>,
     connection_pool_size: Option<usize>,
-    enable_tracing: Option<bool>,
-    tracing_level: Option<Level>,
 }
 
 impl Default for BlizzardAPIClientBuilder {
@@ -29,8 +27,6 @@ impl Default for BlizzardAPIClientBuilder {
             timeout: Some(Duration::from_secs(30)),
             user_agent: Some("ironforge/0.2.0".to_string()),
             connection_pool_size: Some(10),
-            enable_tracing: None,
-            tracing_level: None,
         }
     }
 }
@@ -87,16 +83,6 @@ impl BlizzardAPIClientBuilder {
         self
     }
 
-    pub fn enable_tracing(mut self, enable: bool) -> Self {
-        self.enable_tracing = Some(enable);
-        self
-    }
-
-    pub fn tracing_level(mut self, level: Level) -> Self {
-        self.tracing_level = Some(level);
-        self
-    }
-
     pub fn build(self) -> Result<BlizzardAPIClient, BlizzardAPIClientError> {
         let client_id = self.client_id.ok_or_else(|| {
             BlizzardAPIClientError::ConfigurationError("Client ID is required".to_string())
@@ -125,10 +111,6 @@ impl BlizzardAPIClientBuilder {
 
         if let Some(pool_size) = self.connection_pool_size {
             client_builder = client_builder.pool_max_idle_per_host(pool_size);
-        }
-
-        if self.enable_tracing.unwrap_or(false) {
-            info!("Tracing enabled for Blizzard API client");
         }
 
         let reqwest_client = client_builder.build().map_err(|e| {

@@ -16,7 +16,6 @@ time = { version = "0.3", features = ["formatting", "parsing", "macros"] }
 tokio = { version = "1.46.1", features = ["sync", "time"] }
 thiserror = "2.0.12"
 tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2.5"
 
 [dev-dependencies]
