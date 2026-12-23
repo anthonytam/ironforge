@@ -1,6 +1,17 @@
 # Ironforge
 A rust implementation of the [Battle.NET API](https://develop.battle.net/documentation).
 
+## Rust support
+
+Ironforge uses Rust 2024 and requires Rust 1.88 or newer. CI checks all targets
+with the minimum compiler and runs the test suite on stable Rust. To check
+the minimum version locally, run
+
+```sh
+rustup toolchain install 1.88.0 --profile minimal
+cargo +1.88.0 check --locked --all-targets
+```
+
 ## Resource accessors
 
 Use the relevant resource on a `WorldOfWarcraftClient` to discover its endpoints.
