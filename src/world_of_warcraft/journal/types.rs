@@ -102,9 +102,15 @@ pub struct JournalEncounterSearchResponseItem {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalEncounterSearchData {
     pub id: u32,
-    pub name: String,
-    pub description: String,
-    pub instance: JournalEncounterInstance,
+    pub name: std::collections::HashMap<String, String>,
+    pub description: Option<std::collections::HashMap<String, String>>,
+    pub instance: JournalSearchInstance,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct JournalSearchInstance {
+    pub id: u32,
+    pub name: Option<std::collections::HashMap<String, String>>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

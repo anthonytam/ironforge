@@ -47,6 +47,17 @@ async fn public_game_data() {
     assert_eq!(realm.id, first.id);
     assert_eq!(realm.slug, first.slug);
 
+    let spec = checked(
+        "specialization",
+        wow.playable_specializations().get(62).await,
+    );
+    assert_eq!(spec.id, 62);
+    let search = checked(
+        "realm search",
+        wow.realms().search(&Default::default()).await,
+    );
+    assert!(!search.results.is_empty());
+
     let connected = checked(
         "connected realm index",
         wow.connected_realms().index().await,

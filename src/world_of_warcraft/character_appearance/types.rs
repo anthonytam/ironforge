@@ -426,7 +426,7 @@ pub struct CharacterAppearanceCustomizationOption {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAppearanceCustomizationChoice {
-    pub name: String,
+    pub name: Option<String>,
     #[serde(rename = "id", alias = "choice_id")]
     pub choice_id: u32,
 }

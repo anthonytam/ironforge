@@ -33,11 +33,12 @@ fn profile_summaries_accept_sparse_game_data() {
         "_links":links,"character":character,"playable_race":reference,
         "playable_class":reference,"active_spec":reference,"gender":node,"faction":node,
         "items":[{"id":42,"slot":node,"internal_slot_id":0}],
-        "customizations":[{"option":{"name":"Color","id":7},"choice":{"name":"Blue","id":13}}]
+        "customizations":[{"option":{"name":"Color","id":7},"choice":{"id":13}}]
     }))
     .unwrap();
     assert_eq!(appearance.items[0].id, 42);
     assert_eq!(appearance.customizations[0].choice.choice_id, 13);
+    assert_eq!(appearance.customizations[0].choice.name, None);
 }
 
 #[test]
@@ -53,10 +54,63 @@ fn static_details_and_specialization_lists_use_distinct_shapes() {
     assert!(race.is_selectable);
     let spec: PlayableSpecializationResponse =
         from_value(json!({"_links":links,"id":1,"name":"Example",
-        "gender_description":names,"playable_class":reference,"media":key}))
+        "gender_description":names,"playable_class":reference,"media":{"key":key,"id":1}}))
         .unwrap();
+    assert_eq!(spec.media.id, 1);
     let index: PlayableSpecializationIndexResponse = from_value(json!({"_links":links,
         "character_specializations":[reference],"pet_specializations":[]}))
     .unwrap();
     assert_eq!(index.character_specializations[0].id, spec.id);
+}
+
+#[test]
+fn searches_accept_localized_results_and_optional_counts() {
+    use ironforge::world_of_warcraft::{
+        realm::types::RealmSearchResponse, types::common::SearchResponse,
+    };
+    let realms: RealmSearchResponse = from_value(json!({
+        "page":1,"pageSize":1,"maxPageSize":100,"pageCount":2,
+        "results":[{"key":{"href":"https://example.invalid/realm"},"data":{
+            "id":7,"name":{"en_US":"Example"},"slug":"example","timezone":"America/New_York"
+        }}]
+    }))
+    .unwrap();
+    assert_eq!(realms.results[0].data.name["en_US"], "Example");
+    assert_eq!(realms.result_count, None);
+    assert_eq!(realms.result_count_capped, None);
+    let legacy: SearchResponse<u32> = from_value(json!({
+        "page":1,"page_size":1,"max_page_size":100,"page_count":1,
+        "result_count":1,"result_count_capped":false,"results":[7]
+    }))
+    .unwrap();
+    assert_eq!(legacy.result_count, Some(1));
+    assert_eq!(legacy.result_count_capped, Some(false));
+}
+
+#[test]
+fn encounter_search_accepts_instances_without_names() {
+    use ironforge::world_of_warcraft::{
+        journal::types::JournalEncounterSearchResponseItem, types::common::SearchResponse,
+    };
+    let encounters: SearchResponse<JournalEncounterSearchResponseItem> = from_value(json!({
+        "page":1,"pageSize":1,"maxPageSize":100,"pageCount":1,"resultCountCapped":true,
+        "results":[{"key":{"href":"https://example.invalid/encounter"},"data":{
+            "id":2,"name":{"en_US":"Example"},"instance":{"id":3}
+        }}]
+    }))
+    .unwrap();
+    assert_eq!(encounters.result_count_capped, Some(true));
+    assert_eq!(encounters.results[0].data.instance.name, None);
+}
+
+#[test]
+fn media_and_mount_searches_accept_sparse_entries() {
+    use ironforge::world_of_warcraft::{
+        media_search::types::MediaSearchData, mount::types::MountSearchData,
+    };
+    let media: MediaSearchData = from_value(json!({"id":7})).unwrap();
+    assert!(media.assets.is_empty());
+    let mount: MountSearchData =
+        from_value(json!({"id":1,"creature_displays":[{"id":3}]})).unwrap();
+    assert!(mount.source.is_none());
 }

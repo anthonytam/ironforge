@@ -49,12 +49,18 @@ pub struct RealmSearchParameters {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub struct RealmSearchResponse {
-    pub results: Vec<RealmSummary>,
-    pub page: u32,
-    pub page_size: u32,
-    pub max_page_size: u32,
-    pub page_count: u32,
-    pub result_count: u32,
-    pub result_count_capped: bool,
+pub struct RealmSearchResponseItem {
+    pub key: Href,
+    pub data: RealmSearchData,
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct RealmSearchData {
+    pub id: u32,
+    pub name: std::collections::HashMap<String, String>,
+    pub slug: String,
+    pub timezone: String,
+}
+
+pub type RealmSearchResponse =
+    crate::world_of_warcraft::types::common::SearchResponse<RealmSearchResponseItem>;

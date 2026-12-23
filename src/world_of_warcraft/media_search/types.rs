@@ -15,25 +15,13 @@ pub struct MediaSearchResponseItem {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct MediaSearchData {
+    #[serde(default)]
     pub assets: Vec<MediaAsset>,
     pub id: u32,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct MediaSearchResponse {
-    pub results: Vec<MediaSearchResponseItem>,
-    pub page: u32,
-    #[serde(rename = "page_size")]
-    pub page_size: u32,
-    #[serde(rename = "max_page_size")]
-    pub max_page_size: u32,
-    #[serde(rename = "page_count")]
-    pub page_count: u32,
-    #[serde(rename = "result_count")]
-    pub result_count: u32,
-    #[serde(rename = "result_count_capped")]
-    pub result_count_capped: bool,
-}
+pub type MediaSearchResponse =
+    crate::world_of_warcraft::types::common::SearchResponse<MediaSearchResponseItem>;
 
 pub use crate::world_of_warcraft::types::common::Href as Key;
 
