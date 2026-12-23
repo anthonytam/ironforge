@@ -6,42 +6,78 @@ use self::types::{
     };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-resource!(ReputationsApi, reputations, {
-    faction_index() -> ReputationFactionIndex => get_reputation_faction_index;
-    faction(id: u32) -> ReputationFaction => get_reputation_faction;
-    tiers_index() -> ReputationTiersIndex => get_reputation_tiers_index;
-    tiers(id: u32) -> ReputationTiers => get_reputation_tiers;
-});
+resource!(ReputationsApi, reputations);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_reputation_faction_index(
+impl ReputationsApi<'_> {
+    pub async fn faction_index(
         &self,
     ) -> Result<ReputationFactionIndex, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/reputation-faction/index".to_string(), "static")
             .await
     }
+    pub async fn faction(
+        &self,
+        id: u32,
+    ) -> Result<ReputationFaction, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize(format!("/data/wow/reputation-faction/{id}"), "static")
+            .await
+    }
+    pub async fn tiers_index(
+        &self,
+    ) -> Result<ReputationTiersIndex, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize("/data/wow/reputation-tiers/index".to_string(), "static")
+            .await
+    }
+    pub async fn tiers(
+        &self,
+        id: u32,
+    ) -> Result<ReputationTiers, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize(format!("/data/wow/reputation-tiers/{id}"), "static")
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use reputations().faction_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_reputation_faction_index(
+        &self,
+    ) -> Result<ReputationFactionIndex, BlizzardAPIClientError> {
+        self.reputations().faction_index().await
+    }
+
+    #[deprecated(
+        note = "Use reputations().faction() instead. This method will be removed in v1.0.0."
+    )]
     pub async fn get_reputation_faction(
         &self,
         id: u32,
     ) -> Result<ReputationFaction, BlizzardAPIClientError> {
-        self.client
-            .request_and_deserialize(format!("/data/wow/reputation-faction/{id}"), "static")
-            .await
+        self.reputations().faction(id).await
     }
+
+    #[deprecated(
+        note = "Use reputations().tiers_index() instead. This method will be removed in v1.0.0."
+    )]
     pub async fn get_reputation_tiers_index(
         &self,
     ) -> Result<ReputationTiersIndex, BlizzardAPIClientError> {
-        self.client
-            .request_and_deserialize("/data/wow/reputation-tiers/index".to_string(), "static")
-            .await
+        self.reputations().tiers_index().await
     }
+
+    #[deprecated(
+        note = "Use reputations().tiers() instead. This method will be removed in v1.0.0."
+    )]
     pub async fn get_reputation_tiers(
         &self,
         id: u32,
     ) -> Result<ReputationTiers, BlizzardAPIClientError> {
-        self.client
-            .request_and_deserialize(format!("/data/wow/reputation-tiers/{id}"), "static")
-            .await
+        self.reputations().tiers(id).await
     }
 }

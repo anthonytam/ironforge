@@ -7,7 +7,7 @@ async fn test_character_mythic_keystone_profile_functions() {
     println!("\n=== Testing Character Mythic Keystone Profile Functions ===");
 
     let keystone_index = client
-        .get_character_mythic_keystone_profile_index("zuljin", "panchäm")
+        .character_mythic_keystone_profile().index("zuljin", "panchäm")
         .await;
     print_error(
         &keystone_index,
@@ -16,7 +16,7 @@ async fn test_character_mythic_keystone_profile_functions() {
 
     let season_id = keystone_index.unwrap().seasons.first().unwrap().id;
     let season_details = client
-        .get_character_mythic_keystone_season_details("zuljin", "panchäm", season_id)
+        .character_mythic_keystone_profile().mythic_keystone_season_details("zuljin", "panchäm", season_id)
         .await;
     print_error(
         &season_details,

@@ -7,7 +7,7 @@ async fn test_character_hunter_pets_functions() {
     println!("\n=== Testing Character Hunter Pets Functions ===");
 
     let result = client
-        .get_character_hunter_pets_summary("zuljin", "panchäm")
+        .character_hunter_pets().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_hunter_pets_summary");
 }

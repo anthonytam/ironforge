@@ -8,23 +8,37 @@ use super::WorldOfWarcraftClient;
 mod response;
 pub use response::*;
 
-resource!(CharacterMediaApi, character_media, {
-    summary(realm_slug: &str, character_name: &str) -> CharacterMediaSummaryResponse => get_character_media_summary;
-});
+resource!(CharacterMediaApi, character_media);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_media_summary(
+impl CharacterMediaApi<'_> {
+    pub async fn summary(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterMediaSummaryResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/character-media"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_media().summary() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_media_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterMediaSummaryResponse, BlizzardAPIClientError> {
+        self.character_media()
+            .summary(realm_slug, character_name)
             .await
     }
 }

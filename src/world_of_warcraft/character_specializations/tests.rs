@@ -7,7 +7,7 @@ async fn test_character_specializations_functions() {
     println!("\n=== Testing Character Specializations Functions ===");
 
     let result = client
-        .get_character_specializations_summary("zuljin", "panchäm")
+        .character_specializations().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_specializations_summary");
 }

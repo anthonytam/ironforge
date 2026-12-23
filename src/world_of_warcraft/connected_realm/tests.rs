@@ -9,7 +9,7 @@ async fn test_connected_realm_functions() {
 
     println!("\n=== Testing Connected Realm Functions ===");
 
-    let connected_realm_index = client.get_connected_realms_index().await;
+    let connected_realm_index = client.connected_realms().index().await;
     print_error(&connected_realm_index, "get_connected_realms_index");
 
     let connected_realm_index = connected_realm_index.unwrap();
@@ -19,7 +19,7 @@ async fn test_connected_realm_functions() {
         .await
         .unwrap()
         .id;
-    let result = client.get_connected_realm(connected_realm_id).await;
+    let result = client.connected_realms().get(connected_realm_id).await;
 
     print_error(&result, "get_connected_realm");
 }

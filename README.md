@@ -5,7 +5,9 @@ A rust implementation of the [Battle.NET API](https://develop.battle.net/documen
 
 Use the relevant resource on a `WorldOfWarcraftClient` to discover its endpoints.
 These views borrow the client and share its connection pool, token and rate limits.
-The direct methods remain available.
+Direct endpoint methods on `WorldOfWarcraftClient` are deprecated and will be removed in v1.0.0.
+For example, replace `wow.get_auctions(id)` with `wow.auction_house().auctions(id)`.
+The compiler warning for each deprecated method shows its replacement.
 
 ```rust
 async fn load(wow: &ironforge::world_of_warcraft::WorldOfWarcraftClient)

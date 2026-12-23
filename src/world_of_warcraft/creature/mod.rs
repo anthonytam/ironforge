@@ -10,68 +10,59 @@ use super::{
 };
 use crate::{api_client::{ApiRequestHelper, BlizzardAPIClientError}, world_of_warcraft::creature::types::{Creature, CreatureDisplay, CreatureFamilyMedia}};
 
-resource!(CreatureApi, creatures, {
-    get(id: u32) -> Creature => get_creature;
-    family_index() -> CreatureFamilyIndex => get_creature_family_index;
-    display_media(id: u32) -> CreatureDisplay => get_creature_display_media;
-    family(id: u32) -> CreatureFamily => get_creature_family;
-    family_media(id: u32) -> CreatureFamilyMedia => get_creature_family_media;
-    type_index() -> CreatureTypesIndex => get_creature_type_index;
-    creature_type(id: u32) -> CreatureType => get_creature_type;
-    search(params: &CreatureSearchParameters) -> SearchResponse<CreatureSearchResponseItem> => search_creatures;
-});
+resource!(CreatureApi, creatures);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_creature(&self, id: u32) -> Result<Creature, BlizzardAPIClientError> {
-        self.client
+impl CreatureApi<'_> {
+    pub async fn get(&self, id: u32) -> Result<Creature, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/creature/{id}"), "static")
             .await
     }
 
-    pub async fn get_creature_family_index(
+    pub async fn family_index(
         &self,
     ) -> Result<CreatureFamilyIndex, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/creature-family/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_creature_display_media(&self, id: u32) -> Result<CreatureDisplay, BlizzardAPIClientError> {
-        self.client
+    pub async fn display_media(&self, id: u32) -> Result<CreatureDisplay, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/media/creature-display/{id}"), "static")
             .await
     }
 
-    pub async fn get_creature_family(
+    pub async fn family(
         &self,
         id: u32,
     ) -> Result<CreatureFamily, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/creature-family/{id}"), "static")
             .await
     }
 
-    pub async fn get_creature_family_media(&self, id: u32) -> Result<CreatureFamilyMedia, BlizzardAPIClientError> {
-        self.client
+    pub async fn family_media(&self, id: u32) -> Result<CreatureFamilyMedia, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/media/creature-family/{id}"), "static")
             .await
     }
 
-    pub async fn get_creature_type_index(
+    pub async fn type_index(
         &self,
     ) -> Result<CreatureTypesIndex, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/creature-type/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_creature_type(&self, id: u32) -> Result<CreatureType, BlizzardAPIClientError> {
-        self.client
+    pub async fn creature_type(&self, id: u32) -> Result<CreatureType, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/creature-type/{id}"), "static")
             .await
     }
 
-    pub async fn search_creatures(
+    pub async fn search(
         &self,
         params: &CreatureSearchParameters,
     ) -> Result<SearchResponse<CreatureSearchResponseItem>, BlizzardAPIClientError> {
@@ -86,7 +77,76 @@ impl WorldOfWarcraftClient {
             let locale = params.locale.as_deref().unwrap_or("en_US");
             query = query.field(format!("name.{locale}"), value);
         }
-        self.search("creature", "static", &query).await
+        self.wow.search("creature", "static", &query).await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(note = "Use creatures().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_creature(&self, id: u32) -> Result<Creature, BlizzardAPIClientError> {
+        self.creatures().get(id).await
+    }
+
+    #[deprecated(
+        note = "Use creatures().family_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_creature_family_index(
+        &self,
+    ) -> Result<CreatureFamilyIndex, BlizzardAPIClientError> {
+        self.creatures().family_index().await
+    }
+
+    #[deprecated(
+        note = "Use creatures().display_media() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_creature_display_media(
+        &self,
+        id: u32,
+    ) -> Result<CreatureDisplay, BlizzardAPIClientError> {
+        self.creatures().display_media(id).await
+    }
+
+    #[deprecated(note = "Use creatures().family() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_creature_family(
+        &self,
+        id: u32,
+    ) -> Result<CreatureFamily, BlizzardAPIClientError> {
+        self.creatures().family(id).await
+    }
+
+    #[deprecated(
+        note = "Use creatures().family_media() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_creature_family_media(
+        &self,
+        id: u32,
+    ) -> Result<CreatureFamilyMedia, BlizzardAPIClientError> {
+        self.creatures().family_media(id).await
+    }
+
+    #[deprecated(
+        note = "Use creatures().type_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_creature_type_index(
+        &self,
+    ) -> Result<CreatureTypesIndex, BlizzardAPIClientError> {
+        self.creatures().type_index().await
+    }
+
+    #[deprecated(
+        note = "Use creatures().creature_type() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_creature_type(&self, id: u32) -> Result<CreatureType, BlizzardAPIClientError> {
+        self.creatures().creature_type(id).await
+    }
+
+    #[deprecated(note = "Use creatures().search() instead. This method will be removed in v1.0.0.")]
+    pub async fn search_creatures(
+        &self,
+        params: &CreatureSearchParameters,
+    ) -> Result<SearchResponse<CreatureSearchResponseItem>, BlizzardAPIClientError> {
+        self.creatures().search(params).await
     }
 }
 

@@ -7,7 +7,7 @@ async fn test_character_media_functions() {
     println!("\n=== Testing Character Media Functions ===");
 
     let result = client
-        .get_character_media_summary("zuljin", "panchäm")
+        .character_media().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_media_summary");
 }

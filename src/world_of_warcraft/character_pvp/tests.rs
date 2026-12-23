@@ -6,11 +6,11 @@ async fn test_character_pvp_functions() {
 
     println!("\n=== Testing Character PVP Functions ===");
 
-    let result = client.get_character_pvp_summary("zuljin", "panchäm").await;
+    let result = client.character_pvp().summary("zuljin", "panchäm").await;
     print_error(&result, "get_character_pvp_summary");
 
     let result = client
-        .get_character_pvp_bracket_statistics("zuljin", "panchäm", "2v2")
+        .character_pvp().bracket_statistics("zuljin", "panchäm", "2v2")
         .await;
     print_error(&result, "get_character_pvp_bracket_statistics");
 }

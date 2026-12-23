@@ -7,12 +7,12 @@ async fn test_character_profile_functions() {
     println!("\n=== Testing Character Profile Functions ===");
 
     let result = client
-        .get_character_profile_summary("zuljin", "panchäm")
+        .character_profile().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_profile_summary");
 
     let result = client
-        .get_character_profile_status("zuljin", "panchäm")
+        .character_profile().status("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_profile_status");
 }

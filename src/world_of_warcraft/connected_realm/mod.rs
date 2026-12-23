@@ -4,27 +4,46 @@ use super::WorldOfWarcraftClient;
 use self::types::{ConnectedRealm, ConnectedRealmsIndex};
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-resource!(ConnectedRealmApi, connected_realms, {
-    index() -> ConnectedRealmsIndex => get_connected_realms_index;
-    get(id: u32) -> ConnectedRealm => get_connected_realm;
-});
+resource!(ConnectedRealmApi, connected_realms);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_connected_realms_index(
+impl ConnectedRealmApi<'_> {
+    pub async fn index(
         &self,
     ) -> Result<ConnectedRealmsIndex, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/connected-realm/index".to_string(), "dynamic")
             .await
     }
 
+    pub async fn get(
+        &self,
+        id: u32,
+    ) -> Result<ConnectedRealm, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize(format!("/data/wow/connected-realm/{id}"), "dynamic")
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use connected_realms().index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_connected_realms_index(
+        &self,
+    ) -> Result<ConnectedRealmsIndex, BlizzardAPIClientError> {
+        self.connected_realms().index().await
+    }
+
+    #[deprecated(
+        note = "Use connected_realms().get() instead. This method will be removed in v1.0.0."
+    )]
     pub async fn get_connected_realm(
         &self,
         id: u32,
     ) -> Result<ConnectedRealm, BlizzardAPIClientError> {
-        self.client
-            .request_and_deserialize(format!("/data/wow/connected-realm/{id}"), "dynamic")
-            .await
+        self.connected_realms().get(id).await
     }
 }
 

@@ -8,23 +8,37 @@ use super::WorldOfWarcraftClient;
 mod response;
 pub use response::*;
 
-resource!(CharacterHunterPetsApi, character_hunter_pets, {
-    summary(realm_slug: &str, character_name: &str) -> CharacterHunterPetsSummaryResponse => get_character_hunter_pets_summary;
-});
+resource!(CharacterHunterPetsApi, character_hunter_pets);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_hunter_pets_summary(
+impl CharacterHunterPetsApi<'_> {
+    pub async fn summary(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterHunterPetsSummaryResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/hunter-pets"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_hunter_pets().summary() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_hunter_pets_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterHunterPetsSummaryResponse, BlizzardAPIClientError> {
+        self.character_hunter_pets()
+            .summary(realm_slug, character_name)
             .await
     }
 }

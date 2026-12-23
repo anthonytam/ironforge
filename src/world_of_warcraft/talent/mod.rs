@@ -8,55 +8,47 @@ use self::types::{
         TalentTreeIndexResponse, TalentTreeNodesResponse, TalentTreeResponse,
     };
 
-resource!(TalentApi, talents, {
-    pvp_talent(pvp_talent_id: u32) -> PvpTalentResponse => get_pvp_talent;
-    pvp_talent_index() -> PvpTalentIndexResponse => get_pvp_talent_index;
-    get(talent_id: u32) -> TalentResponse => get_talent;
-    index() -> TalentIndexResponse => get_talent_index;
-    tree(talent_tree_id: u32, spec_id: u32) -> TalentTreeResponse => get_talent_tree;
-    tree_index() -> TalentTreeIndexResponse => get_talent_tree_index;
-    tree_nodes(talent_tree_id: u32) -> TalentTreeNodesResponse => get_talent_tree_nodes;
-});
+resource!(TalentApi, talents);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_pvp_talent(
+impl TalentApi<'_> {
+    pub async fn pvp_talent(
         &self,
         pvp_talent_id: u32,
     ) -> Result<PvpTalentResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/pvp-talent/{pvp_talent_id}"), "static")
             .await
     }
 
-    pub async fn get_pvp_talent_index(
+    pub async fn pvp_talent_index(
         &self,
     ) -> Result<PvpTalentIndexResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/pvp-talent/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_talent(
+    pub async fn get(
         &self,
         talent_id: u32,
     ) -> Result<TalentResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/talent/{talent_id}"), "static")
             .await
     }
 
-    pub async fn get_talent_index(&self) -> Result<TalentIndexResponse, BlizzardAPIClientError> {
-        self.client
+    pub async fn index(&self) -> Result<TalentIndexResponse, BlizzardAPIClientError> {
+        self.wow.client
             .request_and_deserialize("/data/wow/talent/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_talent_tree(
+    pub async fn tree(
         &self,
         talent_tree_id: u32,
         spec_id: u32,
     ) -> Result<TalentTreeResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/data/wow/talent-tree/{talent_tree_id}/playable-specialization/{spec_id}"
@@ -66,23 +58,86 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_talent_tree_index(
+    pub async fn tree_index(
         &self,
     ) -> Result<TalentTreeIndexResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/talent-tree/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_talent_tree_nodes(
+    pub async fn tree_nodes(
         &self,
         talent_tree_id: u32,
     ) -> Result<TalentTreeNodesResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/talent-tree/{talent_tree_id}/nodes"),
                 "static",
             )
             .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use talents().pvp_talent() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_pvp_talent(
+        &self,
+        pvp_talent_id: u32,
+    ) -> Result<PvpTalentResponse, BlizzardAPIClientError> {
+        self.talents().pvp_talent(pvp_talent_id).await
+    }
+
+    #[deprecated(
+        note = "Use talents().pvp_talent_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_pvp_talent_index(
+        &self,
+    ) -> Result<PvpTalentIndexResponse, BlizzardAPIClientError> {
+        self.talents().pvp_talent_index().await
+    }
+
+    #[deprecated(note = "Use talents().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_talent(
+        &self,
+        talent_id: u32,
+    ) -> Result<TalentResponse, BlizzardAPIClientError> {
+        self.talents().get(talent_id).await
+    }
+
+    #[deprecated(note = "Use talents().index() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_talent_index(&self) -> Result<TalentIndexResponse, BlizzardAPIClientError> {
+        self.talents().index().await
+    }
+
+    #[deprecated(note = "Use talents().tree() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_talent_tree(
+        &self,
+        talent_tree_id: u32,
+        spec_id: u32,
+    ) -> Result<TalentTreeResponse, BlizzardAPIClientError> {
+        self.talents().tree(talent_tree_id, spec_id).await
+    }
+
+    #[deprecated(
+        note = "Use talents().tree_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_talent_tree_index(
+        &self,
+    ) -> Result<TalentTreeIndexResponse, BlizzardAPIClientError> {
+        self.talents().tree_index().await
+    }
+
+    #[deprecated(
+        note = "Use talents().tree_nodes() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_talent_tree_nodes(
+        &self,
+        talent_tree_id: u32,
+    ) -> Result<TalentTreeNodesResponse, BlizzardAPIClientError> {
+        self.talents().tree_nodes(talent_tree_id).await
     }
 }

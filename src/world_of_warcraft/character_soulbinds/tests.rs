@@ -6,6 +6,6 @@ async fn test_character_soulbinds_functions() {
 
     println!("\n=== Testing Character Soulbinds Functions ===");
 
-    let result = client.get_character_soulbinds("zuljin", "panchäm").await;
+    let result = client.character_soulbinds().get("zuljin", "panchäm").await;
     print_error(&result, "get_character_soulbinds");
 }

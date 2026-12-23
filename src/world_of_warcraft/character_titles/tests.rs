@@ -7,7 +7,7 @@ async fn test_character_titles_functions() {
     println!("\n=== Testing Character Titles Functions ===");
 
     let result = client
-        .get_character_titles_summary("zuljin", "panchäm")
+        .character_titles().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_titles_summary");
 }

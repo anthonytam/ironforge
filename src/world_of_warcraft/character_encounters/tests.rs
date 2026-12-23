@@ -7,13 +7,13 @@ async fn test_character_collections_functions() {
     println!("\n=== Testing Character Encounters Functions ===");
 
     let result = client
-        .get_character_encounters_summary("zuljin", "panchäm")
+        .character_encounters().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_encounters_summary");
 
-    let result = client.get_character_dungeons("zuljin", "panchäm").await;
+    let result = client.character_encounters().dungeons("zuljin", "panchäm").await;
     print_error(&result, "get_character_dungeons");
 
-    let result = client.get_character_raids("zuljin", "panchäm").await;
+    let result = client.character_encounters().raids("zuljin", "panchäm").await;
     print_error(&result, "get_character_raids");
 }

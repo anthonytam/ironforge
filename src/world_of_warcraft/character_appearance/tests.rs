@@ -7,7 +7,7 @@ async fn test_character_appearance_functions() {
     println!("\n=== Testing Character Appearance Functions ===");
 
     let result = client
-        .get_character_appearance_summary("zuljin", "panchäm")
+        .character_appearance().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_appearance_summary");
 }

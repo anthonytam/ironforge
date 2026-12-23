@@ -7,7 +7,7 @@ async fn test_character_equipment_functions() {
     println!("\n=== Testing Character Equipment Functions ===");
 
     let result = client
-        .get_character_equipment_summary("zuljin", "panchäm")
+        .character_equipment().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_equipment_summary");
 }

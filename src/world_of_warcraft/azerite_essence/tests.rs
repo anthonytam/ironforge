@@ -9,7 +9,7 @@ async fn test_azerite_essence_functions() {
 
     println!("\n=== Testing Azerite Essence Functions ===");
 
-    let azerite_essence_index = client.get_azerite_essence_index().await;
+    let azerite_essence_index = client.azerite_essences().index().await;
     print_error(&azerite_essence_index, "get_azerite_essence_index");
 
     let azerite_essence_id = azerite_essence_index
@@ -18,12 +18,12 @@ async fn test_azerite_essence_functions() {
         .first()
         .unwrap()
         .id;
-    let azerite_essence = client.get_azerite_essence(azerite_essence_id).await;
+    let azerite_essence = client.azerite_essences().get(azerite_essence_id).await;
     print_error(&azerite_essence, "get_azerite_essence");
 
     let azerite_essence_media_id = azerite_essence.unwrap().media.id;
     let azerite_essence_media = client
-        .get_azerite_essence_media(azerite_essence_media_id)
+        .azerite_essences().media(azerite_essence_media_id)
         .await;
     print_error(&azerite_essence_media, "get_azerite_essence_media");
 
@@ -32,6 +32,6 @@ async fn test_azerite_essence_functions() {
         orderby: Some("name".to_string()),
         allowed_specializations_id: Some(65),
     };
-    let search_result = client.search_azerite_essences(&search_params).await;
+    let search_result = client.azerite_essences().search(&search_params).await;
     print_error(&search_result, "search_azerite_essences");
 }

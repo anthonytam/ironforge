@@ -8,36 +8,31 @@ use self::types::{
         PvpTalentSlotsResponse,
     };
 
-resource!(PlayableClassApi, playable_classes, {
-    get(class_id: u32) -> PlayableClassResponse => get_playable_class;
-    index() -> PlayableClassIndexResponse => get_playable_class_index;
-    media(class_id: u32) -> PlayableClassMediaResponse => get_playable_class_media;
-    pvp_talent_slots(class_id: u32) -> PvpTalentSlotsResponse => get_pvp_talent_slots;
-});
+resource!(PlayableClassApi, playable_classes);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_playable_class(
+impl PlayableClassApi<'_> {
+    pub async fn get(
         &self,
         class_id: u32,
     ) -> Result<PlayableClassResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(format!("/data/wow/playable-class/{class_id}"), "static")
             .await
     }
 
-    pub async fn get_playable_class_index(
+    pub async fn index(
         &self,
     ) -> Result<PlayableClassIndexResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize("/data/wow/playable-class/index".to_string(), "static")
             .await
     }
 
-    pub async fn get_playable_class_media(
+    pub async fn media(
         &self,
         class_id: u32,
     ) -> Result<PlayableClassMediaResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/media/playable-class/{class_id}"),
                 "static",
@@ -45,15 +40,57 @@ impl WorldOfWarcraftClient {
             .await
     }
 
-    pub async fn get_pvp_talent_slots(
+    pub async fn pvp_talent_slots(
         &self,
         class_id: u32,
     ) -> Result<PvpTalentSlotsResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!("/data/wow/playable-class/{class_id}/pvp-talent-slots"),
                 "static",
             )
             .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use playable_classes().get() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_playable_class(
+        &self,
+        class_id: u32,
+    ) -> Result<PlayableClassResponse, BlizzardAPIClientError> {
+        self.playable_classes().get(class_id).await
+    }
+
+    #[deprecated(
+        note = "Use playable_classes().index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_playable_class_index(
+        &self,
+    ) -> Result<PlayableClassIndexResponse, BlizzardAPIClientError> {
+        self.playable_classes().index().await
+    }
+
+    #[deprecated(
+        note = "Use playable_classes().media() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_playable_class_media(
+        &self,
+        class_id: u32,
+    ) -> Result<PlayableClassMediaResponse, BlizzardAPIClientError> {
+        self.playable_classes().media(class_id).await
+    }
+
+    #[deprecated(
+        note = "Use playable_classes().pvp_talent_slots() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_pvp_talent_slots(
+        &self,
+        class_id: u32,
+    ) -> Result<PvpTalentSlotsResponse, BlizzardAPIClientError> {
+        self.playable_classes().pvp_talent_slots(class_id).await
     }
 }

@@ -6,19 +6,19 @@ async fn test_guild_functions() {
 
     println!("\n=== Testing Guild Functions ===");
 
-    let result = client.get_guild("zuljin", "all-bread-no-meat").await;
+    let result = client.guilds().get("zuljin", "all-bread-no-meat").await;
     print_error(&result, "get_guild");
 
     let result = client
-        .get_guild_activity("zuljin", "all-bread-no-meat")
+        .guilds().activity("zuljin", "all-bread-no-meat")
         .await;
     print_error(&result, "get_guild_activity");
 
     let result = client
-        .get_guild_achievements("zuljin", "all-bread-no-meat")
+        .guilds().achievements("zuljin", "all-bread-no-meat")
         .await;
     print_error(&result, "get_guild_achievements");
 
-    let result = client.get_guild_roster("zuljin", "all-bread-no-meat").await;
+    let result = client.guilds().roster("zuljin", "all-bread-no-meat").await;
     print_error(&result, "get_guild_roster");
 }

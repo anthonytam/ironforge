@@ -7,7 +7,7 @@ async fn test_character_professions_functions() {
     println!("\n=== Testing Character Professions Functions ===");
 
     let result = client
-        .get_character_professions_summary("zuljin", "panchäm")
+        .character_professions().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_professions_summary");
 }

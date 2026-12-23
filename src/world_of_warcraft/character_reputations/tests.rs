@@ -7,7 +7,7 @@ async fn test_character_reputations_functions() {
     println!("\n=== Testing Character Reputations Functions ===");
 
     let result = client
-        .get_character_reputations_summary("zuljin", "panchäm")
+        .character_reputations().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_reputations_summary");
 }

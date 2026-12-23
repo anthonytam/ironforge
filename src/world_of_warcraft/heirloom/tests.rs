@@ -6,11 +6,11 @@ async fn test_heirloom_functions() {
 
     println!("\n=== Testing Heirloom Functions ===");
 
-    let heirloom_index = client.get_heirloom_index().await;
+    let heirloom_index = client.heirlooms().index().await;
     print_error(&heirloom_index, "get_heirloom_index");
 
     let heirloom_index = heirloom_index.unwrap();
     let heirloom = heirloom_index.heirlooms.first().unwrap();
-    let result = client.get_heirloom(heirloom.id).await;
+    let result = client.heirlooms().get(heirloom.id).await;
     print_error(&result, "get_heirloom");
 }

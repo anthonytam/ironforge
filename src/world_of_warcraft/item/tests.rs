@@ -10,7 +10,7 @@ async fn test_item_functions() {
     println!("\n=== Testing Item Functions ===");
 
     let item_search = client
-        .search_items(&ItemSearchParameters {
+        .items().search(&ItemSearchParameters {
             _page: Some(1),
             locale: Some("en_US".to_string()),
             name: Some("Thunderfury".to_string()),
@@ -26,9 +26,9 @@ async fn test_item_functions() {
         .unwrap()
         .data
         .id;
-    let result = client.get_item(item_id).await;
+    let result = client.items().get(item_id).await;
     print_error(&result, "get_item");
 
-    let result = client.get_item_media(item_id).await;
+    let result = client.items().media(item_id).await;
     print_error(&result, "get_item_media");
 }

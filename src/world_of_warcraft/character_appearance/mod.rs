@@ -8,23 +8,37 @@ use super::WorldOfWarcraftClient;
 mod response;
 pub use response::*;
 
-resource!(CharacterAppearanceApi, character_appearance, {
-    summary(realm_slug: &str, character_name: &str) -> CharacterAppearanceSummaryResponse => get_character_appearance_summary;
-});
+resource!(CharacterAppearanceApi, character_appearance);
 
-impl WorldOfWarcraftClient {
-    pub async fn get_character_appearance_summary(
+impl CharacterAppearanceApi<'_> {
+    pub async fn summary(
         &self,
         realm_slug: &str,
         character_name: &str,
     ) -> Result<CharacterAppearanceSummaryResponse, BlizzardAPIClientError> {
-        self.client
+        self.wow.client
             .request_and_deserialize(
                 format!(
                     "/profile/wow/character/{realm_slug}/{character_name}/appearance"
                 ),
                 "profile",
             )
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use character_appearance().summary() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_character_appearance_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> Result<CharacterAppearanceSummaryResponse, BlizzardAPIClientError> {
+        self.character_appearance()
+            .summary(realm_slug, character_name)
             .await
     }
 }

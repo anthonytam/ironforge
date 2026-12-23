@@ -6,11 +6,11 @@ async fn test_character_quests_functions() {
 
     println!("\n=== Testing Character Quests Functions ===");
 
-    let result = client.get_character_quests("zuljin", "panchäm").await;
+    let result = client.character_quests().get("zuljin", "panchäm").await;
     print_error(&result, "get_character_quests");
 
     let result = client
-        .get_character_completed_quests("zuljin", "panchäm")
+        .character_quests().completed_quests("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_completed_quests");
 }

@@ -7,7 +7,7 @@ async fn test_character_statistics_functions() {
     println!("\n=== Testing Character Statistics Functions ===");
 
     let result = client
-        .get_character_statistics_summary("zuljin", "panchäm")
+        .character_statistics().summary("zuljin", "panchäm")
         .await;
     print_error(&result, "get_character_statistics_summary");
 }
