@@ -15,6 +15,7 @@ pub struct MediaSearchResponseItem {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct MediaSearchData {
+    #[serde(default)]
     pub assets: Vec<MediaAsset>,
     pub id: u32,
 }

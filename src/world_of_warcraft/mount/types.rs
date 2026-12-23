@@ -60,7 +60,7 @@ pub struct MountSearchData {
     pub faction: Option<MountSearchFaction>,
     pub id: u32,
     pub name: Option<std::collections::HashMap<String, String>>,
-    pub source: MountSearchSource,
+    pub source: Option<MountSearchSource>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

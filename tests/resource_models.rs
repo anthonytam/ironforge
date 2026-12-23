@@ -102,3 +102,15 @@ fn encounter_search_accepts_instances_without_names() {
     assert_eq!(encounters.result_count_capped, Some(true));
     assert_eq!(encounters.results[0].data.instance.name, None);
 }
+
+#[test]
+fn media_and_mount_searches_accept_sparse_entries() {
+    use ironforge::world_of_warcraft::{
+        media_search::types::MediaSearchData, mount::types::MountSearchData,
+    };
+    let media: MediaSearchData = from_value(json!({"id":7})).unwrap();
+    assert!(media.assets.is_empty());
+    let mount: MountSearchData =
+        from_value(json!({"id":1,"creature_displays":[{"id":3}]})).unwrap();
+    assert!(mount.source.is_none());
+}
