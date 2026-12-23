@@ -1,5 +1,4 @@
-use ironforge::api_client::{BlizzardAPIClientBuilder, Locale, Region};
-use ironforge::world_of_warcraft::WorldOfWarcraftClient;
+use ironforge::{BlizzardAPIClientBuilder, Locale, Region};
 
 #[tokio::main]
 async fn main() {
@@ -13,7 +12,7 @@ async fn main() {
         .unwrap();
 
     // Create WoW client
-    let wow_client = WorldOfWarcraftClient::get(client);
+    let wow_client = client.world_of_warcraft();
 
     // Example: Get achievements index
     println!("Fetching achievements index...");
@@ -22,7 +21,7 @@ async fn main() {
 
     // Example: Get a specific realm
     println!("Fetching realm information...");
-    let realm = wow_client.realms().get("area-52".to_string()).await.unwrap();
+    let realm = wow_client.realms().get("area-52").await.unwrap();
     println!("Realm: {} (ID: {})", realm.name, realm.id);
 
     // Example: Get character profile
