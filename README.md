@@ -7,12 +7,19 @@ handles authentication, token refresh and rate limiting.
 
 ## Installation
 
-Ironforge is available from Git. The example uses Tokio. Add both under
-`[dependencies]` in your application's `Cargo.toml`.
+The Cargo package is `ironforge-bnet`. In Rust, import it as `ironforge`.
+The example uses Tokio. Add both under `[dependencies]` in your `Cargo.toml`.
 
 ```toml
-ironforge = { git = "https://github.com/anthonytam/ironforge", version = "0.3" }
+ironforge-bnet = "0.3.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+To use the Git version, including before the first crates.io release, replace
+the `ironforge-bnet` line with this dependency.
+
+```toml
+ironforge-bnet = { git = "https://github.com/anthonytam/ironforge" }
 ```
 
 ## Look up a realm
@@ -44,9 +51,9 @@ Reuse the same client for other resources. For example, call
 `wow.items().get(19019).await?` to look up an item or
 `wow.achievements().index().await?` to list achievements.
 
-The [runnable example](examples/basic_usage.rs) shows how to discover realm
-slugs from the realm index. See [more examples](examples/README.md) and
-[supported resources](docs/coverage.md).
+The [runnable example](https://github.com/anthonytam/ironforge/blob/main/examples/basic_usage.rs) shows how to discover realm
+slugs from the realm index. See [more examples](https://github.com/anthonytam/ironforge/blob/main/examples/README.md) and
+[supported resources](https://github.com/anthonytam/ironforge/blob/main/docs/coverage.md).
 
 ## Development and contributing
 
@@ -56,4 +63,4 @@ run `cargo run --locked --example basic_usage`.
 
 [Open an issue](https://github.com/anthonytam/ironforge/issues) to report a
 bug or request an endpoint. For pull requests, see the
-[contributing guide](CONTRIBUTING.md).
+[contributing guide](https://github.com/anthonytam/ironforge/blob/main/CONTRIBUTING.md).
