@@ -209,6 +209,17 @@ Run `cargo test --locked` for the default suite. It uses synthetic auction fixtu
 and a loopback HTTP server. No Blizzard account is required. Use
 `cargo check --locked --all-targets` to compile examples and ignored tests too.
 
+### Dependency audit
+
+CI checks the committed lockfile on pull requests, pushes to main, weekly runs
+and manual runs. The audit fails on known vulnerabilities, yanked versions and
+RustSec unmaintained advisories. To reproduce it locally with network access, run
+
+```sh
+cargo install cargo-audit --version 0.23.0 --locked
+cargo audit --deny yanked --deny unmaintained
+```
+
 ### Live Blizzard smoke test
 
 Export `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET` in your shell, then run
