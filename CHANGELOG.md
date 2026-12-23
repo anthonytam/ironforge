@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1 (unreleased)
+## [0.3.1](https://github.com/Nullpoint-Inc/ironforge/releases/tag/v0.3.1) — 2026-12-23
 
 - Renamed the Cargo package to `ironforge-bnet` for crates.io. Rust imports
   still use `ironforge`. See the [Git dependency update](MIGRATION.md#package-rename-in-031).
