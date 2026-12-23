@@ -50,6 +50,32 @@ jobs:
       - name: Check for vulnerabilities, yanked crates and unmaintained crates
         run: '"$RUNNER_TEMP/cargo-audit" audit --deny yanked --deny unmaintained'
 
+  semver:
+    name: Public API compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: ironforge-semver
+          cache-bin: false
+      - name: Verify and install cargo-semver-checks
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: "0.52.0"
+          SHA256: 3240d156a489369b42e17dddced9cb4bb3e976dc4a84ab1d93e46e47115e0e4b
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/obi1kenobi/cargo-semver-checks/releases/download/v$VERSION/cargo-semver-checks-x86_64-unknown-linux-gnu.tar.gz" -o semver.tar.gz
+          echo "$SHA256  semver.tar.gz" | sha256sum --check
+          tar -xzf semver.tar.gz cargo-semver-checks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Compare public API with crates.io
+        run: cargo +stable semver-checks check-release
+
   offline:
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -48,6 +48,22 @@ Run `cargo test --locked` for the default suite. It uses synthetic auction fixtu
 and a loopback HTTP server. No Blizzard account is required. Use
 `cargo check --locked --all-targets` to compile examples and ignored tests too.
 
+### Public API compatibility
+
+CI uses `cargo-semver-checks` to compare the public `ironforge` library with
+the published `ironforge-bnet` package on crates.io. To run the same check
+locally, use stable Rust and the pinned tool version.
+
+```sh
+cargo +stable install cargo-semver-checks --version 0.52.0 --locked
+cargo +stable semver-checks check-release
+```
+
+Review reported changes before merging. Preserve existing callers when a
+break is accidental. For an intentional break, update the package version
+and document the migration. Review behavioral changes separately, including
+how responses deserialize and requests are retried.
+
 ### Dependency audit
 
 CI checks the committed lockfile on pull requests, pushes to main, weekly runs
