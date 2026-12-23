@@ -3,6 +3,8 @@ mod auth;
 mod builder;
 mod rate_limit;
 mod request;
+mod response;
+pub use response::ApiResponse;
 mod retry;
 pub use retry::RetryPolicy;
 #[cfg(test)]

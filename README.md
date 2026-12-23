@@ -22,6 +22,30 @@ async fn load(wow: &ironforge::world_of_warcraft::WorldOfWarcraftClient)
 
 See [basic usage](examples/basic_usage.rs) for setup.
 
+## HTTP response metadata
+
+Resource methods return decoded data. When you also need the HTTP status or a
+header, use `BlizzardAPIClient::get_with_metadata` for an endpoint or
+`get_href_with_metadata` for a Blizzard link. Both return an
+`ironforge::ApiResponse<T>` on success and the usual Ironforge error on failure.
+
+```rust
+use ironforge::{BlizzardAPIClient, Namespace, world_of_warcraft::realm::types::RealmIndex};
+
+async fn load_index(client: &BlizzardAPIClient) -> ironforge::Result<RealmIndex> {
+    let response = client
+        .get_with_metadata::<RealmIndex>("/data/wow/realm/index", Namespace::Dynamic)
+        .await?;
+    println!("HTTP {} updated {:?}", response.status, response.header("Last-Modified"));
+    Ok(response.data)
+}
+```
+
+Ironforge now uses Reqwest 0.13 with Rustls. The legacy `send_request` and
+`send_request_to_href` methods are deprecated until removal in v1.0.0. Their
+raw responses now use Reqwest 0.13. If your code expects a Reqwest 0.12
+response, migrate to the typed methods above or update that type explicitly.
+
 ## Model imports
 
 Import models from their resource module, for example

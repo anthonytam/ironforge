@@ -30,7 +30,9 @@ impl ApiRequestHelper for BlizzardAPIClient {
             api_path
         );
 
-        let response = self.send_request(api_path.clone(), namespace).await?;
+        let response = self
+            .send_with_query(api_path.clone(), namespace, &[])
+            .await?;
 
         debug!("Deserializing response from endpoint: {}", api_path);
         let result = response.json::<T>().await.map_err(|e| {
@@ -60,7 +62,7 @@ impl ApiRequestHelper for BlizzardAPIClient {
     ) -> Result<T, BlizzardAPIClientError> {
         info!("Requesting and deserializing data from HREF: {}", href.href);
 
-        let response = self.send_request_to_href(href.clone()).await?;
+        let response = self.send_href(href.clone()).await?;
 
         debug!("Deserializing response from HREF: {}", href.href);
         let result = response.json::<T>().await.map_err(|e| {
@@ -87,6 +89,9 @@ impl ApiRequestHelper for BlizzardAPIClient {
 
 impl BlizzardAPIClient {
     #[instrument(skip(self, namespace), fields(endpoint = %api_path, namespace = %namespace.as_ref()), level = "info")]
+    #[deprecated(
+        note = "Use a resource method or get_with_metadata() instead. This method will be removed in v1.0.0."
+    )]
     pub async fn send_request(
         &self,
         api_path: String,
@@ -181,11 +186,18 @@ impl BlizzardAPIClient {
         }
     }
 
-    #[instrument(skip(self), fields(href = %href.href), level = "info")]
+    #[deprecated(
+        note = "Use get_href_data() on the WoW client or get_href_with_metadata() instead. This method will be removed in v1.0.0."
+    )]
     pub async fn send_request_to_href(
         &self,
         href: Href,
     ) -> Result<Response, BlizzardAPIClientError> {
+        self.send_href(href).await
+    }
+
+    #[instrument(skip(self), fields(href = %href.href), level = "info")]
+    pub(crate) async fn send_href(&self, href: Href) -> Result<Response, BlizzardAPIClientError> {
         let request_url = self.validated_href(&href)?;
         let request = self.reqwest_client.get(request_url.as_str());
         let response = self.send_attempts(request).await?;
