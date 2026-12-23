@@ -1,7 +1,10 @@
 //! Small, credentialed smoke test for CI. Avoid player-specific data and large auction snapshots.
 use ironforge::{
     api_client::{BlizzardAPIClient, BlizzardAPIClientError},
-    world_of_warcraft::WorldOfWarcraftClient,
+    world_of_warcraft::{
+        WorldOfWarcraftClient, azerite_essence::types::AzeriteEssenceSearchParameters,
+        item::types::ItemSearchParameters,
+    },
 };
 use std::env;
 
@@ -65,4 +68,38 @@ async fn public_game_data() {
     assert!(!connected.connected_realms.is_empty());
     let achievements = checked("achievement index", wow.achievements().index().await);
     assert!(!achievements.achievements.is_empty());
+
+    let items = checked(
+        "item search",
+        wow.items()
+            .search(&ItemSearchParameters {
+                _page: Some(1),
+                name: Some("Thunderfury".into()),
+                locale: Some("en_US".into()),
+                orderby: None,
+            })
+            .await,
+    );
+    assert!(
+        items
+            .results
+            .iter()
+            .any(|hit| hit.data.quality.is_some() && hit.data.inventory_type.is_some())
+    );
+    let essences = checked(
+        "Azerite essence search",
+        wow.azerite_essences()
+            .search(&AzeriteEssenceSearchParameters {
+                _page: Some(1),
+                allowed_specializations_id: Some(65),
+                orderby: None,
+            })
+            .await,
+    );
+    assert!(essences.results.iter().any(|hit| {
+        hit.data
+            .allowed_specializations
+            .iter()
+            .any(|spec| spec.id == 65 && spec.name.contains_key("en_US"))
+    }));
 }
