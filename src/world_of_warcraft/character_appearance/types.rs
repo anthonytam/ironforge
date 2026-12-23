@@ -110,22 +110,23 @@ pub struct CharacterAppearanceRgba {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAppearanceItem {
-    pub item: CharacterAppearanceItemInfo,
+    pub id: u32,
+    pub item: Option<CharacterAppearanceItemInfo>,
     pub slot: CharacterAppearanceItemSlot,
     pub enchant: Option<u32>,
     pub item_appearance: Option<CharacterAppearanceItemAppearance>,
     pub internal_slot_id: u32,
-    pub subclass: u32,
-    pub item_subclass: CharacterAppearanceItemSubclass,
-    pub inventory_type: CharacterAppearanceInventoryType,
-    pub binding: CharacterAppearanceItemBinding,
+    pub subclass: Option<u32>,
+    pub item_subclass: Option<CharacterAppearanceItemSubclass>,
+    pub inventory_type: Option<CharacterAppearanceInventoryType>,
+    pub binding: Option<CharacterAppearanceItemBinding>,
     pub armor: Option<CharacterAppearanceItemArmor>,
     pub weapon: Option<CharacterAppearanceItemWeapon>,
     pub stats: Option<Vec<CharacterAppearanceItemStat>>,
     pub spells: Option<Vec<CharacterAppearanceItemSpell>>,
     pub sell_price: Option<CharacterAppearanceItemSellPrice>,
     pub requirements: Option<CharacterAppearanceItemRequirements>,
-    pub level: CharacterAppearanceItemLevel,
+    pub level: Option<CharacterAppearanceItemLevel>,
     pub transmog: Option<CharacterAppearanceItemTransmog>,
     pub durability: Option<CharacterAppearanceItemDurability>,
     pub unique_equipped: Option<String>,
@@ -135,8 +136,8 @@ pub struct CharacterAppearanceItem {
     pub bonus_list: Option<Vec<u32>>,
     pub name_description: Option<String>,
     pub name_description_color: Option<CharacterAppearanceColor>,
-    pub media: Href,
-    pub item_class: CharacterAppearanceItemClass,
+    pub media: Option<Href>,
+    pub item_class: Option<CharacterAppearanceItemClass>,
     pub preview_item: Option<Href>,
 }
 
@@ -419,11 +420,13 @@ pub struct CharacterAppearanceCustomization {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAppearanceCustomizationOption {
     pub name: String,
+    #[serde(rename = "id", alias = "option_id")]
     pub option_id: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAppearanceCustomizationChoice {
     pub name: String,
+    #[serde(rename = "id", alias = "choice_id")]
     pub choice_id: u32,
 }

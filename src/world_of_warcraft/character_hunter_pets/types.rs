@@ -32,10 +32,13 @@ pub struct CharacterHunterPet {
     pub level: u32,
     pub creature: CharacterHunterPetCreature,
     pub slot: u32,
-    pub quality: CharacterHunterPetQuality,
-    pub stats: CharacterHunterPetStats,
+    pub is_active: Option<bool>,
+    pub creature_display: Option<CharacterHunterPetDisplay>,
+    pub quality: Option<CharacterHunterPetQuality>,
+    pub stats: Option<CharacterHunterPetStats>,
+    #[serde(default)]
     pub specifications: Vec<CharacterHunterPetSpecification>,
-    pub media: Href,
+    pub media: Option<Href>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -73,5 +76,11 @@ pub struct CharacterHunterPetSpecification {
 pub struct CharacterHunterPetSpecificationInfo {
     pub key: Href,
     pub name: String,
+    pub id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CharacterHunterPetDisplay {
+    pub key: Href,
     pub id: u32,
 }

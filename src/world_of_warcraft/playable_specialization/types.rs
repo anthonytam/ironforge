@@ -14,7 +14,10 @@ pub struct PlayableSpecializationResponse {
 pub struct PlayableSpecializationIndexResponse {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub specializations: Vec<PlayableSpecializationSummary>,
+    #[serde(alias = "specializations")]
+    pub character_specializations: Vec<PlayableSpecializationSummary>,
+    #[serde(default)]
+    pub pet_specializations: Vec<PlayableSpecializationSummary>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PlayableSpecializationMediaResponse {
