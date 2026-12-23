@@ -231,7 +231,13 @@ async fn conditional_auction_poll_preserves_etag_and_handles_empty_304() {
         .mount(&server)
         .await;
     get(endpoint)
-        .and(header("If-Modified-Since", modified))
+        // The generic wiremock header matcher splits values on commas.
+        .and(move |request: &wiremock::Request| {
+            request
+                .headers
+                .get("if-modified-since")
+                .is_some_and(|v| v == modified)
+        })
         .and(header("If-None-Match", tag))
         .respond_with(ResponseTemplate::new(304))
         .expect(1)
