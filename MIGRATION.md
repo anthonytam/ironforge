@@ -1,12 +1,12 @@
 # Migrating from Ironforge 0.2
 
-This guide covers changes since the [0.2 code at f012e84](https://github.com/anthonytam/ironforge/tree/f012e84).
+This guide covers changes from [v0.2.0](https://github.com/anthonytam/ironforge/releases/tag/v0.2.0) to 0.3.0.
 For Git dependencies, check the revision in your application's `Cargo.lock`.
 The version number alone does not identify a Git revision.
 
 ## Update your build
 
-Use Rust 1.88 or newer. Ironforge uses edition 2024. Your application can
+Use Rust 1.88 or newer. Update the Git dependency version requirement to `"0.3"`. Ironforge uses edition 2024. Your application can
 keep its own edition. Refresh Ironforge in your application's lockfile and
 check all targets. If Cargo reports a conflict with an older `tower-http`
 0.6 lock, update that package alongside Ironforge. Reqwest 0.13.5 needs at

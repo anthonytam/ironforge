@@ -28,7 +28,7 @@ impl Default for BlizzardAPIClientBuilder {
             region: Some(Region::US),
             locale: None,
             timeout: Some(Duration::from_secs(30)),
-            user_agent: Some("ironforge/0.2.0".to_string()),
+            user_agent: Some(concat!("ironforge/", env!("CARGO_PKG_VERSION")).to_string()),
             connection_pool_size: Some(10),
         }
     }
@@ -169,7 +169,7 @@ mod tests {
             .region(Region::US)
             .locale(Locale::en_US)
             .timeout(Duration::from_secs(60))
-            .user_agent("ironforge-test/0.2.0")
+            .user_agent(concat!("ironforge-test/", env!("CARGO_PKG_VERSION")))
             .connection_pool_size(20)
             .build()
             .expect("Failed to create BlizzardAPIClient");
@@ -189,7 +189,10 @@ mod tests {
         assert_eq!(builder.region, Some(Region::US));
         assert_eq!(builder.locale, None);
         assert_eq!(builder.timeout, Some(Duration::from_secs(30)));
-        assert_eq!(builder.user_agent, Some("ironforge/0.2.0".to_string()));
+        assert_eq!(
+            builder.user_agent,
+            Some(format!("ironforge/{}", env!("CARGO_PKG_VERSION")))
+        );
         assert_eq!(builder.connection_pool_size, Some(10));
     }
 
