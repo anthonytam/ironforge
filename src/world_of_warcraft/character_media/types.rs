@@ -30,5 +30,5 @@ pub struct CharacterMediaRealm {
 pub struct CharacterMediaAsset {
     pub key: String,
     pub value: String,
-    pub file_data_id: u32,
+    pub file_data_id: Option<u32>,
 }

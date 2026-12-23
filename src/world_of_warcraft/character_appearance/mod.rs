@@ -2,11 +2,27 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-
 use super::WorldOfWarcraftClient;
 
-mod response;
-pub use response::*;
+// Compatibility names for the former response module.
+#[deprecated(note = "Use types::CharacterAppearanceSummaryResponse instead. Removed in v1.0.0.")]
+pub type CharacterAppearanceSummaryResponse = types::CharacterAppearanceSummaryResponse;
+#[deprecated(note = "Use types::CharacterAppearanceCharacter instead. Removed in v1.0.0.")]
+pub type Character = types::CharacterAppearanceCharacter;
+#[deprecated(note = "Use world_of_warcraft::types::common::Href instead. Removed in v1.0.0.")]
+pub type Key = super::types::common::Href;
+#[deprecated(note = "Use types::CharacterAppearanceRealm instead. Removed in v1.0.0.")]
+pub type Realm = types::CharacterAppearanceRealm;
+#[deprecated(note = "Use types::CharacterAppearanceItem instead. Removed in v1.0.0.")]
+pub type Item = types::CharacterAppearanceItem;
+#[deprecated(note = "Use types::CharacterAppearanceItemInfo instead. Removed in v1.0.0.")]
+pub type ItemSummary = types::CharacterAppearanceItemInfo;
+#[deprecated(note = "Use types::CharacterAppearanceItemSlot instead. Removed in v1.0.0.")]
+pub type Slot = types::CharacterAppearanceItemSlot;
+#[deprecated(note = "Use types::CharacterAppearanceItemAppearance instead. Removed in v1.0.0.")]
+pub type ItemAppearance = types::CharacterAppearanceItemAppearance;
+#[deprecated(note = "Use types::CharacterAppearanceItemTransmog instead. Removed in v1.0.0.")]
+pub type Transmog = types::CharacterAppearanceItemTransmog;
 
 resource!(CharacterAppearanceApi, character_appearance);
 
@@ -15,12 +31,11 @@ impl CharacterAppearanceApi<'_> {
         &self,
         realm_slug: &str,
         character_name: &str,
-    ) -> Result<CharacterAppearanceSummaryResponse, BlizzardAPIClientError> {
-        self.wow.client
+    ) -> Result<types::CharacterAppearanceSummaryResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/appearance"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/appearance"),
                 crate::Namespace::Profile,
             )
             .await
@@ -36,7 +51,7 @@ impl WorldOfWarcraftClient {
         &self,
         realm_slug: &str,
         character_name: &str,
-    ) -> Result<CharacterAppearanceSummaryResponse, BlizzardAPIClientError> {
+    ) -> Result<types::CharacterAppearanceSummaryResponse, BlizzardAPIClientError> {
         self.character_appearance()
             .summary(realm_slug, character_name)
             .await

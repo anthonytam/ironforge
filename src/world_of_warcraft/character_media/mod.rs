@@ -2,11 +2,19 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-
 use super::WorldOfWarcraftClient;
 
-mod response;
-pub use response::*;
+// Compatibility names for the former response module.
+#[deprecated(note = "Use types::CharacterMediaSummaryResponse instead. Removed in v1.0.0.")]
+pub type CharacterMediaSummaryResponse = types::CharacterMediaSummaryResponse;
+#[deprecated(note = "Use types::CharacterMediaCharacter instead. Removed in v1.0.0.")]
+pub type Character = types::CharacterMediaCharacter;
+#[deprecated(note = "Use world_of_warcraft::types::common::Href instead. Removed in v1.0.0.")]
+pub type Key = super::types::common::Href;
+#[deprecated(note = "Use types::CharacterMediaRealm instead. Removed in v1.0.0.")]
+pub type Realm = types::CharacterMediaRealm;
+#[deprecated(note = "Use types::CharacterMediaAsset instead. Removed in v1.0.0.")]
+pub type Asset = types::CharacterMediaAsset;
 
 resource!(CharacterMediaApi, character_media);
 
@@ -15,12 +23,11 @@ impl CharacterMediaApi<'_> {
         &self,
         realm_slug: &str,
         character_name: &str,
-    ) -> Result<CharacterMediaSummaryResponse, BlizzardAPIClientError> {
-        self.wow.client
+    ) -> Result<types::CharacterMediaSummaryResponse, BlizzardAPIClientError> {
+        self.wow
+            .client
             .request_and_deserialize(
-                format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/character-media"
-                ),
+                format!("/profile/wow/character/{realm_slug}/{character_name}/character-media"),
                 crate::Namespace::Profile,
             )
             .await
@@ -36,7 +43,7 @@ impl WorldOfWarcraftClient {
         &self,
         realm_slug: &str,
         character_name: &str,
-    ) -> Result<CharacterMediaSummaryResponse, BlizzardAPIClientError> {
+    ) -> Result<types::CharacterMediaSummaryResponse, BlizzardAPIClientError> {
         self.character_media()
             .summary(realm_slug, character_name)
             .await
