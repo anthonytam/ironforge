@@ -193,19 +193,8 @@ impl BlizzardAPIClient {
         &self,
         href: Href,
     ) -> Result<Response, BlizzardAPIClientError> {
-        info!("Sending HREF request to: {}", href.href);
-
+        let request_url = self.validated_href(&href)?;
         let access_token = self.admit_request().await?;
-
-        let mut request_url = Url::parse(&href.href).map_err(|e| {
-            BlizzardAPIClientError::InvalidResponseError(format!("Invalid HREF URL: {e}"))
-        })?;
-
-        request_url
-            .query_pairs_mut()
-            .append_pair("locale", &self.locale.to_string());
-
-        debug!("Making HTTP request to HREF: {}", request_url);
 
         let response = self
             .reqwest_client
@@ -286,6 +275,28 @@ impl BlizzardAPIClient {
                 }
             }
         }
+    }
+
+    // Validate before spending quota, fetching credentials or sending a request.
+    fn validated_href(&self, href: &Href) -> Result<Url, BlizzardAPIClientError> {
+        let invalid = || {
+            BlizzardAPIClientError::InvalidResponseError(
+                "Expected a link to the configured Blizzard API origin".into(),
+            )
+        };
+        let mut url = Url::parse(&href.href).map_err(|_| invalid())?;
+        if url.origin() != self.get_api_url().origin()
+            || !url.username().is_empty()
+            || url.password().is_some()
+            || url.fragment().is_some()
+        {
+            return Err(invalid());
+        }
+        if !url.query_pairs().any(|(key, _)| key == "locale") {
+            url.query_pairs_mut()
+                .append_pair("locale", &self.locale.to_string());
+        }
+        Ok(url)
     }
 
     fn get_api_url(&self) -> Url {
