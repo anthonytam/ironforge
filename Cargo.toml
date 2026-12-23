@@ -21,3 +21,4 @@ url = "2.5"
 dotenv = "0.15.0"
 tokio = { version = "1.46.1", features = ["full"] }
 tokio-macros = { version = "2.5" }
+wiremock = "0.6"

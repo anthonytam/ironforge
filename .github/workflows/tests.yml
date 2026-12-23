@@ -1,0 +1,44 @@
+name: Ironforge tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: cargo +stable check --locked --all-targets
+      - run: cargo +stable test --locked
+
+  live:
+    needs: offline
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build the live test without secrets
+        shell: bash
+        run: |
+          binary=$(cargo +stable test --locked --test live_blizzard --no-run --message-format=json |
+            jq -er 'select(.reason == "compiler-artifact" and .target.name == "live_blizzard" and .executable != null) | .executable')
+          echo "LIVE_TEST=$binary" >> "$GITHUB_ENV"
+      - name: Check public Blizzard game data
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+        run: '"$LIVE_TEST" --ignored'

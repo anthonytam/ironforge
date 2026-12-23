@@ -1,0 +1,119 @@
+use super::{BlizzardAPIClient, BlizzardAPIClientError};
+use crate::world_of_warcraft::{
+    SearchQuery, WorldOfWarcraftClient, auction_house::types::AuctionTimeLeft,
+};
+use serde_json::{Value, json};
+use wiremock::{
+    Mock, MockServer, ResponseTemplate,
+    matchers::{header, method, path, query_param},
+};
+
+async fn setup() -> (MockServer, WorldOfWarcraftClient) {
+    let server = MockServer::start().await;
+    let mut client = BlizzardAPIClient::builder()
+        .client_id("fixture")
+        .client_secret("secret")
+        .build()
+        .unwrap();
+    client.mock_origin = Some(server.uri().parse().unwrap());
+    // Keep loopback traffic local even on machines with an HTTP proxy.
+    client.reqwest_client = reqwest::Client::builder().no_proxy().build().unwrap();
+    Mock::given(method("POST"))
+        .and(path("/token"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "access_token": "fixture-token", "expires_in": 3600,
+            "token_type": "bearer", "sub": "fixture"
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+    (server, WorldOfWarcraftClient::get(client))
+}
+
+fn get(endpoint: &str) -> wiremock::MockBuilder {
+    Mock::given(method("GET"))
+        .and(path(endpoint))
+        .and(header("Authorization", "Bearer fixture-token"))
+        .and(query_param("locale", "en_US"))
+}
+
+#[tokio::test]
+async fn clones_share_oauth_and_decode_both_auction_formats() {
+    let (server, wow) = setup().await;
+    for (endpoint, fixture) in [
+        (
+            "/data/wow/connected-realm/42/auctions",
+            include_str!("../../tests/fixtures/auctions.json"),
+        ),
+        (
+            "/data/wow/auctions/commodities",
+            include_str!("../../tests/fixtures/commodities.json"),
+        ),
+    ] {
+        get(endpoint)
+            .and(header("Battlenet-Namespace", "dynamic-US"))
+            .respond_with(ResponseTemplate::new(200).set_body_raw(fixture, "application/json"))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    let other = wow.clone();
+    let realm = wow.auction_house();
+    let regional = other.auction_house();
+    let (auctions, commodities) = tokio::join!(realm.auctions(42), regional.commodities());
+    let auction = &auctions.unwrap().auctions[0];
+    assert_eq!(auction.id, 4_294_967_297);
+    assert_eq!(auction.buyout, None);
+    assert_eq!(auction.time_left, AuctionTimeLeft::VERY_LONG);
+    assert_eq!(auction.item.modifiers.as_ref().unwrap()[0].modifier_type, 9);
+    let commodities = commodities.unwrap();
+    assert!(commodities.connected_realm.is_none());
+    assert_eq!(commodities.auctions[0].unit_price, Some(550));
+}
+
+#[tokio::test]
+async fn search_encodes_each_field_and_value_once() {
+    let (server, wow) = setup().await;
+    get("/data/wow/search/item")
+        .and(header("Battlenet-Namespace", "static-US"))
+        .and(query_param("name.fr_FR", "Cœur & + #?"))
+        .and(query_param("quality.type!", "POOR||COMMON"))
+        .and(query_param("id", "[10,100)"))
+        .and(query_param("orderby", "id:desc,name:asc"))
+        .and(query_param("_page", "2"))
+        .and(query_param("_pageSize", "50"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"results":[]})))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let query = SearchQuery::new()
+        .field("name.fr_FR", "Cœur & + #?")
+        .exclude("quality.type", "POOR||COMMON")
+        .field("id", "[10,100)")
+        .order_by("id:desc,name:asc")
+        .page(2)
+        .page_size(50);
+    let data: Value = wow.search("item", "static", &query).await.unwrap();
+    assert_eq!(data["results"], json!([]));
+}
+
+#[tokio::test]
+async fn rate_limit_and_schema_errors_remain_distinct() {
+    let (server, wow) = setup().await;
+    for (id, status) in [(1, 429), (2, 200)] {
+        get(&format!("/data/wow/item/{id}"))
+            .respond_with(ResponseTemplate::new(status).set_body_json(json!({})))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    let err = wow.items().get(1).await.unwrap_err();
+    assert!(matches!(err, BlizzardAPIClientError::RateLimitError(_)));
+    assert!(err.is_retryable());
+    let err = wow.items().get(2).await.unwrap_err();
+    assert!(matches!(
+        err,
+        BlizzardAPIClientError::DeserializationError(_)
+    ));
+    assert!(!err.is_retryable());
+}

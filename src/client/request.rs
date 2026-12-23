@@ -289,6 +289,10 @@ impl BlizzardAPIClient {
     }
 
     fn get_api_url(&self) -> Url {
+        #[cfg(test)]
+        if let Some(origin) = &self.mock_origin {
+            return origin.clone();
+        }
         let base_url = match self.region {
             Region::US | Region::EU | Region::KR | Region::TW => {
                 format!("https://{}.api.blizzard.com", self.region)

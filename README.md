@@ -213,3 +213,30 @@ INFO  ironforge::api_client > API request completed successfully with status: 20
 ```
 
 See the `api_client` and `world_of_warcraft` modules for more details on what is traced.
+
+## Testing
+
+Run `cargo test --locked` for the default suite. It uses synthetic auction fixtures
+and a loopback HTTP server. No Blizzard account is required. Use
+`cargo check --locked --all-targets` to compile examples and ignored tests too.
+
+### Live Blizzard smoke test
+
+Export `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET` in your shell, then run
+`cargo test --locked --test live_blizzard -- --ignored`. This checks OAuth and public
+US realm, connected realm and achievement data. It reads the process environment
+only. A missing credential or failed API call fails the test.
+
+The separate resource tests in the library also support a local, ignored `.env`.
+Run one explicitly, for example
+`cargo test --locked --lib test_item_functions -- --ignored`.
+Some of these tests depend on particular player or guild records or download
+large auction snapshots. They are excluded from the CI smoke test.
+
+### GitHub Actions
+
+Pull requests and pushes to main run the default suite without credentials.
+Add two Actions repository secrets named `BLIZZARD_CLIENT_ID` and
+`BLIZZARD_CLIENT_SECRET`. The live job runs on main every Monday at 09:17 UTC
+or via **Actions → Ironforge tests → Run workflow** on main. Only the live test
+execution step receives the credentials. Builds and pull request jobs do not.

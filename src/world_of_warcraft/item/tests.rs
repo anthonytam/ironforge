@@ -1,13 +1,12 @@
 use crate::world_of_warcraft::{
-    item::types::{ItemSearchParameters, ItemSearchResponseItem},
-    test_utils::test_utils::{create_test_client, print_error},
+    item::types::ItemSearchParameters,
+    test_utils::{assert_success, create_test_client},
 };
 
 #[tokio::test]
+#[ignore = "live Blizzard API, requires credentials"]
 async fn test_item_functions() {
-    let client = create_test_client().await;
-
-    println!("\n=== Testing Item Functions ===");
+    let client = create_test_client();
 
     let item_search = client
         .items()
@@ -18,18 +17,18 @@ async fn test_item_functions() {
             orderby: Some("id".to_string()),
         })
         .await;
-    print_error(&item_search, "search_items");
+    assert_success(&item_search, "search_items");
 
     let item_search = item_search.unwrap();
-    let item_id = client
-        .get_href_data::<ItemSearchResponseItem>(&item_search.results.first().unwrap().key)
-        .await
-        .unwrap()
+    let item_id = item_search
+        .results
+        .first()
+        .expect("expected search results")
         .data
         .id;
     let result = client.items().get(item_id).await;
-    print_error(&result, "get_item");
+    assert_success(&result, "get_item");
 
     let result = client.items().media(item_id).await;
-    print_error(&result, "get_item_media");
+    assert_success(&result, "get_item_media");
 }
