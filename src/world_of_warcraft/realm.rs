@@ -4,6 +4,12 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(RealmApi, realms, {
+    index() -> RealmIndex => get_realm_index;
+    get(realm_slug: String) -> Realm => get_realm;
+    search(params: &RealmSearchParameters) -> RealmSearchResponse => search_realm;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_realm_index(&self) -> Result<RealmIndex, BlizzardAPIClientError> {
         self.client

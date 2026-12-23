@@ -6,6 +6,12 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(MythicKeystoneAffixApi, mythic_keystone_affixes, {
+    index() -> MythicKeystoneAffixIndex => get_mythic_keystone_affix_index;
+    get(affix_id: u32) -> MythicKeystoneAffix => get_mythic_keystone_affix;
+    media(affix_id: u32) -> MythicKeystoneAffixMediaResponse => get_mythic_keystone_affix_media;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_mythic_keystone_affix_index(
         &self,

@@ -5,6 +5,11 @@ use super::{
     types::character_profile::{CharacterProfileResponse, CharacterProfileStatusResponse},
 };
 
+resource!(CharacterProfileApi, character_profile, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterProfileResponse => get_character_profile_summary;
+    status(realm_slug: &str, character_name: &str) -> CharacterProfileStatusResponse => get_character_profile_status;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_profile_summary(
         &self,

@@ -7,6 +7,11 @@ use super::{
     },
 };
 
+resource!(CharacterMythicKeystoneProfileApi, character_mythic_keystone_profile, {
+    index(realm_slug: &str, character_name: &str) -> CharacterMythicKeystoneProfileIndexResponse => get_character_mythic_keystone_profile_index;
+    mythic_keystone_season_details(realm_slug: &str, character_name: &str, season_id: u32) -> CharacterMythicKeystoneSeasonDetailsResponse => get_character_mythic_keystone_season_details;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_mythic_keystone_profile_index(
         &self,

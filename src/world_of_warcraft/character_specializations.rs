@@ -5,6 +5,10 @@ use super::{
     types::character_specializations::CharacterSpecializationsSummaryResponse,
 };
 
+resource!(CharacterSpecializationsApi, character_specializations, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterSpecializationsSummaryResponse => get_character_specializations_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_specializations_summary(
         &self,

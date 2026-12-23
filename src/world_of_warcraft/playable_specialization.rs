@@ -41,6 +41,12 @@ pub struct MediaAsset {
     pub value: String,
 }
 
+resource!(PlayableSpecializationApi, playable_specializations, {
+    get(spec_id: u32) -> PlayableSpecializationResponse => get_playable_specialization;
+    index() -> PlayableSpecializationIndexResponse => get_playable_specialization_index;
+    media(spec_id: u32) -> PlayableSpecializationMediaResponse => get_playable_specialization_media;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_playable_specialization(
         &self,

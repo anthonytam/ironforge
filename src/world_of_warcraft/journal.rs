@@ -2,6 +2,17 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{WorldOfWarcraftClient, types::common::SearchResponse, types::journal::*};
 
+resource!(JournalApi, journal, {
+    encounter(journal_encounter_id: u32) -> JournalEncounterResponse => get_journal_encounter;
+    encounter_index() -> JournalEncounterIndexResponse => get_journal_encounter_index;
+    encounter_search(options: &JournalEncounterSearchParameters) -> SearchResponse<JournalEncounterSearchResponseItem> => journal_encounter_search;
+    expansion(journal_expansion_id: u32) -> JournalExpansionResponse => get_journal_expansion;
+    expansion_index() -> JournalExpansionIndexResponse => get_journal_expansion_index;
+    instance(journal_instance_id: u32) -> JournalInstanceResponse => get_journal_instance;
+    instance_index() -> JournalInstanceIndexResponse => get_journal_instance_index;
+    instance_media(journal_instance_id: u32) -> JournalInstanceMediaResponse => get_journal_instance_media;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_journal_encounter(
         &self,

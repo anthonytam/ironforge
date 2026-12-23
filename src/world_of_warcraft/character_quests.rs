@@ -5,6 +5,11 @@ use super::{
     types::character_quests::{CharacterCompletedQuestsResponse, CharacterQuestsResponse},
 };
 
+resource!(CharacterQuestsApi, character_quests, {
+    get(realm_slug: &str, character_name: &str) -> CharacterQuestsResponse => get_character_quests;
+    completed_quests(realm_slug: &str, character_name: &str) -> CharacterCompletedQuestsResponse => get_character_completed_quests;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_quests(
         &self,

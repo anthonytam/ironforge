@@ -6,6 +6,13 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(ReputationsApi, reputations, {
+    faction_index() -> ReputationFactionIndex => get_reputation_faction_index;
+    faction(id: u32) -> ReputationFaction => get_reputation_faction;
+    tiers_index() -> ReputationTiersIndex => get_reputation_tiers_index;
+    tiers(id: u32) -> ReputationTiers => get_reputation_tiers;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_reputation_faction_index(
         &self,

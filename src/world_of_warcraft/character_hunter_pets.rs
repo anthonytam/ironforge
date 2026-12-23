@@ -45,6 +45,10 @@ pub struct Creature {
     pub id: u32,
 }
 
+resource!(CharacterHunterPetsApi, character_hunter_pets, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterHunterPetsSummaryResponse => get_character_hunter_pets_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_hunter_pets_summary(
         &self,

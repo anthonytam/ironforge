@@ -65,6 +65,10 @@ pub struct Transmog {
     pub display_string: String,
 }
 
+resource!(CharacterAppearanceApi, character_appearance, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterAppearanceSummaryResponse => get_character_appearance_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_appearance_summary(
         &self,

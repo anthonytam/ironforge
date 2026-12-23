@@ -2,6 +2,10 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{WorldOfWarcraftClient, types::character_equipment::CharacterEquipmentSummaryResponse};
 
+resource!(CharacterEquipmentApi, character_equipment, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterEquipmentSummaryResponse => get_character_equipment_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_equipment_summary(
         &self,

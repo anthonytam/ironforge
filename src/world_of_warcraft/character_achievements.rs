@@ -7,6 +7,11 @@ use super::{
     },
 };
 
+resource!(CharacterAchievementsApi, character_achievements, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterAchievementsSummaryResponse => get_character_achievements_summary;
+    statistics(realm_slug: &str, character_name: &str) -> CharacterAchievementStatisticsResponse => get_character_achievement_statistics;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_achievements_summary(
         &self,

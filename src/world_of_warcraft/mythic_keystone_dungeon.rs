@@ -8,6 +8,16 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(MythicKeystoneDungeonApi, mythic_keystone_dungeons, {
+    index() -> MythicKeystoneDungeonIndex => get_mythic_keystone_dungeon_index;
+    get(dungeon_id: u32) -> MythicKeystoneDungeon => get_mythic_keystone_dungeon;
+    mythic_keystone_index() -> MythicKeystoneIndex => get_mythic_keystone_index;
+    mythic_keystone_period_index() -> MythicKeystonePeriodIndex => get_mythic_keystone_period_index;
+    mythic_keystone_period(period_id: u32) -> MythicKeystonePeriod => get_mythic_keystone_period;
+    mythic_keystone_season_index() -> MythicKeystoneSeasonIndex => get_mythic_keystone_season_index;
+    mythic_keystone_season(season_id: u32) -> MythicKeystoneSeason => get_mythic_keystone_season;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_mythic_keystone_dungeon_index(
         &self,

@@ -8,6 +8,15 @@ use super::{
     },
 };
 
+resource!(ProfessionApi, professions, {
+    get(profession_id: u32) -> ProfessionResponse => get_profession;
+    index() -> ProfessionIndexResponse => get_profession_index;
+    media(profession_id: u32) -> ProfessionMediaResponse => get_profession_media;
+    skill_tier(profession_id: u32, skill_tier_id: u32) -> ProfessionSkillTierResponse => get_profession_skill_tier;
+    recipe(recipe_id: u32) -> RecipeResponse => get_recipe;
+    recipe_media(recipe_id: u32) -> RecipeMediaResponse => get_recipe_media;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_profession(
         &self,

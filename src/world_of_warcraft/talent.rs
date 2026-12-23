@@ -8,6 +8,16 @@ use super::{
     },
 };
 
+resource!(TalentApi, talents, {
+    pvp_talent(pvp_talent_id: u32) -> PvpTalentResponse => get_pvp_talent;
+    pvp_talent_index() -> PvpTalentIndexResponse => get_pvp_talent_index;
+    get(talent_id: u32) -> TalentResponse => get_talent;
+    index() -> TalentIndexResponse => get_talent_index;
+    tree(talent_tree_id: u32, spec_id: u32) -> TalentTreeResponse => get_talent_tree;
+    tree_index() -> TalentTreeIndexResponse => get_talent_tree_index;
+    tree_nodes(talent_tree_id: u32) -> TalentTreeNodesResponse => get_talent_tree_nodes;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_pvp_talent(
         &self,

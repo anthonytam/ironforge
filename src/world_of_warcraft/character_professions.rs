@@ -4,6 +4,10 @@ use super::{
     WorldOfWarcraftClient, types::character_professions::CharacterProfessionsSummaryResponse,
 };
 
+resource!(CharacterProfessionsApi, character_professions, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterProfessionsSummaryResponse => get_character_professions_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_professions_summary(
         &self,

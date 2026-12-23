@@ -7,6 +7,14 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(ModifiedCraftingApi, modified_crafting, {
+    index() -> ModifiedCraftingIndex => get_modified_crafting_index;
+    category_index() -> ModifiedCraftingCategoryIndex => get_modified_crafting_category_index;
+    reagent_slot_type_index() -> ModifiedCraftingReagentSlotTypeIndex => get_modified_crafting_reagent_slot_type_index;
+    category(category_id: u32) -> ModifiedCraftingCategory => get_modified_crafting_category;
+    reagent_slot_type(slot_type_id: u32) -> ModifiedCraftingReagentSlotType => get_modified_crafting_reagent_slot_type;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_modified_crafting_index(
         &self,

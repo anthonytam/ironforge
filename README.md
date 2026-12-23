@@ -1,6 +1,25 @@
 # Ironforge
 A rust implementation of the [Battle.NET API](https://develop.battle.net/documentation).
 
+## Resource accessors
+
+Use the relevant resource on a `WorldOfWarcraftClient` to discover its endpoints.
+These views borrow the client and share its connection pool, token and rate limits.
+The direct methods remain available.
+
+```rust
+async fn load(wow: &ironforge::world_of_warcraft::WorldOfWarcraftClient)
+    -> Result<(), ironforge::error::BlizzardAPIClientError>
+{
+    let realms = wow.connected_realms().index().await?;
+    let item = wow.items().get(19019).await?;
+    let commodities = wow.auction_house().commodities().await?;
+    Ok(())
+}
+```
+
+See [basic usage](examples/basic_usage.rs) for setup.
+
 ## Implemented APIs
 ### General API Features
 - [X] Proper error management

@@ -4,6 +4,10 @@ use super::{
     WorldOfWarcraftClient, types::character_reputations::CharacterReputationsSummaryResponse,
 };
 
+resource!(CharacterReputationsApi, character_reputations, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterReputationsSummaryResponse => get_character_reputations_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_reputations_summary(
         &self,

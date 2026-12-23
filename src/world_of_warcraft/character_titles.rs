@@ -2,6 +2,10 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{WorldOfWarcraftClient, types::character_titles::CharacterTitlesSummaryResponse};
 
+resource!(CharacterTitlesApi, character_titles, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterTitlesSummaryResponse => get_character_titles_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_titles_summary(
         &self,

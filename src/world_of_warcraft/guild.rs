@@ -2,6 +2,13 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{WorldOfWarcraftClient, types::guild::*};
 
+resource!(GuildApi, guilds, {
+    get(realm_slug: &str, name_slug: &str) -> GuildResponse => get_guild;
+    activity(realm_slug: &str, name_slug: &str) -> GuildActivityResponse => get_guild_activity;
+    achievements(realm_slug: &str, name_slug: &str) -> GuildAchievementsResponse => get_guild_achievements;
+    roster(realm_slug: &str, name_slug: &str) -> GuildRosterResponse => get_guild_roster;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_guild(
         &self,

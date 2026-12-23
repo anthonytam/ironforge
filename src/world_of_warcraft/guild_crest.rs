@@ -9,6 +9,13 @@ use crate::{
     },
 };
 
+resource!(GuildCrestApi, guild_crest, {
+    index() -> GuildCrestIndex => get_guild_crest_index;
+    border_media(border_id: u32) -> GuildCrestBorderMedia => get_guild_crest_border_media;
+    emblem_media(emblem_id: u32) -> GuildCrestEmblemMedia => get_guild_crest_emblem_media;
+    components_index() -> GuildCrestComponentsIndexResponse => get_guild_crest_components_index;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_guild_crest_index(&self) -> Result<GuildCrestIndex, BlizzardAPIClientError> {
         self.client

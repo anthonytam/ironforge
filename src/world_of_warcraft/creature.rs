@@ -8,6 +8,17 @@ use super::{
 };
 use crate::{api_client::{ApiRequestHelper, BlizzardAPIClientError}, world_of_warcraft::types::creature::{Creature, CreatureDisplay, CreatureFamilyMedia}};
 
+resource!(CreatureApi, creatures, {
+    get(id: u32) -> Creature => get_creature;
+    family_index() -> CreatureFamilyIndex => get_creature_family_index;
+    display_media(id: u32) -> CreatureDisplay => get_creature_display_media;
+    family(id: u32) -> CreatureFamily => get_creature_family;
+    family_media(id: u32) -> CreatureFamilyMedia => get_creature_family_media;
+    type_index() -> CreatureTypesIndex => get_creature_type_index;
+    creature_type(id: u32) -> CreatureType => get_creature_type;
+    search(params: &CreatureSearchParameters) -> SearchResponse<CreatureSearchResponseItem> => search_creatures;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_creature(&self, id: u32) -> Result<Creature, BlizzardAPIClientError> {
         self.client

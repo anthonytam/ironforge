@@ -9,6 +9,13 @@ use super::{
     types::common::SearchResponse,
 };
 
+resource!(AzeriteEssenceApi, azerite_essences, {
+    index() -> AzeriteEssenceIndex => get_azerite_essence_index;
+    get(essence_id: u32) -> AzeriteEssenceDetail => get_azerite_essence;
+    media(essence_media_id: u32) -> AzeriteEssenceMedia => get_azerite_essence_media;
+    search(params: &AzeriteEssenceSearchParameters) -> SearchResponse<AzeriteEssenceSearchResponseItem> => search_azerite_essences;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_azerite_essence_index(
         &self,

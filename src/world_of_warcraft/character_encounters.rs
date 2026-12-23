@@ -7,6 +7,12 @@ use super::{
     },
 };
 
+resource!(CharacterEncountersApi, character_encounters, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterEncountersSummaryResponse => get_character_encounters_summary;
+    dungeons(realm_slug: &str, character_name: &str) -> CharacterDungeonsResponse => get_character_dungeons;
+    raids(realm_slug: &str, character_name: &str) -> CharacterRaidsResponse => get_character_raids;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_encounters_summary(
         &self,

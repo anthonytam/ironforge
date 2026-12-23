@@ -9,6 +9,17 @@ use super::{
     },
 };
 
+resource!(QuestApi, quests, {
+    get(quest_id: u32) -> QuestResponse => get_quest;
+    index() -> QuestIndexResponse => get_quest_index;
+    area(quest_area_id: u32) -> QuestAreaResponse => get_quest_area;
+    area_index() -> QuestAreaIndexResponse => get_quest_area_index;
+    category(quest_category_id: u32) -> QuestCategoryResponse => get_quest_category;
+    category_index() -> QuestCategoryIndexResponse => get_quest_category_index;
+    quest_type(quest_type_id: u32) -> QuestTypeResponse => get_quest_type;
+    type_index() -> QuestTypeIndexResponse => get_quest_type_index;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_quest(&self, quest_id: u32) -> Result<QuestResponse, BlizzardAPIClientError> {
         self.client

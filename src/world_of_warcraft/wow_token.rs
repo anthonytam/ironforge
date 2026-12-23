@@ -1,6 +1,10 @@
 use super::{WorldOfWarcraftClient, types::wow_token::WowTokenIndex};
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(WowTokenApi, wow_token, {
+    index() -> WowTokenIndex => get_wow_token_index;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_wow_token_index(&self) -> Result<WowTokenIndex, BlizzardAPIClientError> {
         self.client

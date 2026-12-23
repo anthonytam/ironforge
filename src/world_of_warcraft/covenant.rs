@@ -2,6 +2,16 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{WorldOfWarcraftClient, types::covenant::*};
 
+resource!(CovenantApi, covenants, {
+    conduit(conduit_id: u32) -> ConduitResponse => get_conduit;
+    conduit_index() -> ConduitIndexResponse => get_conduit_index;
+    get(covenant_id: u32) -> CovenantResponse => get_covenant;
+    index() -> CovenantIndexResponse => get_covenant_index;
+    media(covenant_id: u32) -> CovenantMediaResponse => get_covenant_media;
+    soulbind(soulbind_id: u32) -> SoulbindResponse => get_soulbind;
+    soulbind_index() -> SoulbindIndexResponse => get_soulbind_index;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_conduit(
         &self,

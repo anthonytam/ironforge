@@ -1,6 +1,11 @@
 use super::{WorldOfWarcraftClient, types::auction_house::Auctions};
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(AuctionHouseApi, auction_house, {
+    auctions(realm_id: u32) -> Auctions => get_auctions;
+    commodities() -> Auctions => get_commodity_auctions;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_auctions(&self, realm_id: u32) -> Result<Auctions, BlizzardAPIClientError> {
         self.client

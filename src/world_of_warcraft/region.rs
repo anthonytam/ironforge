@@ -4,6 +4,11 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(RegionApi, regions, {
+    index() -> RegionIndex => get_region_index;
+    get(id: u32) -> Region => get_region;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_region_index(&self) -> Result<RegionIndex, BlizzardAPIClientError> {
         self.client

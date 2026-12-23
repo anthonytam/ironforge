@@ -4,6 +4,11 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(ConnectedRealmApi, connected_realms, {
+    index() -> ConnectedRealmsIndex => get_connected_realms_index;
+    get(id: u32) -> ConnectedRealm => get_connected_realm;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_connected_realms_index(
         &self,

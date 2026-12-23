@@ -8,6 +8,14 @@ use super::{
     },
 };
 
+resource!(PvpSeasonApi, pvp_seasons, {
+    get(pvp_season_id: u32) -> PvpSeasonResponse => get_pvp_season;
+    index() -> PvpSeasonIndexResponse => get_pvp_season_index;
+    pvp_leaderboard(pvp_season_id: u32, bracket: &str) -> PvpLeaderboardResponse => get_pvp_leaderboard;
+    pvp_leaderboard_index(pvp_season_id: u32) -> PvpLeaderboardIndexResponse => get_pvp_leaderboard_index;
+    pvp_rewards_index(pvp_season_id: u32) -> PvpRewardsIndexResponse => get_pvp_rewards_index;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_pvp_season(
         &self,

@@ -5,6 +5,12 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(MountApi, mounts, {
+    index() -> MountIndex => get_mount_index;
+    get(id: u32) -> Mount => get_mount;
+    search(params: &MountSearchParameters) -> SearchResponse<MountSearchResponseItem> => search_mounts;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_mount_index(&self) -> Result<MountIndex, BlizzardAPIClientError> {
         self.client

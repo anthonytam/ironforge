@@ -27,6 +27,11 @@ pub struct RaceSummary {
     pub id: u32,
 }
 
+resource!(PlayableRaceApi, playable_races, {
+    get(race_id: u32) -> PlayableRaceResponse => get_playable_race;
+    index() -> PlayableRaceIndexResponse => get_playable_race_index;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_playable_race(
         &self,

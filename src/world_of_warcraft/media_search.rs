@@ -5,6 +5,10 @@ use super::{
     types::media_search::{MediaSearchParameters, MediaSearchResponse},
 };
 
+resource!(MediaSearchApi, media, {
+    search(params: &MediaSearchParameters) -> MediaSearchResponse => search_media;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn search_media(
         &self,

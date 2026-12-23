@@ -5,6 +5,11 @@ use super::{
     types::character_pvp::{CharacterPvpBracketStatisticsResponse, CharacterPvpSummaryResponse},
 };
 
+resource!(CharacterPvpApi, character_pvp, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterPvpSummaryResponse => get_character_pvp_summary;
+    bracket_statistics(realm_slug: &str, character_name: &str, bracket: &str) -> CharacterPvpBracketStatisticsResponse => get_character_pvp_bracket_statistics;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_pvp_summary(
         &self,

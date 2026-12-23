@@ -38,6 +38,10 @@ pub struct Asset {
     pub file_data_id: u32,
 }
 
+resource!(CharacterMediaApi, character_media, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterMediaSummaryResponse => get_character_media_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_media_summary(
         &self,

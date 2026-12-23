@@ -8,6 +8,14 @@ use super::{
     },
 };
 
+resource!(AchievementsApi, achievements, {
+    categories_index() -> AchievementCategoryIndex => get_achievement_categories_index;
+    category(id: u32) -> AchievementSummaryCategory => get_achievement_category;
+    index() -> AchievementsIndex => get_achievements_index;
+    get(id: u32) -> Achievement => get_achievement;
+    media(id: u32) -> AchievementMedia => get_achievement_media;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_achievement_categories_index(
         &self,

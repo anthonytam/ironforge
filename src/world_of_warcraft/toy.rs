@@ -4,6 +4,11 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(ToyApi, toys, {
+    index() -> ToyIndex => get_toy_index;
+    get(id: u32) -> Toy => get_toy;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_toy_index(&self) -> Result<ToyIndex, BlizzardAPIClientError> {
         self.client

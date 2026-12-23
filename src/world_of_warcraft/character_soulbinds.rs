@@ -2,6 +2,10 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{WorldOfWarcraftClient, types::character_soulbinds::CharacterSoulbindsResponse};
 
+resource!(CharacterSoulbindsApi, character_soulbinds, {
+    get(realm_slug: &str, character_name: &str) -> CharacterSoulbindsResponse => get_character_soulbinds;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_soulbinds(
         &self,

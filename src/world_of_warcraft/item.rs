@@ -8,6 +8,15 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(ItemApi, items, {
+    get(id: u32) -> Item => get_item;
+    media(id: u32) -> ItemMediaResponse => get_item_media;
+    class(class_id: u32) -> ItemClassResponse => get_item_class;
+    set(set_id: u32) -> ItemSetResponse => get_item_set;
+    subclass(class_id: u32, subclass_id: u32) -> ItemSubclassResponse => get_item_subclass;
+    search(params: &ItemSearchParameters) -> SearchResponse<ItemSearchResponseItem> => search_items;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_item(&self, id: u32) -> Result<Item, BlizzardAPIClientError> {
         self.client

@@ -8,6 +8,14 @@ use super::{
     },
 };
 
+resource!(TechTalentApi, tech_talents, {
+    get(tech_talent_id: u32) -> TechTalentResponse => get_tech_talent;
+    index() -> TechTalentIndexResponse => get_tech_talent_index;
+    media(tech_talent_id: u32) -> TechTalentMediaResponse => get_tech_talent_media;
+    tree(tech_talent_tree_id: u32) -> TechTalentTreeResponse => get_tech_talent_tree;
+    tree_index() -> TechTalentTreeIndexResponse => get_tech_talent_tree_index;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_tech_talent(
         &self,

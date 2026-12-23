@@ -6,6 +6,11 @@ use super::{
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
+resource!(MythicKeystoneLeaderboardApi, mythic_keystone_leaderboards, {
+    index(connected_realm_id: u32) -> MythicKeystoneLeaderboardIndex => get_mythic_keystone_leaderboard_index;
+    get(connected_realm_id: u32, dungeon_id: u32, period: u32) -> MythicKeystoneLeaderboard => get_mythic_keystone_leaderboard;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_mythic_keystone_leaderboard_index(
         &self,

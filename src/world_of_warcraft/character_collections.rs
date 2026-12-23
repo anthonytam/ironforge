@@ -9,6 +9,15 @@ use super::{
     },
 };
 
+resource!(CharacterCollectionsApi, character_collections, {
+    index(realm_slug: &str, character_name: &str) -> CharacterCollectionsIndexResponse => get_character_collections_index;
+    mounts_collection_summary(realm_slug: &str, character_name: &str) -> CharacterMountsCollectionSummaryResponse => get_character_mounts_collection_summary;
+    pets_collection_summary(realm_slug: &str, character_name: &str) -> CharacterPetsCollectionSummaryResponse => get_character_pets_collection_summary;
+    toys_collection_summary(realm_slug: &str, character_name: &str) -> CharacterToysCollectionSummaryResponse => get_character_toys_collection_summary;
+    heirlooms_collection_summary(realm_slug: &str, character_name: &str) -> CharacterHeirloomsCollectionSummaryResponse => get_character_heirlooms_collection_summary;
+    transmog_collection_summary(realm_slug: &str, character_name: &str) -> CharacterTransmogCollectionSummaryResponse => get_character_transmog_collection_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_collections_index(
         &self,

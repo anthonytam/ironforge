@@ -4,6 +4,33 @@ use time::{OffsetDateTime, format_description::well_known::Rfc2822};
 use tracing::{debug, error, info, instrument};
 use types::common::Href;
 
+// Each resource is a borrowed view over the same authenticated client.
+// Keep the direct methods as the single implementation for both interfaces.
+macro_rules! resource {
+    ($name:ident, $accessor:ident, {
+        $($short:ident($($arg:ident: $ty:ty),*) -> $response:ty => $direct:ident;)+
+    }) => {
+        #[derive(Clone, Copy)]
+        pub struct $name<'a>(&'a WorldOfWarcraftClient);
+
+        impl WorldOfWarcraftClient {
+            #[doc = concat!("Borrow the `", stringify!($accessor), "` endpoints.")]
+            pub fn $accessor(&self) -> $name<'_> {
+                $name(self)
+            }
+        }
+
+        impl $name<'_> {
+            $(
+                #[doc = concat!("See [`WorldOfWarcraftClient::", stringify!($direct), "`].")]
+                pub async fn $short(&self, $($arg: $ty),*) -> Result<$response, BlizzardAPIClientError> {
+                    self.0.$direct($($arg),*).await
+                }
+            )+
+        }
+    };
+}
+
 pub mod types;
 pub mod search;
 pub use search::SearchQuery;

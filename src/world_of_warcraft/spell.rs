@@ -8,6 +8,12 @@ use super::{
     },
 };
 
+resource!(SpellApi, spells, {
+    get(spell_id: u32) -> SpellResponse => get_spell;
+    media(spell_id: u32) -> SpellMediaResponse => get_spell_media;
+    search(params: &SpellSearchParameters) -> SearchResponse<SpellSearchResponseItem> => search_spells;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_spell(&self, spell_id: u32) -> Result<SpellResponse, BlizzardAPIClientError> {
         self.client

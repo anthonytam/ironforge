@@ -4,6 +4,10 @@ use super::{
     WorldOfWarcraftClient, types::character_statistics::CharacterStatisticsSummaryResponse,
 };
 
+resource!(CharacterStatisticsApi, character_statistics, {
+    summary(realm_slug: &str, character_name: &str) -> CharacterStatisticsSummaryResponse => get_character_statistics_summary;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_character_statistics_summary(
         &self,

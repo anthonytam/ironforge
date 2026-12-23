@@ -5,6 +5,11 @@ use super::{
     types::power_type::{PowerTypeIndexResponse, PowerTypeResponse},
 };
 
+resource!(PowerTypeApi, power_types, {
+    get(power_type_id: u32) -> PowerTypeResponse => get_power_type;
+    index() -> PowerTypeIndexResponse => get_power_type_index;
+});
+
 impl WorldOfWarcraftClient {
     pub async fn get_power_type(
         &self,
