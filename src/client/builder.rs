@@ -140,7 +140,7 @@ impl BlizzardAPIClientBuilder {
 }
 #[cfg(test)]
 mod tests {
-    use dotenv::dotenv;
+    use dotenvy::dotenv;
     use std::env;
     use tokio;
 
