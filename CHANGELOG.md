@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## [0.3.0](https://github.com/anthonytam/ironforge/releases/tag/v0.3.0) — 2026-12-23
 
 See the [migration guide](MIGRATION.md) for call replacements, error handling
 and a field-by-field guide to the model changes.
