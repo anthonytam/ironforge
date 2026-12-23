@@ -1,4 +1,5 @@
 use super::{BlizzardAPIClient, BlizzardAPIClientError, Region};
+use crate::error::{Endpoint, HttpError};
 use crate::world_of_warcraft::types::common::Href;
 use reqwest::Response;
 use serde::Deserialize;
@@ -49,35 +50,35 @@ pub(crate) async fn decode_json<T: serde::de::DeserializeOwned>(
 // Avoid logging request URLs, headers, transport errors or response bodies.
 pub(super) fn checked(
     result: reqwest::Result<Response>,
-    endpoint: &'static str,
+    endpoint: Endpoint,
 ) -> crate::Result<Response> {
     use BlizzardAPIClientError::*;
-    let response = result.map_err(|err| {
-        if err.is_timeout() {
-            RequestTimeoutError(endpoint.into())
-        } else {
-            NetworkError(endpoint.into())
-        }
-    })?;
+    let response =
+        result.map_err(|err| BlizzardAPIClientError::transport(endpoint.clone(), err))?;
     let status = response.status();
-    debug!(endpoint, status = status.as_u16(), "Received response");
+    debug!(%endpoint, status=status.as_u16(), "Received response");
     if status.is_success() {
         return Ok(response);
     }
     let status = status.as_u16();
-    warn!(endpoint, status, "Request failed");
-    let message = format!("{endpoint} returned HTTP {status}");
+    warn!(%endpoint, status, "Request failed");
+    let retry_after = response
+        .headers()
+        .get(reqwest::header::RETRY_AFTER)
+        .and_then(|v| v.to_str().ok())
+        .and_then(super::retry::parse_retry_after);
+    let details = HttpError {
+        status,
+        endpoint,
+        retry_after,
+    };
     Err(match status {
-        401 | 403 => AuthenticationError(message),
-        404 => EndpointNotFoundError(endpoint.into()),
-        429 => RateLimitError(message),
-        503 => ServiceUnavailableError(message),
-        500..=599 => ApiInternalError(message),
-        _ => HttpRequestError {
-            status,
-            message,
-            endpoint: endpoint.into(),
-        },
+        401 | 403 => AuthenticationError(details),
+        404 => EndpointNotFoundError(details),
+        429 => RateLimitError(details),
+        503 => ServiceUnavailableError(details),
+        500..=599 => ApiInternalError(details),
+        _ => HttpRequestError(details),
     })
 }
 
@@ -93,18 +94,20 @@ impl BlizzardAPIClient {
         url.query_pairs_mut()
             .extend_pairs(query)
             .append_pair("locale", &self.locale.to_string());
+        let endpoint = Endpoint::Api(url.path().to_owned());
         let request = self.reqwest_client.get(url).header(
             "Battlenet-Namespace",
             crate::namespace::qualify(namespace.as_ref(), self.region),
         );
-        checked(self.send_attempts(request).await?, "API")
+        checked(self.send_attempts(request).await?, endpoint)
     }
 
     pub(crate) async fn send_href(&self, href: Href) -> Result<Response, BlizzardAPIClientError> {
         let url = self.validated_href(&href)?;
+        let endpoint = Endpoint::Link(url.path().to_owned());
         checked(
             self.send_attempts(self.reqwest_client.get(url)).await?,
-            "API link",
+            endpoint,
         )
     }
 

@@ -24,7 +24,7 @@ fn checked<T>(endpoint: &str, result: Result<T, BlizzardAPIClientError>) -> T {
             DeserializationError(_) => "unexpected response schema",
             RateLimitError(_) => "rate limited",
             NetworkError(_) | RequestTimeoutError(_) => "connection or timeout",
-            HttpRequestError { status, .. } => panic!("{endpoint} returned HTTP {status}"),
+            HttpRequestError(details) => panic!("{endpoint} returned HTTP {}", details.status),
             _ => "API request failed",
         };
         panic!("{endpoint}: {reason}")

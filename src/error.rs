@@ -1,4 +1,58 @@
+use std::{fmt, sync::Arc, time::Duration};
 use thiserror::Error;
+
+/// Origin of a failed request. Paths omit the host, query and fragment.
+/// They can contain player names, so Debug and Display omit them too.
+#[derive(Clone, PartialEq, Eq)]
+pub enum Endpoint {
+    OAuth,
+    Api(String),
+    Link(String),
+}
+
+impl fmt::Display for Endpoint {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::OAuth => "OAuth",
+            Self::Api(_) => "API",
+            Self::Link(_) => "API link",
+        })
+    }
+}
+
+impl fmt::Debug for Endpoint {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self, f)
+    }
+}
+
+/// Details of the final non-successful response, after any configured retries.
+#[derive(Clone, Debug, Error)]
+#[error("{endpoint} returned HTTP {status}")]
+pub struct HttpError {
+    pub status: u16,
+    pub endpoint: Endpoint,
+    /// Delay requested by the server, independent of the client's backoff cap.
+    pub retry_after: Option<Duration>,
+}
+
+/// A transport failure. The source is retained without its request URL.
+#[derive(Clone, Error)]
+#[error("{endpoint} request failed")]
+pub struct TransportError {
+    pub endpoint: Endpoint,
+    #[source]
+    source: Arc<dyn std::error::Error + Send + Sync>,
+}
+
+impl fmt::Debug for TransportError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("TransportError")
+            .field("endpoint", &self.endpoint)
+            .finish_non_exhaustive()
+    }
+}
+
 #[derive(Error, Debug, Clone)]
 pub enum BlizzardAPIClientError {
     #[error("Configuration error: {0}")]
@@ -7,7 +61,7 @@ pub enum BlizzardAPIClientError {
     ClientInitializationError(String),
 
     #[error("Authentication failed: {0}")]
-    AuthenticationError(String),
+    AuthenticationError(HttpError),
 
     #[error("Access token fetch failed: {0}")]
     AccessTokenFetchError(String),
@@ -15,19 +69,15 @@ pub enum BlizzardAPIClientError {
     AccessTokenDeserializationError(String),
     #[error("Access token expired or invalid: {0}")]
     AccessTokenExpiredError(String),
-    #[error("HTTP request failed: {status} - {message}")]
-    HttpRequestError {
-        status: u16,
-        message: String,
-        endpoint: String,
-    },
+    #[error("{0}")]
+    HttpRequestError(HttpError),
 
     #[error("Network error: {0}")]
-    NetworkError(String),
+    NetworkError(#[source] TransportError),
     #[error("Request timeout: {0}")]
-    RequestTimeoutError(String),
+    RequestTimeoutError(#[source] TransportError),
     #[error("Rate limited: {0}")]
-    RateLimitError(String),
+    RateLimitError(HttpError),
     #[error("Response deserialization failed: {0}")]
     DeserializationError(String),
     #[error("Missing required header: {0}")]
@@ -39,16 +89,42 @@ pub enum BlizzardAPIClientError {
     #[error("Timezone conversion failed: {0}")]
     TimezoneError(String),
     #[error("API endpoint not found: {0}")]
-    EndpointNotFoundError(String),
+    EndpointNotFoundError(HttpError),
     #[error("API service unavailable: {0}")]
-    ServiceUnavailableError(String),
+    ServiceUnavailableError(HttpError),
     #[error("API internal error: {0}")]
-    ApiInternalError(String),
+    ApiInternalError(HttpError),
     #[error("Unexpected error: {0}")]
     UnexpectedError(String),
 }
 
 impl BlizzardAPIClientError {
+    pub(crate) fn transport(endpoint: Endpoint, err: reqwest::Error) -> Self {
+        let timeout = err.is_timeout();
+        let details = TransportError {
+            endpoint,
+            source: Arc::new(err.without_url()),
+        };
+        if timeout {
+            Self::RequestTimeoutError(details)
+        } else {
+            Self::NetworkError(details)
+        }
+    }
+
+    /// Inspect HTTP failures without matching every status-specific variant.
+    pub fn http(&self) -> Option<&HttpError> {
+        match self {
+            Self::HttpRequestError(e)
+            | Self::AuthenticationError(e)
+            | Self::RateLimitError(e)
+            | Self::EndpointNotFoundError(e)
+            | Self::ServiceUnavailableError(e)
+            | Self::ApiInternalError(e) => Some(e),
+            _ => None,
+        }
+    }
+
     pub fn is_retryable(&self) -> bool {
         matches!(
             self,
@@ -71,11 +147,7 @@ impl BlizzardAPIClientError {
             BlizzardAPIClientError::AccessTokenExpiredError(_) => {
                 "Access token has expired. Please check your credentials.".to_string()
             }
-            BlizzardAPIClientError::HttpRequestError {
-                status,
-                message,
-                endpoint,
-            } => format!("HTTP {status} error for {endpoint}: {message}"),
+            BlizzardAPIClientError::HttpRequestError(details) => details.to_string(),
             BlizzardAPIClientError::NetworkError(msg) => {
                 format!("Network connection issue: {msg}")
             }
