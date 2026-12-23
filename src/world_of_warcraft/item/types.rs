@@ -243,6 +243,10 @@ pub struct ItemSearchParameters {
     pub orderby: Option<String>,
 }
 
+/// One page of item search results.
+pub type ItemSearchResponse =
+    crate::world_of_warcraft::types::common::SearchResponse<ItemSearchResponseItem>;
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ItemSearchResponseItem {
     pub key: Href,

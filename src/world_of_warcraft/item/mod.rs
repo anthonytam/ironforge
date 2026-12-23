@@ -3,10 +3,9 @@ pub mod types;
 use super::{
     WorldOfWarcraftClient,
     item::types::{
-        Item, ItemClassResponse, ItemMediaResponse, ItemSearchParameters, ItemSearchResponseItem,
+        Item, ItemClassResponse, ItemMediaResponse, ItemSearchParameters, ItemSearchResponse,
         ItemSetResponse, ItemSubclassResponse,
     },
-    types::common::SearchResponse,
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
@@ -76,7 +75,7 @@ impl ItemApi<'_> {
     pub async fn search(
         &self,
         params: &ItemSearchParameters,
-    ) -> Result<SearchResponse<ItemSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<ItemSearchResponse, BlizzardAPIClientError> {
         let mut query = super::SearchQuery::new();
         if let Some(page) = params._page {
             query = query.page(page);
@@ -139,7 +138,7 @@ impl WorldOfWarcraftClient {
     pub async fn search_items(
         &self,
         params: &ItemSearchParameters,
-    ) -> Result<SearchResponse<ItemSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<ItemSearchResponse, BlizzardAPIClientError> {
         self.items().search(params).await
     }
 }

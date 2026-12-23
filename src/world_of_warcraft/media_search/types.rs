@@ -20,6 +20,7 @@ pub struct MediaSearchData {
     pub id: u32,
 }
 
+/// One page of media search results.
 pub type MediaSearchResponse =
     crate::world_of_warcraft::types::common::SearchResponse<MediaSearchResponseItem>;
 

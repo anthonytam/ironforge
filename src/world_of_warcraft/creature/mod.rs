@@ -3,10 +3,9 @@ pub mod types;
 use super::{
     WorldOfWarcraftClient,
     creature::types::{
-        CreatureFamily, CreatureFamilyIndex, CreatureSearchParameters, CreatureSearchResponseItem,
+        CreatureFamily, CreatureFamilyIndex, CreatureSearchParameters, CreatureSearchResponse,
         CreatureType, CreatureTypesIndex,
     },
-    types::common::SearchResponse,
 };
 use crate::{
     api_client::{ApiRequestHelper, BlizzardAPIClientError},
@@ -89,7 +88,7 @@ impl CreatureApi<'_> {
     pub async fn search(
         &self,
         params: &CreatureSearchParameters,
-    ) -> Result<SearchResponse<CreatureSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<CreatureSearchResponse, BlizzardAPIClientError> {
         let mut query = super::SearchQuery::new();
         if let Some(page) = params._page {
             query = query.page(page);
@@ -172,7 +171,7 @@ impl WorldOfWarcraftClient {
     pub async fn search_creatures(
         &self,
         params: &CreatureSearchParameters,
-    ) -> Result<SearchResponse<CreatureSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<CreatureSearchResponse, BlizzardAPIClientError> {
         self.creatures().search(params).await
     }
 }

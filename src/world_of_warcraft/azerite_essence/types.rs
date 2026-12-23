@@ -62,6 +62,10 @@ pub struct AzeriteEssenceSearchParameters {
     pub allowed_specializations_id: Option<u32>,
 }
 
+/// One page of Azerite essence search results.
+pub type AzeriteEssenceSearchResponse =
+    crate::world_of_warcraft::types::common::SearchResponse<AzeriteEssenceSearchResponseItem>;
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct AzeriteEssenceSearchResponseItem {
     pub key: Href,

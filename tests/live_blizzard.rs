@@ -3,7 +3,7 @@ use ironforge::{
     api_client::{BlizzardAPIClient, BlizzardAPIClientError},
     world_of_warcraft::{
         WorldOfWarcraftClient, azerite_essence::types::AzeriteEssenceSearchParameters,
-        item::types::ItemSearchParameters,
+        item::types::ItemSearchParameters, spell::types::SpellSearchParameters,
     },
 };
 use std::env;
@@ -86,6 +86,20 @@ async fn public_game_data() {
             .iter()
             .any(|hit| hit.data.quality.is_some() && hit.data.inventory_type.is_some())
     );
+    let spells = checked(
+        "spell search",
+        wow.spells()
+            .search(&SpellSearchParameters {
+                _page: Some(1),
+                name: Some("Holy Shield".into()),
+                locale: Some("en_US".into()),
+                orderby: Some("id".into()),
+            })
+            .await,
+    );
+    assert_eq!(spells.page, 1);
+    assert!(!spells.results.is_empty());
+    assert!(spells.results.iter().all(|hit| !hit.key.href.is_empty()));
     let essences = checked(
         "Azerite essence search",
         wow.azerite_essences()

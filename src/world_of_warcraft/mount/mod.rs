@@ -2,8 +2,7 @@ pub mod types;
 
 use super::{
     WorldOfWarcraftClient,
-    mount::types::{Mount, MountIndex, MountSearchParameters, MountSearchResponseItem},
-    types::common::SearchResponse,
+    mount::types::{Mount, MountIndex, MountSearchParameters, MountSearchResponse},
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
@@ -30,7 +29,7 @@ impl MountApi<'_> {
     pub async fn search(
         &self,
         params: &MountSearchParameters,
-    ) -> Result<SearchResponse<MountSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<MountSearchResponse, BlizzardAPIClientError> {
         let mut query = super::SearchQuery::new();
         if let Some(page) = params._page {
             query = query.page(page);
@@ -65,7 +64,7 @@ impl WorldOfWarcraftClient {
     pub async fn search_mounts(
         &self,
         params: &MountSearchParameters,
-    ) -> Result<SearchResponse<MountSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<MountSearchResponse, BlizzardAPIClientError> {
         self.mounts().search(params).await
     }
 }

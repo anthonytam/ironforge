@@ -2,7 +2,7 @@ pub mod types;
 
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
-use super::{WorldOfWarcraftClient, journal::types::*, types::common::SearchResponse};
+use super::{WorldOfWarcraftClient, journal::types::*};
 
 resource!(JournalApi, journal);
 
@@ -35,7 +35,7 @@ impl JournalApi<'_> {
     pub async fn encounter_search(
         &self,
         options: &JournalEncounterSearchParameters,
-    ) -> Result<SearchResponse<JournalEncounterSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<JournalEncounterSearchResponse, BlizzardAPIClientError> {
         let mut query = super::SearchQuery::new();
         if let Some(page) = options._page {
             query = query.page(page);
@@ -144,7 +144,7 @@ impl WorldOfWarcraftClient {
     pub async fn journal_encounter_search(
         &self,
         options: &JournalEncounterSearchParameters,
-    ) -> Result<SearchResponse<JournalEncounterSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<JournalEncounterSearchResponse, BlizzardAPIClientError> {
         self.journal().encounter_search(options).await
     }
 

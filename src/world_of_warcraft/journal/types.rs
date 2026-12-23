@@ -93,6 +93,10 @@ pub struct JournalEncounterSearchParameters {
     pub orderby: Option<String>,
 }
 
+/// One page of journal encounter search results.
+pub type JournalEncounterSearchResponse =
+    crate::world_of_warcraft::types::common::SearchResponse<JournalEncounterSearchResponseItem>;
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalEncounterSearchResponseItem {
     pub key: Href,
