@@ -1,0 +1,83 @@
+# Contributing to Ironforge
+
+For a bug report, include the resource, region, expected behavior and a
+minimal reproduction. Remove credentials, personal data and authorization
+headers before sharing examples or logs.
+
+## Adding an endpoint
+
+1. Add the method to its resource in [world_of_warcraft](src/world_of_warcraft).
+   Use the shared client for authentication and requests.
+2. Put response models in the resource's `types.rs`. Reuse shared types
+   from [common.rs](src/world_of_warcraft/types/common.rs) where appropriate.
+3. Add a test with synthetic data. Cover optional fields that Blizzard can omit.
+4. Update the [coverage list](docs/coverage.md) if the supported resources change.
+   Describe any changes to public methods or models in your pull request.
+
+## Rust support
+
+Ironforge uses Rust 2024 and requires Rust 1.88 or newer. CI checks all targets
+with the minimum compiler and runs the test suite on stable Rust. To check
+the minimum version locally, run
+
+```sh
+rustup toolchain install 1.88.0 --profile minimal
+cargo +1.88.0 check --locked --all-targets
+```
+
+## Formatting and linting
+
+To enable the pre-commit formatting check in this clone, run
+
+```sh
+rustup component add rustfmt clippy --toolchain stable
+git config --local core.hooksPath .githooks
+```
+
+If you already use custom Git hooks, call `.githooks/pre-commit` from your
+existing hook to keep both checks. The hook checks a temporary copy of the
+staged files and leaves your index and working tree untouched. CI also checks
+formatting on every pull request.
+
+Run `cargo +stable fmt --all` to format, then review and stage your changes.
+Run `cargo +stable clippy --locked --all-targets -- -D warnings` to check lints.
+
+## Testing
+
+Run `cargo test --locked` for the default suite. It uses synthetic auction fixtures
+and a loopback HTTP server. No Blizzard account is required. Use
+`cargo check --locked --all-targets` to compile examples and ignored tests too.
+
+### Dependency audit
+
+CI checks the committed lockfile on pull requests, pushes to main, weekly runs
+and manual runs. The audit fails on known vulnerabilities, yanked versions and
+RustSec unmaintained advisories. To reproduce it locally with network access, run
+
+```sh
+cargo install cargo-audit --version 0.23.0 --locked
+cargo audit --deny yanked --deny unmaintained
+```
+
+### Live Blizzard smoke test
+
+Export `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET` in your shell, then run
+`cargo test --locked --test live_blizzard -- --ignored`. This checks OAuth and public
+US realm, connected realm, achievement and specialization data, plus typed
+item and Azerite essence searches. It reads the process environment
+only. A missing credential or failed API call fails the test.
+
+The separate resource tests in the library also support a local, ignored `.env`.
+Run one explicitly, for example
+`cargo test --locked --lib test_item_functions -- --ignored`.
+Some of these tests depend on particular player or guild records or download
+large auction snapshots. They are excluded from the CI smoke test.
+
+### GitHub Actions
+
+Pull requests and pushes to main run the default suite without credentials.
+They also check Rustfmt, the minimum Rust version and the dependency audit.
+Add two Actions repository secrets named `BLIZZARD_CLIENT_ID` and
+`BLIZZARD_CLIENT_SECRET`. The live job runs on main every Monday at 09:17 UTC
+or via **Actions → Ironforge tests → Run workflow** on main. Only the live test
+execution step receives the credentials. Builds and pull request jobs do not.
