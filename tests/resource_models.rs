@@ -60,3 +60,29 @@ fn static_details_and_specialization_lists_use_distinct_shapes() {
     .unwrap();
     assert_eq!(index.character_specializations[0].id, spec.id);
 }
+
+#[test]
+fn search_fields_decode_localized_categories_and_large_prices() {
+    use ironforge::world_of_warcraft::{
+        azerite_essence::types::AzeriteEssenceSearchData,
+        item::types::{ItemSearchData, ItemSearchLabel},
+    };
+    let item:ItemSearchData=from_value(json!({"id":1,"level":10,"is_equippable":true,"is_stackable":false,
+        "max_count":1,"purchase_price":5000000000u64,"sell_price":1,"purchase_quantity":1,"required_level":1,
+        "quality":{"type":"RARE","name":{"en_US":"Rare"}},"inventory_type":"HEAD"
+    })).unwrap();
+    assert!(matches!(
+        item.quality,
+        Some(ItemSearchLabel::Category { .. })
+    ));
+    assert!(matches!(
+        item.inventory_type,
+        Some(ItemSearchLabel::Text(_))
+    ));
+    assert_eq!(item.purchase_price, 5000000000);
+    let essence: AzeriteEssenceSearchData = from_value(json!({
+        "allowed_specializations":[{"id":65,"name":{"en_US":"Holy"}}]
+    }))
+    .unwrap();
+    assert_eq!(essence.allowed_specializations[0].id, 65);
+}

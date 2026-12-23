@@ -249,3 +249,27 @@ async fn retry_budget_is_bounded_and_permanent_failures_are_final() {
         assert!(wow.items().get(id).await.is_err());
     }
 }
+
+#[tokio::test]
+async fn auction_errors_identify_the_field_and_unknown_durations_are_tolerated() {
+    let (server, wow) = setup().await;
+    let mut data: Value =
+        serde_json::from_str(include_str!("../../tests/fixtures/auctions.json")).unwrap();
+    data["auctions"][0]["time_left"] = json!("FUTURE_VALUE");
+    data["auctions"][0]["bid"] = Value::Null;
+    data["auctions"][0]["extra"] = json!({"new":true});
+    get("/data/wow/connected-realm/1/auctions")
+        .respond_with(ResponseTemplate::new(200).set_body_json(&data))
+        .mount(&server)
+        .await;
+    let response = wow.auction_house().auctions(1).await.unwrap();
+    assert_eq!(response.auctions[0].time_left, AuctionTimeLeft::UNKNOWN);
+    assert_eq!(response.auctions[0].bid, None);
+    data["auctions"][0]["item"]["id"] = json!("bad");
+    get("/data/wow/connected-realm/2/auctions")
+        .respond_with(ResponseTemplate::new(200).set_body_json(data))
+        .mount(&server)
+        .await;
+    let err = wow.auction_house().auctions(2).await.unwrap_err();
+    assert!(err.to_string().contains("auctions[0].item.id"), "{err}");
+}

@@ -252,7 +252,7 @@ pub struct ItemSearchResponseItem {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ItemSearchData {
     pub id: u32,
-    pub inventory_type: Option<String>,
+    pub inventory_type: Option<ItemSearchLabel>,
     pub is_equippable: bool,
     pub is_stackable: bool,
     pub item_class: Option<ItemSearchClass>,
@@ -261,11 +261,11 @@ pub struct ItemSearchData {
     pub max_count: u32,
     pub media: Option<ItemSearchMedia>,
     pub name: Option<std::collections::HashMap<String, String>>,
-    pub purchase_price: u32,
+    pub purchase_price: u64,
     pub purchase_quantity: u32,
-    pub quality: Option<String>,
+    pub quality: Option<ItemSearchLabel>,
     pub required_level: u32,
-    pub sell_price: u32,
+    pub sell_price: u64,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -283,4 +283,16 @@ pub struct ItemSearchSubclass {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ItemSearchMedia {
     pub id: u32,
+}
+
+/// Search indexes can represent a label as text or a named category.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ItemSearchLabel {
+    Text(String),
+    Category {
+        #[serde(rename = "type")]
+        kind: String,
+        name: std::collections::HashMap<String, String>,
+    },
 }

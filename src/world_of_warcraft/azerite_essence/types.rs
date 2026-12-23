@@ -70,6 +70,12 @@ pub struct AzeriteEssenceSearchResponseItem {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct AzeriteEssenceSearchData {
-    pub allowed_specializations: Vec<AzeriteEssenceSpecialization>,
+    pub allowed_specializations: Vec<AzeriteEssenceSearchSpecialization>,
     pub name: Option<std::collections::HashMap<String, String>>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct AzeriteEssenceSearchSpecialization {
+    pub id: u32,
+    pub name: std::collections::HashMap<String, String>,
 }

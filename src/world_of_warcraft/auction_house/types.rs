@@ -28,6 +28,9 @@ pub enum AuctionTimeLeft {
     MEDIUM,
     LONG,
     VERY_LONG,
+    /// A duration category added by Blizzard after this crate was built.
+    #[serde(other)]
+    UNKNOWN,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

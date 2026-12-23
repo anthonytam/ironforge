@@ -3,6 +3,8 @@ mod auth;
 mod builder;
 mod rate_limit;
 mod request;
+mod response;
+pub(crate) use response::decode_data;
 mod retry;
 pub use retry::RetryPolicy;
 #[cfg(test)]

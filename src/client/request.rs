@@ -33,11 +33,7 @@ impl ApiRequestHelper for BlizzardAPIClient {
         let response = self.send_request(api_path.clone(), namespace).await?;
 
         debug!("Deserializing response from endpoint: {}", api_path);
-        let result = response.json::<T>().await.map_err(|e| {
-            BlizzardAPIClientError::DeserializationError(format!(
-                "Failed to deserialize response from {api_path}: {e}"
-            ))
-        });
+        let result = super::decode_data(response, &api_path).await;
 
         match &result {
             Ok(_) => info!(
@@ -63,12 +59,7 @@ impl ApiRequestHelper for BlizzardAPIClient {
         let response = self.send_request_to_href(href.clone()).await?;
 
         debug!("Deserializing response from HREF: {}", href.href);
-        let result = response.json::<T>().await.map_err(|e| {
-            BlizzardAPIClientError::DeserializationError(format!(
-                "Failed to deserialize response from href {}: {}",
-                href.href, e
-            ))
-        });
+        let result = super::decode_data(response, "Blizzard link").await;
 
         match &result {
             Ok(_) => info!(
