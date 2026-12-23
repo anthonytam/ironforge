@@ -43,7 +43,7 @@ async fn public_game_data() {
     let realms = checked("realm index", wow.realms().index().await);
     let first = realms.realms.first().expect("empty realm index");
     assert!(first.id > 0 && !first.slug.is_empty());
-    let realm = checked("realm detail", wow.realms().get(first.slug.clone()).await);
+    let realm = checked("realm detail", wow.realms().get(&first.slug).await);
     assert_eq!(realm.id, first.id);
     assert_eq!(realm.slug, first.slug);
 

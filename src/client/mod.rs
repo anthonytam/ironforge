@@ -30,6 +30,11 @@ pub struct BlizzardAPIClient {
 }
 
 impl BlizzardAPIClient {
+    /// Access WoW endpoints with the same HTTP pool, credentials and rate limiter.
+    pub fn world_of_warcraft(&self) -> crate::WorldOfWarcraftClient {
+        crate::WorldOfWarcraftClient::get(self.clone())
+    }
+
     pub fn locale(&self) -> Locale {
         self.locale
     }
