@@ -3,7 +3,7 @@ Ironforge is an asynchronous Rust client for the World of Warcraft game data
 and profile APIs on [Battle.net](https://develop.battle.net/documentation).
 
 Start with the [runnable example](examples/README.md) or the
-[migration guide for 0.2 users](MIGRATION.md).
+[migration guide for 0.2 users](MIGRATION.md). See the [changelog](CHANGELOG.md) for release notes.
 
 ## Rust support
 

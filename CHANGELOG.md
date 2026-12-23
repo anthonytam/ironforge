@@ -1,0 +1,32 @@
+# Changelog
+
+## 0.3.0 (unreleased)
+
+See the [migration guide](MIGRATION.md) for call replacements, error handling
+and a field-by-field guide to the model changes.
+
+### Breaking changes
+
+- Rust 1.88 or newer is required. The HTTP client uses Reqwest 0.13 with Rustls.
+- Raw request helpers are private. Use typed resource methods or
+  `get_href_with_metadata` for decoded data, HTTP status and headers.
+  Authenticated links must use the configured regional origin. Redirects are disabled.
+- HTTP error variants carry `HttpError`. Network and timeout errors carry
+  `TransportError`. Use `Error::http()` for status, endpoint and retry information.
+- Removed builder-level tracing controls. Configure the application's tracing subscriber.
+- Updated response models for localized item categories, Azerite essence
+  specializations, search result counts, realms, journals, mounts, media and
+  character profiles. Review optional fields and uses of shared model types.
+
+### Added and fixed
+
+- Added grouped resource methods and resource-local model imports.
+  Legacy forwarding methods and import aliases are deprecated until v1.0.0.
+- Added typed namespaces and search queries that encode raw keys and values.
+- Fixed token refresh and added shared rate limiting and opt-in bounded retries.
+- Restricted diagnostic output to keep credentials and response bodies out of logs.
+
+## [0.2.0](https://github.com/anthonytam/ironforge/releases/tag/v0.2.0)
+
+The July 16, 2025 snapshot introduced a fallible client builder, expanded
+character and guild APIs, and corrected response decoding.
