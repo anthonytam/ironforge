@@ -1,0 +1,102 @@
+pub mod types;
+
+use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
+
+use super::WorldOfWarcraftClient;
+use self::types::{
+        Achievement, AchievementCategoryIndex, AchievementMedia, AchievementSummaryCategory,
+        AchievementsIndex,
+    };
+
+resource!(AchievementsApi, achievements);
+
+impl AchievementsApi<'_> {
+    pub async fn categories_index(
+        &self,
+    ) -> Result<AchievementCategoryIndex, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize("/data/wow/achievement-category/index".to_string(), "static")
+            .await
+    }
+
+    pub async fn category(
+        &self,
+        id: u32,
+    ) -> Result<AchievementSummaryCategory, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize(format!("/data/wow/achievement-category/{id}"), "static")
+            .await
+    }
+
+    pub async fn index(
+        &self,
+    ) -> Result<AchievementsIndex, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize("/data/wow/achievement/index".to_string(), "static")
+            .await
+    }
+
+    pub async fn get(&self, id: u32) -> Result<Achievement, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize(format!("/data/wow/achievement/{id}"), "static")
+            .await
+    }
+
+    pub async fn media(
+        &self,
+        id: u32,
+    ) -> Result<AchievementMedia, BlizzardAPIClientError> {
+        self.wow.client
+            .request_and_deserialize(format!("/data/wow/media/achievement/{id}"), "static")
+            .await
+    }
+}
+
+// Remove this compatibility impl in v1.0.0.
+impl WorldOfWarcraftClient {
+    #[deprecated(
+        note = "Use achievements().categories_index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_achievement_categories_index(
+        &self,
+    ) -> Result<AchievementCategoryIndex, BlizzardAPIClientError> {
+        self.achievements().categories_index().await
+    }
+
+    #[deprecated(
+        note = "Use achievements().category() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_achievement_category(
+        &self,
+        id: u32,
+    ) -> Result<AchievementSummaryCategory, BlizzardAPIClientError> {
+        self.achievements().category(id).await
+    }
+
+    #[deprecated(
+        note = "Use achievements().index() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_achievements_index(
+        &self,
+    ) -> Result<AchievementsIndex, BlizzardAPIClientError> {
+        self.achievements().index().await
+    }
+
+    #[deprecated(note = "Use achievements().get() instead. This method will be removed in v1.0.0.")]
+    pub async fn get_achievement(&self, id: u32) -> Result<Achievement, BlizzardAPIClientError> {
+        self.achievements().get(id).await
+    }
+
+    #[deprecated(
+        note = "Use achievements().media() instead. This method will be removed in v1.0.0."
+    )]
+    pub async fn get_achievement_media(
+        &self,
+        id: u32,
+    ) -> Result<AchievementMedia, BlizzardAPIClientError> {
+        self.achievements().media(id).await
+    }
+}
+
+#[cfg(test)]
+mod tests;
