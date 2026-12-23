@@ -94,7 +94,7 @@ impl BlizzardAPIClient {
     ) -> Result<Response, BlizzardAPIClientError> {
         info!("Sending API request to endpoint: {}", api_path);
 
-        let access_token = self.access_token().await?;
+        let access_token = self.admit_request().await?;
 
         let mut api_url = self.get_api_url();
         api_url.set_path(&api_path);
@@ -185,7 +185,7 @@ impl BlizzardAPIClient {
     ) -> Result<Response, BlizzardAPIClientError> {
         info!("Sending HREF request to: {}", href.href);
 
-        let access_token = self.access_token().await?;
+        let access_token = self.admit_request().await?;
 
         let mut request_url = Url::parse(&href.href).map_err(|e| {
             BlizzardAPIClientError::InvalidResponseError(format!("Invalid HREF URL: {e}"))
