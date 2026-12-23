@@ -22,6 +22,15 @@ async fn load(wow: &ironforge::world_of_warcraft::WorldOfWarcraftClient)
 
 See [basic usage](examples/basic_usage.rs) for setup.
 
+## Model imports
+
+Import models from their resource module, for example
+`ironforge::world_of_warcraft::connected_realm::types::ConnectedRealm`.
+The old `world_of_warcraft::types::<resource>` paths are deprecated until removal in v1.0.0.
+Shared models such as `world_of_warcraft::types::common::Href` keep their existing paths.
+The old `AuctionTimeLeft` enum re-export remains available without a warning so that
+variant imports continue to compile. Migrate it to `world_of_warcraft::auction_house::types::AuctionTimeLeft` too.
+
 ## Implemented APIs
 ### General API Features
 - [X] Proper error management

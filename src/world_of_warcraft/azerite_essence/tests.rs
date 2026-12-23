@@ -1,6 +1,6 @@
 use crate::world_of_warcraft::{
+    azerite_essence::types::AzeriteEssenceSearchParameters,
     test_utils::test_utils::{create_test_client, print_error},
-    types::azerite_essence::AzeriteEssenceSearchParameters,
 };
 
 #[tokio::test]
@@ -23,7 +23,8 @@ async fn test_azerite_essence_functions() {
 
     let azerite_essence_media_id = azerite_essence.unwrap().media.id;
     let azerite_essence_media = client
-        .azerite_essences().media(azerite_essence_media_id)
+        .azerite_essences()
+        .media(azerite_essence_media_id)
         .await;
     print_error(&azerite_essence_media, "get_azerite_essence_media");
 

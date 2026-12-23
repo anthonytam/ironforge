@@ -1,6 +1,6 @@
 use crate::world_of_warcraft::{
+    creature::types::{CreatureSearchParameters, CreatureSearchResponseItem},
     test_utils::test_utils::{create_test_client, print_error},
-    types::creature::{CreatureSearchParameters, CreatureSearchResponseItem},
 };
 
 #[tokio::test]
@@ -32,7 +32,8 @@ async fn test_creature_functions() {
 
     let creature = creature.unwrap();
     let creature_display_media = client
-        .creatures().display_media(creature.creature_displays.first().unwrap().id)
+        .creatures()
+        .display_media(creature.creature_displays.first().unwrap().id)
         .await;
     print_error(&creature_display_media, "get_creature_display_media");
 

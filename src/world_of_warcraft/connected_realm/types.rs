@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::{
-    common::{Href, Links, TypeNode},
-    realm::Realm,
+use crate::world_of_warcraft::{
+    realm::types::Realm,
+    types::common::{Href, Links, TypeNode},
 };
 
 #[derive(Debug, Serialize, Deserialize)]

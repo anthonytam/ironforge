@@ -1,6 +1,6 @@
 use crate::world_of_warcraft::{
+    item::types::{ItemSearchParameters, ItemSearchResponseItem},
     test_utils::test_utils::{create_test_client, print_error},
-    types::item::{ItemSearchParameters, ItemSearchResponseItem},
 };
 
 #[tokio::test]
@@ -10,7 +10,8 @@ async fn test_item_functions() {
     println!("\n=== Testing Item Functions ===");
 
     let item_search = client
-        .items().search(&ItemSearchParameters {
+        .items()
+        .search(&ItemSearchParameters {
             _page: Some(1),
             locale: Some("en_US".to_string()),
             name: Some("Thunderfury".to_string()),

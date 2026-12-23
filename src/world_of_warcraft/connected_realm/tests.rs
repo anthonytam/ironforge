@@ -1,6 +1,6 @@
 use crate::world_of_warcraft::{
+    connected_realm::types::ConnectedRealm,
     test_utils::test_utils::{create_test_client, print_error},
-    types::connected_realm::ConnectedRealm,
 };
 
 #[tokio::test]
