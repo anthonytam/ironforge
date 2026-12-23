@@ -81,3 +81,35 @@ Add two Actions repository secrets named `BLIZZARD_CLIENT_ID` and
 `BLIZZARD_CLIENT_SECRET`. The live job runs on main every Monday at 09:17 UTC
 or via **Actions → Ironforge tests → Run workflow** on main. Only the live test
 execution step receives the credentials. Builds and pull request jobs do not.
+
+## Publishing a release
+
+[Publish to crates.io](.github/workflows/publish.yml) runs when a stable GitHub
+Release is published. A push to main, a tag push, a draft or a prerelease
+does not upload a crate.
+
+### First publication (v0.3.1)
+
+Before publishing the GitHub Release, create a short-lived [crates.io API
+token](https://crates.io/settings/tokens) with only the **Publish new crates**
+permission. Store it as `CRATES_IO_INITIAL_TOKEN` in the GitHub Actions
+environment `crates-io`, which accepts only tags matching `v*`. Never put
+the token in a commit or release notes.
+
+After the first upload, revoke the token and remove the environment secret.
+In the crate's [Trusted Publishing settings](https://crates.io/docs/trusted-publishing/),
+add GitHub repository `Nullpoint-Inc/ironforge`, workflow filename `publish.yml`
+and environment `crates-io`. Later releases use short-lived credentials from
+GitHub OIDC.
+
+### Release steps
+
+1. Update the version in both Cargo files and the changelog. Merge the PR
+   and check CI on the release commit.
+2. Publish a stable GitHub Release targeting that commit with a tag matching
+   the manifest version exactly, for example `v0.3.1`. Use the GitHub UI or
+   `gh release create` with your own account.
+3. Check the publishing workflow and the new version on crates.io. The
+   workflow tests the release commit and verifies the package with a dry
+   run before the separate upload job checks out the same commit.
+   If authentication fails, fix the credentials and rerun the failed job.
