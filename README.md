@@ -240,3 +240,27 @@ Add two Actions repository secrets named `BLIZZARD_CLIENT_ID` and
 `BLIZZARD_CLIENT_SECRET`. The live job runs on main every Monday at 09:17 UTC
 or via **Actions → Ironforge tests → Run workflow** on main. Only the live test
 execution step receives the credentials. Builds and pull request jobs do not.
+
+## Conditional auction polling
+
+Keep the validators alongside the last successfully processed snapshot for each
+region, connected realm and locale. A conditional request returns the new data
+or a bodyless HTTP 304. A server that omits validators will receive a normal GET.
+
+```rust
+use ironforge::{client::ConditionalResponse, world_of_warcraft::WorldOfWarcraftClient};
+
+async fn poll(wow: &WorldOfWarcraftClient) -> Result<(), ironforge::error::BlizzardAPIClientError> {
+    let api = wow.auction_house();
+    let first = api.commodities_with_metadata().await?;
+    // On a later poll, reuse first.validators() or a saved Last-Modified timestamp.
+    match api.commodities_if_modified(first.validators()).await? {
+        ConditionalResponse::Modified(snapshot) => println!("{}", snapshot.data.auctions.len()),
+        ConditionalResponse::NotModified => {}
+    }
+    Ok(())
+}
+```
+
+For realm auctions use `auctions_with_metadata(id)` and
+`auctions_if_modified(id, validators)`. Plain `auctions` and `commodities` still return data directly.

@@ -208,3 +208,42 @@ async fn search_defaults_to_client_locale_and_allows_an_override() {
             .unwrap();
     }
 }
+
+#[tokio::test]
+async fn conditional_auction_poll_preserves_etag_and_handles_empty_304() {
+    use crate::client::ConditionalResponse;
+    let (server, wow) = setup().await;
+    let endpoint = "/data/wow/auctions/commodities";
+    let modified = "Wed, 21 Oct 2015 07:28:00 GMT";
+    let tag = r#"W/"snapshot""#;
+    get(endpoint)
+        .respond_with(
+            ResponseTemplate::new(200)
+                .insert_header("Last-Modified", modified)
+                .insert_header("ETag", tag)
+                .set_body_raw(
+                    include_str!("../../tests/fixtures/commodities.json"),
+                    "application/json",
+                ),
+        )
+        .up_to_n_times(1)
+        .expect(1)
+        .mount(&server)
+        .await;
+    get(endpoint)
+        .and(header("If-Modified-Since", modified))
+        .and(header("If-None-Match", tag))
+        .respond_with(ResponseTemplate::new(304))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let api = wow.auction_house();
+    let first = api.commodities_with_metadata().await.unwrap();
+    assert_eq!(first.data.auctions.len(), 1);
+    assert!(matches!(
+        api.commodities_if_modified(first.validators())
+            .await
+            .unwrap(),
+        ConditionalResponse::NotModified
+    ));
+}
