@@ -124,6 +124,10 @@ impl BlizzardAPIClient {
     }
 
     fn get_token_url(&self) -> Url {
+        #[cfg(test)]
+        if let Some(origin) = &self.mock_origin {
+            return origin.join("/token").unwrap();
+        }
         let token_url = match self.region {
             Region::US | Region::EU | Region::KR | Region::TW => {
                 "https://oauth.battle.net/token".to_string()

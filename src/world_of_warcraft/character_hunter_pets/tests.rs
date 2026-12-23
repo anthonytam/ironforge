@@ -1,13 +1,13 @@
-use crate::world_of_warcraft::test_utils::test_utils::{create_test_client, print_error};
+use crate::world_of_warcraft::test_utils::{assert_success, create_test_client};
 
 #[tokio::test]
+#[ignore = "live Blizzard API, requires credentials"]
 async fn test_character_hunter_pets_functions() {
-    let client = create_test_client().await;
-
-    println!("\n=== Testing Character Hunter Pets Functions ===");
+    let client = create_test_client();
 
     let result = client
-        .character_hunter_pets().summary("zuljin", "panchäm")
+        .character_hunter_pets()
+        .summary("zuljin", "panchäm")
         .await;
-    print_error(&result, "get_character_hunter_pets_summary");
+    assert_success(&result, "get_character_hunter_pets_summary");
 }

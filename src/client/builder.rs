@@ -136,6 +136,8 @@ impl BlizzardAPIClientBuilder {
         );
 
         Ok(BlizzardAPIClient {
+            #[cfg(test)]
+            mock_origin: None,
             reqwest_client,
             region,
             locale,
@@ -157,7 +159,8 @@ mod tests {
     use super::*;
 
     #[tokio::test]
-    async fn it_works() {
+    #[ignore = "live Blizzard API, requires credentials"]
+    async fn fetch_achievements() {
         dotenv().ok();
 
         let blizzard_client = BlizzardAPIClient::builder()
@@ -174,7 +177,12 @@ mod tests {
             .expect("Failed to create BlizzardAPIClient");
 
         let wow_client = WorldOfWarcraftClient::get(blizzard_client);
-        let _achievements_index = wow_client.achievements().index().await;
+        let index = wow_client
+            .achievements()
+            .index()
+            .await
+            .expect("achievement index");
+        assert!(!index.achievements.is_empty());
     }
 
     #[test]

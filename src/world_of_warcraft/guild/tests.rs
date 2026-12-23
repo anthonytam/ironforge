@@ -1,24 +1,25 @@
-use crate::world_of_warcraft::test_utils::test_utils::{create_test_client, print_error};
+use crate::world_of_warcraft::test_utils::{assert_success, create_test_client};
 
 #[tokio::test]
+#[ignore = "live Blizzard API, requires credentials"]
 async fn test_guild_functions() {
-    let client = create_test_client().await;
-
-    println!("\n=== Testing Guild Functions ===");
+    let client = create_test_client();
 
     let result = client.guilds().get("zuljin", "all-bread-no-meat").await;
-    print_error(&result, "get_guild");
+    assert_success(&result, "get_guild");
 
     let result = client
-        .guilds().activity("zuljin", "all-bread-no-meat")
+        .guilds()
+        .activity("zuljin", "all-bread-no-meat")
         .await;
-    print_error(&result, "get_guild_activity");
+    assert_success(&result, "get_guild_activity");
 
     let result = client
-        .guilds().achievements("zuljin", "all-bread-no-meat")
+        .guilds()
+        .achievements("zuljin", "all-bread-no-meat")
         .await;
-    print_error(&result, "get_guild_achievements");
+    assert_success(&result, "get_guild_achievements");
 
     let result = client.guilds().roster("zuljin", "all-bread-no-meat").await;
-    print_error(&result, "get_guild_roster");
+    assert_success(&result, "get_guild_roster");
 }

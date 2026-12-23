@@ -1,0 +1,6 @@
+{
+  "_links": {"self": {"href": "https://example.invalid/commodities"}},
+  "auctions": [
+    {"id": 14, "item": {"id": 123}, "quantity": 200, "unit_price": 550, "time_left": "SHORT"}
+  ]
+}

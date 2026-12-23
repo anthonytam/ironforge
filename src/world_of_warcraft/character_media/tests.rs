@@ -1,13 +1,10 @@
-use crate::world_of_warcraft::test_utils::test_utils::{create_test_client, print_error};
+use crate::world_of_warcraft::test_utils::{assert_success, create_test_client};
 
 #[tokio::test]
+#[ignore = "live Blizzard API, requires credentials"]
 async fn test_character_media_functions() {
-    let client = create_test_client().await;
+    let client = create_test_client();
 
-    println!("\n=== Testing Character Media Functions ===");
-
-    let result = client
-        .character_media().summary("zuljin", "panchäm")
-        .await;
-    print_error(&result, "get_character_media_summary");
+    let result = client.character_media().summary("zuljin", "panchäm").await;
+    assert_success(&result, "get_character_media_summary");
 }

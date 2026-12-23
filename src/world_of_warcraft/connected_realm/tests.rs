@@ -1,16 +1,15 @@
 use crate::world_of_warcraft::{
     connected_realm::types::ConnectedRealm,
-    test_utils::test_utils::{create_test_client, print_error},
+    test_utils::{assert_success, create_test_client},
 };
 
 #[tokio::test]
+#[ignore = "live Blizzard API, requires credentials"]
 async fn test_connected_realm_functions() {
-    let client = create_test_client().await;
-
-    println!("\n=== Testing Connected Realm Functions ===");
+    let client = create_test_client();
 
     let connected_realm_index = client.connected_realms().index().await;
-    print_error(&connected_realm_index, "get_connected_realms_index");
+    assert_success(&connected_realm_index, "get_connected_realms_index");
 
     let connected_realm_index = connected_realm_index.unwrap();
     let connected_realm = connected_realm_index.connected_realms.first().unwrap();
@@ -21,5 +20,5 @@ async fn test_connected_realm_functions() {
         .id;
     let result = client.connected_realms().get(connected_realm_id).await;
 
-    print_error(&result, "get_connected_realm");
+    assert_success(&result, "get_connected_realm");
 }

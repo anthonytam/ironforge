@@ -47,3 +47,23 @@ impl BlizzardAPIClient {
         Ok(token)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rolling_limits_allow_bursts_then_wait_for_the_oldest_slot() {
+        let start = Instant::now();
+        let mut history = VecDeque::new();
+        for n in 0..36_000 {
+            let now = start + SECOND * (n / 100);
+            assert!(next_slot(&history).is_none_or(|slot| slot <= now));
+            history.push_back(now);
+            if n % 100 == 99 && n < 35_999 {
+                assert_eq!(next_slot(&history), Some(now + SECOND));
+            }
+        }
+        assert_eq!(next_slot(&history), Some(start + HOUR));
+    }
+}

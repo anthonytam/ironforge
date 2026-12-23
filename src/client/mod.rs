@@ -3,6 +3,8 @@ mod auth;
 mod builder;
 mod rate_limit;
 mod request;
+#[cfg(test)]
+mod tests;
 pub use rate_limit::RateLimiter;
 
 use crate::{error::BlizzardAPIClientError, locale::Locale, region::Region};
@@ -13,6 +15,8 @@ use tokio::sync::Mutex;
 
 #[derive(Clone, Debug)]
 pub struct BlizzardAPIClient {
+    #[cfg(test)]
+    mock_origin: Option<url::Url>,
     reqwest_client: reqwest::Client,
     region: Region,
     locale: Locale,
