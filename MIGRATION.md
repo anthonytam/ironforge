@@ -42,7 +42,7 @@ too, even if a re-export does not produce a warning.
   and `header("Last-Modified")`. Use links from the configured regional API
   origin. The client rejects cross-origin links and does not follow redirects.
 - Remove `enable_tracing` and `tracing_level` from the builder. Configure
-  filtering in your [application subscriber](README.md#tracing).
+  filtering in your [application subscriber](examples/README.md#tracing).
 
 ## Review error handling
 

@@ -1,0 +1,65 @@
+# Retail World of Warcraft API coverage
+
+Ironforge supports the US, EU, KR, TW and CN regions. The lists below cover
+resource groups with at least one implemented method. Some groups are
+partial. For example, the item class index and account profiles are unavailable.
+Browse the [resource modules](../src/world_of_warcraft) for individual methods.
+
+## Game data
+
+- Achievements
+- Auction House
+- Azerite Essence
+- Connected Realm
+- Covenant
+- Creature
+- Guild Crest
+- Heirloom
+- Item (partial)
+- Journal
+- Media Search
+- Modified Crafting
+- Mount
+- Mythic Keystone Affix
+- Mythic Keystone Dungeon
+- Mythic Keystone Leaderboard
+- Mythic Raid Leaderboard
+- Pet
+- Playable Class
+- Playable Race
+- Playable Specialization
+- Power Type
+- Profession
+- PvP Season
+- PvP Tier
+- Quest
+- Realm
+- Region
+- Reputations
+- Spell
+- Talent
+- Tech Talent
+- Title
+- Toy
+- Wow Token
+
+## Profiles
+
+- Character Achievements
+- Character Appearance
+- Character Collections
+- Character Encounters
+- Character Equipment
+- Character Hunter Pets
+- Character Media
+- Character Mythic Keystone Profile
+- Character Professions
+- Character Profile
+- Character PvP
+- Character Quests
+- Character Reputations
+- Character Soulbinds
+- Character Specializations
+- Character Statistics
+- Character Titles
+- Guild
