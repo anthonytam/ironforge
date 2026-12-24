@@ -152,3 +152,62 @@ fn collection_links_and_individual_summaries_have_different_shapes() {
     .unwrap();
     assert_eq!(heirlooms.heirlooms[0].upgrade.level, 2);
 }
+
+#[test]
+fn character_progress_supports_renown_and_untiered_professions() {
+    use ironforge::world_of_warcraft::{
+        character_professions::types::CharacterProfession,
+        character_quests::types::CharacterCompletedQuest,
+        character_reputations::types::CharacterReputationStanding,
+    };
+    let standing: CharacterReputationStanding = from_value(json!({
+        "raw":100,"value":100,"max":200,"name":"Example","renown_level":1
+    }))
+    .unwrap();
+    assert_eq!((standing.tier, standing.renown_level), (None, Some(1)));
+    let quest: CharacterCompletedQuest = from_value(reference()).unwrap();
+    assert_eq!(quest.completed_timestamp, None);
+    let profession: CharacterProfession = from_value(json!({
+        "profession":reference(),"skill_points":5,"max_skill_points":10
+    }))
+    .unwrap();
+    assert_eq!(profession.skill_points, Some(5));
+    assert!(profession.tiers.is_empty());
+    let tiered:CharacterProfession=from_value(json!({
+        "profession":reference(),"tiers":[{"tier":{"name":"Example","id":3},"skill_points":1,"max_skill_points":9}]
+    })).unwrap();
+    assert!(tiered.tiers[0].known_recipes.is_empty());
+}
+
+#[test]
+fn character_activity_can_omit_difficulty_rating_and_brackets() {
+    use ironforge::world_of_warcraft::{
+        character_encounters::types::{CharacterDungeonDifficulty, CharacterDungeonsResponse},
+        character_mythic_keystone_profile::types::{
+            CharacterMythicKeystoneProfileIndexResponse,
+            CharacterMythicKeystoneSeasonDetailsResponse,
+        },
+        character_pvp::types::CharacterPvpSummaryResponse,
+    };
+    let links = json!({"self":link()});
+    let dungeons: CharacterDungeonsResponse =
+        from_value(json!({"_links":links,"expansions":[]})).unwrap();
+    assert!(dungeons.character.is_none());
+    let difficulty: CharacterDungeonDifficulty = from_value(json!({})).unwrap();
+    assert!(difficulty.difficulty_type.is_none());
+    let index:CharacterMythicKeystoneProfileIndexResponse=from_value(json!({
+        "_links":links,"character":character(),"current_period":{"period":reference()},"seasons":[reference()]
+    })).unwrap();
+    assert!(index.current_mythic_rating.is_none());
+    let season: CharacterMythicKeystoneSeasonDetailsResponse = from_value(json!({
+        "_links":links,"character":character(),"season":reference()
+    }))
+    .unwrap();
+    assert!(season.weekly_runs.is_empty());
+    let pvp: CharacterPvpSummaryResponse = from_value(json!({
+        "_links":links,"character":character(),"honor_level":2,"honorable_kills":123
+    }))
+    .unwrap();
+    assert!(pvp.brackets.is_empty());
+    assert_eq!(pvp.honorable_kills, 123);
+}

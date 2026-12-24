@@ -72,6 +72,13 @@ summaries can omit `character`. Transmogs expose `appearance_sets` and `slots`.
 Use `toy` and `heirloom` references and `upgrade.level`. Pet IDs use `u64` and
 pet stats can omit species, quality and level.
 
+Dungeon summaries can omit the character and difficulty details. Current
+Mythic ratings, member realm names, profession tier links and quest completion
+times are optional. Missing run lists, recipe lists and PvP brackets decode as
+empty lists. Use `honor_level` and `honorable_kills` on PvP summaries. Check
+`renown_level` as well as `tier` for reputation and read skill points on the
+profession itself when no tiers are present.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

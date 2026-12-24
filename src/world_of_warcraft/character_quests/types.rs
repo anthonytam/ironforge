@@ -47,5 +47,5 @@ pub struct CharacterCompletedQuest {
     pub key: Href,
     pub name: String,
     pub id: u32,
-    pub completed_timestamp: u64,
+    pub completed_timestamp: Option<u64>,
 }

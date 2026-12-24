@@ -45,7 +45,8 @@ pub struct CharacterReputationStanding {
     pub raw: i32,
     pub value: i32,
     pub max: i32,
-    pub tier: u32,
+    pub tier: Option<u32>,
+    pub renown_level: Option<u32>,
     pub name: String,
 }
 

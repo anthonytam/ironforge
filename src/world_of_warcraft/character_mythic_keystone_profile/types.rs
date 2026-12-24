@@ -9,7 +9,7 @@ pub struct CharacterMythicKeystoneProfileIndexResponse {
     pub character: CharacterMythicKeystoneProfileCharacter,
     pub current_period: CharacterMythicKeystoneProfileCurrentPeriod,
     pub seasons: Vec<CharacterMythicKeystoneProfileSeason>,
-    pub current_mythic_rating: CharacterMythicKeystoneProfileRating,
+    pub current_mythic_rating: Option<CharacterMythicKeystoneProfileRating>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -18,9 +18,14 @@ pub struct CharacterMythicKeystoneSeasonDetailsResponse {
     pub links: Links,
     pub character: CharacterMythicKeystoneProfileCharacter,
     pub season: CharacterMythicKeystoneProfileSeason,
+    pub mythic_rating: Option<CharacterMythicKeystoneProfileRating>,
+    #[serde(default)]
     pub best_runs: Vec<CharacterMythicKeystoneProfileRun>,
+    #[serde(default)]
     pub character_best_runs: Vec<CharacterMythicKeystoneProfileRun>,
+    #[serde(default)]
     pub weekly_best_runs: Vec<CharacterMythicKeystoneProfileRun>,
+    #[serde(default)]
     pub weekly_runs: Vec<CharacterMythicKeystoneProfileRun>,
 }
 
@@ -94,7 +99,7 @@ pub struct CharacterMythicKeystoneProfileMemberCharacter {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterMythicKeystoneProfileMemberRealm {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
     pub slug: String,
 }

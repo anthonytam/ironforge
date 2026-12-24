@@ -30,6 +30,9 @@ pub struct CharacterProfessionsRealm {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterProfession {
     pub profession: CharacterProfessionInfo,
+    pub skill_points: Option<u32>,
+    pub max_skill_points: Option<u32>,
+    #[serde(default)]
     pub tiers: Vec<CharacterProfessionTier>,
 }
 
@@ -45,12 +48,13 @@ pub struct CharacterProfessionTier {
     pub tier: CharacterProfessionTierInfo,
     pub skill_points: u32,
     pub max_skill_points: u32,
+    #[serde(default)]
     pub known_recipes: Vec<CharacterProfessionRecipe>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterProfessionTierInfo {
-    pub key: Href,
+    pub key: Option<Href>,
     pub name: String,
     pub id: u32,
 }
