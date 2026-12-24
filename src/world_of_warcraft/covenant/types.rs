@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, MediaReference, ResourceReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CovenantIndexResponse {
@@ -23,24 +23,36 @@ pub struct CovenantResponse {
     pub id: u32,
     pub name: String,
     pub description: String,
-    pub signature_ability: CovenantSignatureAbility,
+    pub signature_ability: Option<CovenantSignatureAbility>,
+    pub media: Option<MediaReference>,
+    #[serde(default)]
     pub class_abilities: Vec<CovenantClassAbility>,
+    #[serde(default)]
     pub soulbinds: Vec<CovenantSoulbind>,
     pub renown_rewards: Vec<CovenantRenownReward>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CovenantSignatureAbility {
-    pub key: Href,
-    pub name: String,
     pub id: u32,
+    pub spell_tooltip: CovenantSpellTooltip,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CovenantSpellTooltip {
+    pub spell: ResourceReference,
+    pub description: String,
+    pub cast_time: String,
+    pub cooldown: Option<String>,
+    pub power_cost: Option<String>,
+    pub range: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CovenantClassAbility {
-    pub key: Href,
-    pub name: String,
     pub id: u32,
+    pub playable_class: ResourceReference,
+    pub spell_tooltip: CovenantSpellTooltip,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -113,14 +125,15 @@ pub struct ConduitItem {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ConduitSocketType {
-    pub key: Href,
+    #[serde(rename = "type")]
+    pub socket_type: String,
     pub name: String,
-    pub id: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ConduitRank {
-    pub rank: u32,
+    pub id: u32,
+    pub tier: u32,
     pub spell_tooltip: ConduitSpellTooltip,
 }
 
@@ -161,8 +174,7 @@ pub struct SoulbindResponse {
     pub covenant: SoulbindCovenant,
     pub creature: SoulbindCreature,
     pub follower: SoulbindFollower,
-    pub talents: Vec<SoulbindTalent>,
-    pub tree: SoulbindTree,
+    pub talent_tree: ResourceReference,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -181,7 +193,6 @@ pub struct SoulbindCreature {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SoulbindFollower {
-    pub key: Href,
     pub name: String,
     pub id: u32,
 }
