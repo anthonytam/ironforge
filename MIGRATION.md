@@ -79,6 +79,12 @@ empty lists. Use `honor_level` and `honorable_kills` on PvP summaries. Check
 `renown_level` as well as `tier` for reputation and read skill points on the
 profession itself when no tiers are present.
 
+Read specialization `loadouts` for selected class, specialization and hero
+talents. The summary links the active hero tree via `active_hero_talent_tree`.
+Character statistics expose `health`, `power`, `power_type` and optional combat
+fields such as `strength` and `spell_crit` directly. Use the achievement
+statistics endpoint for category-based counters.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

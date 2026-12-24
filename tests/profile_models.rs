@@ -211,3 +211,45 @@ fn character_activity_can_omit_difficulty_rating_and_brackets() {
     assert!(pvp.brackets.is_empty());
     assert_eq!(pvp.honorable_kills, 123);
 }
+
+#[test]
+fn specialization_loadouts_keep_selected_ranks_and_hero_trees() {
+    use ironforge::world_of_warcraft::character_specializations::types::CharacterSpecializationsSummaryResponse;
+    let summary:CharacterSpecializationsSummaryResponse=from_value(json!({
+        "_links":{"self":link()},"character":character(),"active_specialization":reference(),
+        "active_hero_talent_tree":reference(),
+        "specializations":[{"specialization":reference(),"loadouts":[{
+            "is_active":true,"talent_loadout_code":"example",
+            "selected_class_talent_tree":{"key":link(),"name":"Example"},
+            "selected_hero_talent_tree":reference(),
+            "selected_class_talents":[{"id":1,"rank":2}],
+            "selected_hero_talents":[{"id":2,"rank":1,"default_points":1,
+                "tooltip":{"talent":reference(),"spell_tooltip":{"spell":reference(),"cast_time":"Instant"}}}]
+        }]}]
+    })).unwrap();
+    let loadout = &summary.specializations[0].loadouts[0];
+    assert_eq!(loadout.selected_class_talents[0].rank, 2);
+    assert_eq!(loadout.selected_hero_talents[0].default_points, Some(1));
+    assert!(loadout.selected_hero_talents[0].tooltip.is_some());
+    assert_eq!(
+        loadout.selected_class_talent_tree.as_ref().unwrap().id,
+        None
+    );
+}
+
+#[test]
+fn combat_statistics_expose_attributes_ratings_and_fractional_values() {
+    use ironforge::world_of_warcraft::character_statistics::types::CharacterStatisticsSummaryResponse;
+    let summary: CharacterStatisticsSummaryResponse = from_value(json!({
+        "_links":{"self":link()},"character":character(),"health":400,"power":100,
+        "power_type":reference(),"strength":{"base":2,"effective":9},
+        "speed":{"rating_normalized":0,"rating_bonus":0.0},
+        "spell_crit":{"rating_normalized":10,"rating_bonus":2.5,"value":12.5},
+        "main_hand_dps":30.5
+    }))
+    .unwrap();
+    assert_eq!(summary.strength.unwrap().effective, 9);
+    assert_eq!(summary.speed.unwrap().value, None);
+    assert_eq!(summary.spell_crit.unwrap().value, Some(12.5));
+    assert_eq!(summary.main_hand_dps, Some(30.5));
+}
