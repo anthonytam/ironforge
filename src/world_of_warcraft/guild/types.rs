@@ -165,16 +165,24 @@ pub struct GuildActivityResponse {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildActivityItem {
-    pub character: GuildActivityCharacter,
+    pub character_achievement: Option<GuildCharacterAchievement>,
+    /// Preserve event payloads for other activity types.
+    #[serde(flatten)]
+    pub other: serde_json::Map<String, serde_json::Value>,
     pub activity: GuildActivityInfo,
     pub timestamp: u64,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildActivityInfo {
-    pub key: Href,
-    pub name: String,
-    pub id: u32,
+    #[serde(rename = "type")]
+    pub activity_type: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct GuildCharacterAchievement {
+    pub character: GuildActivityCharacter,
+    pub achievement: crate::world_of_warcraft::types::common::ResourceReference,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, MediaReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAppearanceSummaryResponse {
@@ -78,14 +78,14 @@ pub struct CharacterAppearanceGuildCrest {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAppearanceGuildCrestEmblem {
     pub id: u32,
-    pub media: Href,
+    pub media: MediaReference,
     pub color: CharacterAppearanceColor,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAppearanceGuildCrestBorder {
     pub id: u32,
-    pub media: Href,
+    pub media: MediaReference,
     pub color: CharacterAppearanceColor,
 }
 
@@ -97,7 +97,7 @@ pub struct CharacterAppearanceGuildCrestBackground {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAppearanceColor {
     pub id: u32,
-    pub rgba: CharacterAppearanceRgba,
+    pub rgba: Option<CharacterAppearanceRgba>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

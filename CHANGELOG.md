@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Decode populated guild activity, crest media, PvP links, paragon progress and soulbind sockets.
 - Accept PvP leaderboard entries without numeric IDs.
 - Added account collections for decor, heirlooms, mounts, pets, toys and transmogs.
 - Added isolated user account profiles and protected character requests.

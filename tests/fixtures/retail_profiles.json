@@ -72,29 +72,34 @@
       },
       "activities": [
         {
-          "character": {
-            "key": {
-              "href": "https://example.invalid/ref"
-            },
-            "name": "Example",
-            "id": 17,
-            "realm": {
+          "timestamp": 1700000000000,
+          "character_achievement": {
+            "character": {
               "key": {
                 "href": "https://example.invalid/ref"
               },
               "name": "Example",
               "id": 17,
-              "slug": "sample-realm"
+              "realm": {
+                "key": {
+                  "href": "https://example.invalid/ref"
+                },
+                "name": "Example",
+                "id": 17,
+                "slug": "sample-realm"
+              }
+            },
+            "achievement": {
+              "key": {
+                "href": "https://example.invalid/ref"
+              },
+              "name": "Example",
+              "id": 17
             }
           },
           "activity": {
-            "key": {
-              "href": "https://example.invalid/ref"
-            },
-            "name": "Example",
-            "id": 17
-          },
-          "timestamp": 1700000000000
+            "type": "CHARACTER_ACHIEVEMENT"
+          }
         }
       ]
     }
@@ -363,7 +368,38 @@
         "name": "Example"
       },
       "items": [],
-      "customizations": []
+      "customizations": [],
+      "guild_crest": {
+        "emblem": {
+          "id": 17,
+          "media": {
+            "key": {
+              "href": "https://example.invalid/ref"
+            },
+            "id": 42
+          },
+          "color": {
+            "id": 5
+          }
+        },
+        "border": {
+          "id": 17,
+          "media": {
+            "key": {
+              "href": "https://example.invalid/ref"
+            },
+            "id": 42
+          },
+          "color": {
+            "id": 5
+          }
+        },
+        "background": {
+          "color": {
+            "id": 1
+          }
+        }
+      }
     }
   },
   "/profile/wow/character/sample-realm/hero/character-media": {
@@ -687,7 +723,6 @@
         "key": {
           "href": "https://example.invalid/ref"
         },
-        "name": "Example",
         "id": 17
       },
       "rating": 1700,
@@ -723,7 +758,11 @@
       },
       "honor_level": 17,
       "honorable_kills": 17,
-      "brackets": []
+      "brackets": [
+        {
+          "href": "https://example.invalid/ref"
+        }
+      ]
     }
   },
   "/profile/wow/character/sample-realm/hero/quests": {
@@ -789,7 +828,28 @@
           "slug": "sample-realm"
         }
       },
-      "reputations": []
+      "reputations": [
+        {
+          "faction": {
+            "key": {
+              "href": "https://example.invalid/ref"
+            },
+            "name": "Example",
+            "id": 17
+          },
+          "standing": {
+            "raw": 1,
+            "value": 1,
+            "max": 2,
+            "name": "Example"
+          },
+          "paragon": {
+            "raw": 1,
+            "value": 1,
+            "max": 2
+          }
+        }
+      ]
     }
   },
   "/profile/wow/character/sample-realm/hero/soulbinds": {
@@ -830,9 +890,38 @@
               },
               "tier": 2,
               "display_order": 1
+            },
+            {
+              "tier": 3,
+              "display_order": 1,
+              "conduit_socket": {
+                "type": {
+                  "type": "POTENCY",
+                  "name": "Example"
+                },
+                "socket": {
+                  "conduit": {
+                    "key": {
+                      "href": "https://example.invalid/ref"
+                    },
+                    "name": "Example",
+                    "id": 17
+                  },
+                  "rank": 2
+                }
+              }
             }
           ],
           "is_active": true
+        },
+        {
+          "soulbind": {
+            "key": {
+              "href": "https://example.invalid/ref"
+            },
+            "name": "Example",
+            "id": 17
+          }
         }
       ]
     }
