@@ -2,11 +2,11 @@ use super::{BlizzardAPIClient, BlizzardAPIClientError, Region};
 use crate::error::{Endpoint, HttpError};
 use crate::types::Href;
 use reqwest::Response;
-#[cfg(feature = "wow-retail")]
+#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
 use serde::Deserialize;
 use tracing::{debug, warn};
 use url::Url;
-#[cfg(feature = "wow-retail")]
+#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
 pub(crate) trait ApiRequestHelper {
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
@@ -14,13 +14,14 @@ pub(crate) trait ApiRequestHelper {
         namespace: impl AsRef<str>,
     ) -> Result<T, BlizzardAPIClientError>;
 
+    #[cfg(feature = "wow-retail")]
     async fn request_href_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         href: Href,
     ) -> Result<T, BlizzardAPIClientError>;
 }
 
-#[cfg(feature = "wow-retail")]
+#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
 impl ApiRequestHelper for BlizzardAPIClient {
     #[tracing::instrument(skip_all)]
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
@@ -32,6 +33,7 @@ impl ApiRequestHelper for BlizzardAPIClient {
     }
 
     #[tracing::instrument(skip_all)]
+    #[cfg(feature = "wow-retail")]
     async fn request_href_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         href: Href,
@@ -91,7 +93,7 @@ pub(super) fn checked(
 }
 
 impl BlizzardAPIClient {
-    #[cfg(feature = "wow-retail")]
+    #[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
     pub(crate) async fn send_with_query(
         &self,
         api_path: String,
@@ -115,7 +117,7 @@ impl BlizzardAPIClient {
         .await
     }
 
-    #[cfg(feature = "wow-retail")]
+    #[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
     async fn send_authenticated(
         &self,
         api_path: String,

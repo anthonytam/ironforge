@@ -48,3 +48,17 @@ impl WorldOfWarcraftClassicClient {
         Ok(self.client.get_href_with_metadata(href.clone()).await?.data)
     }
 }
+
+pub mod auction_house;
+pub mod connected_realm;
+
+impl WorldOfWarcraftClassicClient {
+    async fn dynamic<T: serde::de::DeserializeOwned>(&self, path: String) -> crate::Result<T> {
+        use crate::client::ApiRequestHelper;
+        let namespace = match self.version {
+            ClassicVersion::Progression => "dynamic-classic",
+            ClassicVersion::Era => "dynamic-classic1x",
+        };
+        self.client.request_and_deserialize(path, namespace).await
+    }
+}
