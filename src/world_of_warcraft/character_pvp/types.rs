@@ -7,6 +7,9 @@ pub struct CharacterPvpSummaryResponse {
     #[serde(rename = "_links")]
     pub links: Links,
     pub character: CharacterPvpCharacter,
+    pub honor_level: u32,
+    pub honorable_kills: u64,
+    #[serde(default)]
     pub brackets: Vec<CharacterPvpBracket>,
 }
 

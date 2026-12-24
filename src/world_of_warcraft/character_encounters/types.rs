@@ -15,7 +15,7 @@ pub struct CharacterEncountersSummaryResponse {
 pub struct CharacterDungeonsResponse {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub character: CharacterEncountersCharacter,
+    pub character: Option<CharacterEncountersCharacter>,
     pub expansions: Vec<CharacterDungeonExpansion>,
 }
 
@@ -79,8 +79,8 @@ pub struct CharacterDungeonMode {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterDungeonDifficulty {
     #[serde(rename = "type")]
-    pub difficulty_type: String,
-    pub name: String,
+    pub difficulty_type: Option<String>,
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Handle sparse character dungeon, Keystone, PvP, profession, quest and reputation progress.
 - Use the plural character transmogs path and correct character collection summaries.
 - Read character profile links, titles, equipped item references and socket lists.
 - Separate guild summaries from rosters and decode sparse guild and character
