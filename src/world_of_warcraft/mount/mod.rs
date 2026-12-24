@@ -30,7 +30,7 @@ impl<'a> MountApi<'a> {
         &self,
         params: &MountSearchParameters,
     ) -> Result<MountSearchResponse, BlizzardAPIClientError> {
-        self.search_request(params).fetch(self.wow).await
+        self.search_with(&self.search_query(params)).await
     }
 
     /// Search mounts one page at a time, starting at the requested page.
@@ -50,21 +50,37 @@ impl<'a> MountApi<'a> {
         &self,
         params: &MountSearchParameters,
     ) -> crate::SearchPaginator<'a, types::MountSearchResponseItem> {
-        self.search_request(params).pages(self.wow)
+        Self::SEARCH.pages(self.wow, self.search_query(params))
     }
 
-    fn search_request(&self, params: &MountSearchParameters) -> super::search::SearchRequest {
-        let query = super::SearchQuery::ordered(params._page, params.orderby.as_deref()).localized(
+    /// Fetch one typed page using custom Blizzard search fields and operators.
+    pub async fn search_with(
+        &self,
+        query: &crate::SearchQuery,
+    ) -> crate::Result<MountSearchResponse> {
+        Self::SEARCH.fetch(self.wow, query).await
+    }
+
+    /// Paginate a custom query. The paginator owns a copy of the query.
+    pub fn search_pages_with(
+        &self,
+        query: &crate::SearchQuery,
+    ) -> crate::SearchPaginator<'a, types::MountSearchResponseItem> {
+        Self::SEARCH.pages(self.wow, query.clone())
+    }
+
+    const SEARCH: super::search::SearchEndpoint = super::search::SearchEndpoint {
+        document: "mount",
+        namespace: crate::Namespace::Static,
+    };
+
+    fn search_query(&self, params: &MountSearchParameters) -> crate::SearchQuery {
+        super::SearchQuery::ordered(params._page, params.orderby.as_deref()).localized(
             "name",
             params.name.as_deref(),
             params.locale.as_deref(),
             self.wow.client.locale(),
-        );
-        super::search::SearchRequest {
-            document: "mount",
-            namespace: crate::Namespace::Static,
-            query,
-        }
+        )
     }
 }
 

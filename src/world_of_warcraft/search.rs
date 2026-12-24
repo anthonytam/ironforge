@@ -18,6 +18,26 @@ pub use paginator::SearchPaginator;
 ///     .order_by("id:desc,name:asc")
 ///     .page(1).page_size(100);
 /// ```
+///
+/// Use parameter defaults for simple searches or pass a custom query to
+/// the same resource. Both forms return the resource's typed results.
+///
+/// ```no_run
+/// use ironforge::{SearchQuery, WorldOfWarcraftClient};
+/// use ironforge::world_of_warcraft::item::types::ItemSearchParameters;
+///
+/// # async fn example(wow: &WorldOfWarcraftClient) -> ironforge::Result<()> {
+/// let params = ItemSearchParameters {
+///     name: Some("Thunderfury".into()),
+///     ..Default::default()
+/// };
+/// let page = wow.items().search(&params).await?;
+/// let query = SearchQuery::new().field("level", "[100,200]").order_by("id:asc");
+/// let page = wow.items().search_with(&query).await?;
+/// let mut pages = wow.items().search_pages_with(&query).max_pages(2);
+/// # Ok(())
+/// # }
+/// ```
 #[derive(Debug, Clone, Default)]
 #[must_use]
 pub struct SearchQuery(Vec<(String, String)>);
@@ -58,20 +78,27 @@ impl SearchQuery {
     }
 }
 
-/// The document, namespace and filters shared by both search entry points.
-pub(super) struct SearchRequest {
+/// Route shared by a resource's parameter and custom query methods.
+pub(super) struct SearchEndpoint {
     pub document: &'static str,
     pub namespace: crate::Namespace,
-    pub query: SearchQuery,
 }
 
-impl SearchRequest {
-    pub fn pages<T>(self, wow: &WorldOfWarcraftClient) -> SearchPaginator<'_, T> {
-        SearchPaginator::new(wow, self.document, self.namespace, self.query)
+impl SearchEndpoint {
+    pub fn pages<T>(
+        self,
+        wow: &WorldOfWarcraftClient,
+        query: SearchQuery,
+    ) -> SearchPaginator<'_, T> {
+        SearchPaginator::new(wow, self.document, self.namespace, query)
     }
 
-    pub async fn fetch<T: DeserializeOwned>(self, wow: &WorldOfWarcraftClient) -> crate::Result<T> {
-        wow.search(self.document, self.namespace, &self.query).await
+    pub async fn fetch<T: DeserializeOwned>(
+        self,
+        wow: &WorldOfWarcraftClient,
+        query: &SearchQuery,
+    ) -> crate::Result<T> {
+        wow.search(self.document, self.namespace, query).await
     }
 }
 

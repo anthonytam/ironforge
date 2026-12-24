@@ -85,7 +85,7 @@ pub struct JournalEncounterCategory {
     pub id: u32,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct JournalEncounterSearchParameters {
     pub _page: Option<u32>,
     pub instance_name: Option<String>,

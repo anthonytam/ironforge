@@ -53,7 +53,7 @@ impl<'a> AzeriteEssenceApi<'a> {
         &self,
         params: &AzeriteEssenceSearchParameters,
     ) -> Result<AzeriteEssenceSearchResponse, BlizzardAPIClientError> {
-        self.search_request(params).fetch(self.wow).await
+        self.search_with(&self.search_query(params)).await
     }
 
     /// Search Azerite essences one page at a time, starting at the requested page.
@@ -73,22 +73,36 @@ impl<'a> AzeriteEssenceApi<'a> {
         &self,
         params: &AzeriteEssenceSearchParameters,
     ) -> crate::SearchPaginator<'a, types::AzeriteEssenceSearchResponseItem> {
-        self.search_request(params).pages(self.wow)
+        Self::SEARCH.pages(self.wow, self.search_query(params))
     }
 
-    fn search_request(
+    /// Fetch one typed page using custom Blizzard search fields and operators.
+    pub async fn search_with(
         &self,
-        params: &AzeriteEssenceSearchParameters,
-    ) -> super::search::SearchRequest {
+        query: &crate::SearchQuery,
+    ) -> crate::Result<AzeriteEssenceSearchResponse> {
+        Self::SEARCH.fetch(self.wow, query).await
+    }
+
+    /// Paginate a custom query. The paginator owns a copy of the query.
+    pub fn search_pages_with(
+        &self,
+        query: &crate::SearchQuery,
+    ) -> crate::SearchPaginator<'a, types::AzeriteEssenceSearchResponseItem> {
+        Self::SEARCH.pages(self.wow, query.clone())
+    }
+
+    const SEARCH: super::search::SearchEndpoint = super::search::SearchEndpoint {
+        document: "azerite-essence",
+        namespace: crate::Namespace::Static,
+    };
+
+    fn search_query(&self, params: &AzeriteEssenceSearchParameters) -> crate::SearchQuery {
         let mut query = super::SearchQuery::ordered(params._page, params.orderby.as_deref());
         if let Some(value) = &params.allowed_specializations_id {
             query = query.field("allowed_specializations.id", value);
         }
-        super::search::SearchRequest {
-            document: "azerite-essence",
-            namespace: crate::Namespace::Static,
-            query,
-        }
+        query
     }
 }
 

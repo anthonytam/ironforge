@@ -2,6 +2,9 @@
 
 ## 0.4.0 (unreleased)
 
+- All eight search parameter structs support `..Default::default()`. Custom
+  queries now work directly on each resource for one page or multiple pages,
+  with the result type and namespace selected automatically.
 - Added [lazy pagination](examples/README.md#search-pagination) to all eight typed
   searches and custom queries. Set a page size and limit, then fetch pages on
   demand with `next_page()`. Existing single-page searches remain available.

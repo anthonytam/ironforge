@@ -12,7 +12,7 @@ impl<'a> MediaSearchApi<'a> {
         &self,
         params: &MediaSearchParameters,
     ) -> Result<MediaSearchResponse, BlizzardAPIClientError> {
-        self.search_request(params).fetch(self.wow).await
+        self.search_with(&self.search_query(params)).await
     }
 
     /// Search media one page at a time, starting at the requested page.
@@ -32,19 +32,36 @@ impl<'a> MediaSearchApi<'a> {
         &self,
         params: &MediaSearchParameters,
     ) -> crate::SearchPaginator<'a, types::MediaSearchResponseItem> {
-        self.search_request(params).pages(self.wow)
+        Self::SEARCH.pages(self.wow, self.search_query(params))
     }
 
-    fn search_request(&self, params: &MediaSearchParameters) -> super::search::SearchRequest {
+    /// Fetch one typed page using custom Blizzard search fields and operators.
+    pub async fn search_with(
+        &self,
+        query: &crate::SearchQuery,
+    ) -> crate::Result<MediaSearchResponse> {
+        Self::SEARCH.fetch(self.wow, query).await
+    }
+
+    /// Paginate a custom query. The paginator owns a copy of the query.
+    pub fn search_pages_with(
+        &self,
+        query: &crate::SearchQuery,
+    ) -> crate::SearchPaginator<'a, types::MediaSearchResponseItem> {
+        Self::SEARCH.pages(self.wow, query.clone())
+    }
+
+    const SEARCH: super::search::SearchEndpoint = super::search::SearchEndpoint {
+        document: "media",
+        namespace: crate::Namespace::Static,
+    };
+
+    fn search_query(&self, params: &MediaSearchParameters) -> crate::SearchQuery {
         let mut query = super::SearchQuery::ordered(params._page, params.orderby.as_deref());
         if let Some(value) = &params.tags {
             query = query.field("tags", value);
         }
-        super::search::SearchRequest {
-            document: "media",
-            namespace: crate::Namespace::Static,
-            query,
-        }
+        query
     }
 }
 
