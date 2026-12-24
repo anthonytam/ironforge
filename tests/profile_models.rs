@@ -253,3 +253,38 @@ fn combat_statistics_expose_attributes_ratings_and_fractional_values() {
     assert_eq!(summary.spell_crit.unwrap().value, Some(12.5));
     assert_eq!(summary.main_hand_dps, Some(30.5));
 }
+
+#[test]
+fn populated_profiles_keep_bracket_stats_soulbind_traits_and_activity() {
+    use ironforge::world_of_warcraft::{
+        character_pvp::types::CharacterPvpBracketStatisticsResponse,
+        character_soulbinds::types::CharacterSoulbindsResponse,
+        guild::types::GuildActivityResponse,
+    };
+    let profiles: Value =
+        serde_json::from_str(include_str!("fixtures/retail_profiles.json")).unwrap();
+    let response = |path: &str| {
+        let mut body = profiles[path]["body"].clone();
+        body["_links"] = json!({"self":link()});
+        body
+    };
+    let pvp: CharacterPvpBracketStatisticsResponse = from_value(response(
+        "/profile/wow/character/sample-realm/hero/pvp-bracket/3v3",
+    ))
+    .unwrap();
+    assert_eq!(pvp.bracket.bracket_type, "ARENA_3v3");
+    assert_eq!(pvp.rating, 1700);
+    assert_eq!(pvp.weekly_match_statistics.won, 7);
+    let binds: CharacterSoulbindsResponse = from_value(response(
+        "/profile/wow/character/sample-realm/hero/soulbinds",
+    ))
+    .unwrap();
+    assert!(binds.soulbinds[0].is_active);
+    assert_eq!(binds.soulbinds[0].traits[0].trait_info.id, 17);
+    let activity: GuildActivityResponse = from_value(response(
+        "/data/wow/guild/sample-realm/sample-guild/activity",
+    ))
+    .unwrap();
+    assert_eq!(activity.activities[0].timestamp, 1_700_000_000_000);
+    assert_eq!(activity.activities[0].activity.id, 17);
+}
