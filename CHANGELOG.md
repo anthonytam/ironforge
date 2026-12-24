@@ -2,6 +2,8 @@
 
 ## 0.4.0 (unreleased)
 
+- Separate guild summaries from rosters and decode sparse guild and character
+  achievement progress.
 - Model Mythic raid Hall of Fame entries, Keystone leaderboard runs, PvP
   characters, reward factions and tier details.
 - Decode signed reputation thresholds, classless tech talent trees and unnamed

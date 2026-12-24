@@ -28,7 +28,7 @@ pub struct CharacterAchievement {
     pub id: u32,
     pub achievement: CharacterAchievementInfo,
     pub criteria: Option<CharacterAchievementCriteria>,
-    pub completed_timestamp: u64,
+    pub completed_timestamp: Option<u64>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -41,7 +41,7 @@ pub struct CharacterAchievementInfo {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAchievementCriteria {
     pub id: u32,
-    pub amount: u32,
+    pub amount: Option<u64>,
     pub is_completed: bool,
     pub child_criteria: Option<Vec<CharacterAchievementCriteria>>,
 }
@@ -84,9 +84,11 @@ pub struct CharacterAchievementRealm {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterAchievementStatisticsCategory {
-    pub id: u32,
+    pub id: Option<u32>,
     pub name: String,
+    #[serde(default)]
     pub sub_categories: Vec<CharacterAchievementStatisticsSubCategory>,
+    #[serde(default)]
     pub statistics: Vec<CharacterAchievementStatistic>,
 }
 
@@ -101,7 +103,7 @@ pub struct CharacterAchievementStatisticsSubCategory {
 pub struct CharacterAchievementStatistic {
     pub id: u32,
     pub name: String,
-    pub quantity: u32,
+    pub quantity: f64,
     pub last_updated_timestamp: u64,
     pub money: Option<u64>,
 }

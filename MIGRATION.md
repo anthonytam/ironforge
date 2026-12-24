@@ -53,6 +53,14 @@ Their connected realm has an `href`, and each affix wraps `keystone_affix`
 with a `starting_level`. PvP character keys are optional. Reward factions
 expose `faction_type`, and PvP tier details use `links.self_link.href`.
 
+## Profile models in 0.4.0
+
+Guild summaries expose `member_count` and a `roster` link. Fetch members with
+`guilds().roster(...)`. Compact roster references can omit names and join times.
+Achievement completion timestamps and criteria amounts may be absent. Guild
+recent activity reads `recent_events`. Character achievement statistics support
+fractional quantities and categories without IDs.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for
