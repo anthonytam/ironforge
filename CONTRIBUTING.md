@@ -95,12 +95,22 @@ Scheduled and manual live runs include this check. The normal PR suite stays
 offline. When a new path has a nonnumeric parameter, update the sample values
 in [catalog tests](tests/catalog/mod.rs).
 
-### Live Blizzard smoke test
+### Live Blizzard tests
 
 Export `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET` in your shell, then run
 `cargo test --locked --test live_blizzard -- --ignored`. This checks OAuth and public
-US realm, connected realm, achievement and specialization data, plus typed
-item, spell and Azerite essence searches. Realm pagination checks two pages
+data. Filter by `public_game_data` for the original US smoke test,
+`localized_eu` for French realm and item checks, or `retail_game_data` for
+the 159 non-auction Game Data routes. For example, run
+
+```sh
+cargo test --locked --test live_blizzard -- --ignored retail_game_data
+```
+
+The full check follows one representative result per index when available.
+Known historical combinations and endpoints without a discovery route use
+fixed samples. It never walks entire indexes. Each search requests one page
+of at most three hits. The separate smoke test checks pagination and filters. Realm pagination checks two pages
 of three entries with a timezone filter and ascending IDs. Keep live searches
 bounded and avoid hardcoded result IDs. The test reads the process environment
 only. A missing credential or failed API call fails the test.

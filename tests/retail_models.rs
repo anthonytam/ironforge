@@ -251,3 +251,19 @@ fn pvp_characters_rewards_and_tier_links_use_distinct_shapes() {
         "bracket":bracket,"media":{"key":link(),"id":2},"max_rating":100,"min_rating":0,"rating_type":1})).unwrap();
     assert_eq!(tier.links.self_link.href, link()["href"]);
 }
+
+#[test]
+fn pvp_leaderboard_index_allows_entries_without_ids() {
+    use ironforge::world_of_warcraft::pvp_season::types::PvpLeaderboardIndexResponse;
+    let index: PvpLeaderboardIndexResponse = from_value(json!({
+        "season":{"key":link(),"id":7},
+        "leaderboards":[
+            {"key":link(),"name":"First","id":2},
+            {"key":link(),"name":"Second"}
+        ]
+    }))
+    .unwrap();
+    assert_eq!(index.leaderboards[0].id, Some(2));
+    assert_eq!(index.leaderboards[1].id, None);
+    assert!(!index.leaderboards[1].key.href.is_empty());
+}

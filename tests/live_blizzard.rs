@@ -1,5 +1,6 @@
 //! Small, credentialed smoke test for CI. Avoid player-specific data and large auction snapshots.
 mod catalog;
+mod retail;
 mod support;
 use support::{client, send};
 
