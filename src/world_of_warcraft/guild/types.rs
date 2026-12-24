@@ -10,7 +10,9 @@ pub struct GuildResponse {
     pub name: String,
     pub realm: GuildRealm,
     pub faction: GuildFaction,
-    pub members: Vec<GuildMember>,
+    pub member_count: u32,
+    pub roster: Href,
+    pub achievement_points: u32,
     pub achievements: GuildAchievements,
     pub created_timestamp: u64,
     pub activity: Option<GuildActivity>,
@@ -50,7 +52,7 @@ pub struct GuildCharacter {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildCharacterRealm {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
     pub slug: String,
 }
@@ -58,14 +60,14 @@ pub struct GuildCharacterRealm {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildPlayableClass {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildPlayableRace {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
 }
 
@@ -88,6 +90,7 @@ pub struct GuildAchievementsResponse {
     pub total_points: u32,
     pub achievements: Vec<GuildAchievement>,
     pub category_progress: Vec<GuildCategoryProgress>,
+    #[serde(rename = "recent_events", default)]
     pub recent_activity: Vec<GuildRecentActivity>,
 }
 
@@ -104,7 +107,7 @@ pub struct GuildAchievement {
     pub id: u32,
     pub achievement: GuildAchievementInfo,
     pub criteria: Option<GuildAchievementCriteria>,
-    pub completed_timestamp: u64,
+    pub completed_timestamp: Option<u64>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -117,7 +120,7 @@ pub struct GuildAchievementInfo {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildAchievementCriteria {
     pub id: u32,
-    pub amount: u32,
+    pub amount: Option<u64>,
     pub is_completed: bool,
     pub child_criteria: Option<Vec<GuildAchievementCriteria>>,
 }
@@ -138,7 +141,7 @@ pub struct GuildCategory {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildRecentActivity {
-    pub character: GuildActivityCharacter,
+    pub character: Option<GuildActivityCharacter>,
     pub achievement: GuildAchievementInfo,
     pub timestamp: u64,
 }
@@ -156,6 +159,7 @@ pub struct GuildActivityResponse {
     #[serde(rename = "_links")]
     pub links: Links,
     pub guild: GuildAchievementGuild,
+    #[serde(default)]
     pub activities: Vec<GuildActivityItem>,
 }
 
@@ -185,5 +189,5 @@ pub struct GuildRosterResponse {
 pub struct GuildRosterMember {
     pub character: GuildCharacter,
     pub rank: u32,
-    pub joined_timestamp: u64,
+    pub joined_timestamp: Option<u64>,
 }
