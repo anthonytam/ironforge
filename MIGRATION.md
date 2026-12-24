@@ -47,6 +47,12 @@ Follow `reputation_tiers.key.href` for tiers with signed thresholds. Tech talent
 details use `links.self_link.href`, and trees may lack a playable class. Affix
 names, descriptions and icons are optional.
 
+Mythic raid Hall of Fame results expose ranked guilds through `entries` and
+link to the raid via `journal_instance`. Keystone runs use `leading_groups`.
+Their connected realm has an `href`, and each affix wraps `keystone_affix`
+with a `starting_level`. PvP character keys are optional. Reward factions
+expose `faction_type`, and PvP tier details use `links.self_link.href`.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

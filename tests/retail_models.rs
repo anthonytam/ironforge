@@ -199,3 +199,55 @@ fn tech_trees_can_be_classless_and_affix_names_can_be_null() {
     assert_eq!(index.affixes[0].id, affix.id);
     assert!(affix.name.is_none() && affix.icon.is_none());
 }
+
+#[test]
+fn mythic_leaderboards_distinguish_runs_from_hall_of_fame_entries() {
+    use ironforge::world_of_warcraft::{
+        mythic_keystone_leaderboard::types::MythicKeystoneLeaderboard,
+        mythic_raid_leaderboard::types::MythicRaidLeaderboard,
+    };
+    let faction = json!({"type":"ALLIANCE"});
+    let realm = json!({"key":link(),"id":1,"slug":"example"});
+    let member = json!({"profile":{"name":"Example","id":2,"realm":realm},
+        "faction":faction,"specialization":{"key":link(),"id":3}});
+    let runs: MythicKeystoneLeaderboard = from_value(json!({
+        "_links":{"self":link()},"map":{"name":"Example","id":7},"period":1,
+        "period_start_timestamp":1,"period_end_timestamp":2,"connected_realm":link(),
+        "leading_groups":[{"ranking":1,"duration":10,"completed_timestamp":2,
+            "keystone_level":5,"members":[member]}],
+        "keystone_affixes":[{"keystone_affix":reference(),"starting_level":2}],
+        "map_challenge_mode_id":1,"name":"Example"
+    }))
+    .unwrap();
+    assert_eq!(runs.keystone_affixes[0].starting_level, 2);
+    assert_eq!(runs.leading_groups[0].members[0].specialization.id, 3);
+    let hall:MythicRaidLeaderboard=from_value(json!({
+        "_links":{"self":link()},"slug":"example","criteria_type":"EXAMPLE",
+        "entries":[{"guild":{"id":1,"name":"Example","realm":{"id":3,"slug":"example","name":"Example"}},
+            "faction":faction,"timestamp":123,"rank":1,"region":"US"}],
+        "journal_instance":reference()
+    })).unwrap();
+    assert_eq!(hall.entries[0].guild.realm.slug, "example");
+    assert_eq!(hall.entries[0].rank, 1);
+}
+
+#[test]
+fn pvp_characters_rewards_and_tier_links_use_distinct_shapes() {
+    use ironforge::world_of_warcraft::{
+        pvp_season::types::{Character, Reward},
+        pvp_tier::types::PvpTierResponse,
+    };
+    let bracket = json!({"id":1,"type":"EXAMPLE"});
+    let character: Character = from_value(json!({
+        "name":"Example","id":1,"realm":{"key":link(),"id":3,"slug":"example"}
+    }))
+    .unwrap();
+    assert!(character.key.is_none());
+    let reward: Reward = from_value(json!({"bracket":bracket,"achievement":reference(),
+        "rating_cutoff":100,"faction":{"type":"ALLIANCE","name":"Alliance"}}))
+    .unwrap();
+    assert_eq!(reward.faction.unwrap().faction_type, "ALLIANCE");
+    let tier:PvpTierResponse=from_value(json!({"_links":{"self":link()},"name":"Example","id":1,
+        "bracket":bracket,"media":{"key":link(),"id":2},"max_rating":100,"min_rating":0,"rating_type":1})).unwrap();
+    assert_eq!(tier.links.self_link.href, link()["href"]);
+}

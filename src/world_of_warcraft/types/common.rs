@@ -82,3 +82,11 @@ pub struct MediaDocumentAsset {
     pub value: String,
     pub file_data_id: Option<u32>,
 }
+
+/// Leaderboards may identify a faction by type alone.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LeaderboardFaction {
+    #[serde(rename = "type")]
+    pub faction_type: String,
+    pub name: Option<String>,
+}

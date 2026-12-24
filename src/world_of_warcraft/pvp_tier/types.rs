@@ -1,3 +1,4 @@
+use crate::world_of_warcraft::types::common::Links;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -7,7 +8,8 @@ pub struct PvpTierIndexResponse {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpTierResponse {
-    pub key: Key,
+    #[serde(rename = "_links")]
+    pub links: Links,
     pub name: String,
     pub id: u32,
     pub bracket: Bracket,

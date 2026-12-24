@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links, TypeNode};
+use crate::world_of_warcraft::types::common::{
+    Href, LeaderboardFaction, Links, ResourceReference, TypeNode,
+};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicRaidLeaderboardIndex {
@@ -20,14 +22,33 @@ pub struct MythicRaidLeaderboardSummary {
 pub struct MythicRaidLeaderboard {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub map: MythicRaidLeaderboardMap,
-    pub period: u32,
-    pub period_start_timestamp: u64,
-    pub period_end_timestamp: u64,
-    pub connected_realm: MythicRaidLeaderboardRealm,
-    pub leading_groups: Vec<MythicRaidGroup>,
-    pub map_challenge_mode_id: u32,
+    pub slug: String,
+    pub criteria_type: String,
+    pub entries: Vec<HallOfFameEntry>,
+    pub journal_instance: ResourceReference,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct HallOfFameEntry {
+    pub guild: HallOfFameGuild,
+    pub faction: LeaderboardFaction,
+    pub timestamp: u64,
+    pub region: String,
+    pub rank: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct HallOfFameGuild {
     pub name: String,
+    pub id: u64,
+    pub realm: HallOfFameRealm,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct HallOfFameRealm {
+    pub name: String,
+    pub id: u32,
+    pub slug: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
