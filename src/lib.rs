@@ -46,3 +46,9 @@ pub type Result<T> = std::result::Result<T, Error>;
 #[cfg(doctest)]
 #[doc = include_str!("../MIGRATION.md")]
 struct MigrationExamples;
+
+#[cfg(test)]
+extern crate self as ironforge;
+#[cfg(test)]
+#[path = "../tests/field_audit/mod.rs"]
+mod field_audit;

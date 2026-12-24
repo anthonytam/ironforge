@@ -149,6 +149,45 @@ Explicit targets require success. Schema errors and unexpected statuses
 always fail. Use the separate [account test](examples/README.md#optional-local-verification)
 with a consenting user's grant for the nine private endpoints.
 
+### Audit response fields
+
+With the same application credentials, use a fresh directory outside the
+checkout for each run. This command runs the public retail probes with field
+reporting enabled. Each request uses the existing live budget.
+
+```sh
+audit_dir=$(mktemp -d)
+IRONFORGE_FIELD_AUDIT_DIR="$audit_dir" cargo test --locked --lib field_audit::retail:: -- --ignored --test-threads=1 --nocapture
+```
+
+For both large auction downloads, run the following separately. Auditing
+keeps a temporary JSON tree in memory alongside the typed response.
+
+```sh
+IRONFORGE_FIELD_AUDIT_DIR="$audit_dir" cargo test --locked --lib field_audit::auctions:: -- --ignored --test-threads=1
+```
+
+The library test binary records one JSON file per successful labeled US
+route. Discovery calls, EU smoke checks and account requests are excluded.
+Normal builds and integration test binaries omit the audit hook.
+
+```sh
+jq -r '.endpoint as $e | .fields | to_entries[] | select(.value.kind != "observed") | [$e, .key, .value.kind] | @tsv' "$audit_dir"/*.json | sort
+```
+
+Reports contain endpoint labels, model names, field paths, JSON type counts
+and presence counts. Array indices collapse to `[]`. Compare each property's
+count with the number of enclosing objects (`parents`). An array element
+path counts all sampled elements. A null counts as present.
+
+`ignored` marks the root of a subtree skipped during deserialization.
+`captured` marks data preserved by known generic maps. Keep the explicit
+flattened-field rules in `tests/field_audit/mod.rs` in sync with model
+changes. `observed` includes descendants and does not prove typed coverage.
+A sample cannot establish required fields or exhaust possible enum variants.
+Keep reports local and review keys before sharing. No scalar values or
+response bodies are written.
+
 ### GitHub Actions
 
 Pull requests and pushes to main run the default suite without credentials.
