@@ -20,7 +20,7 @@ pub struct ModifiedCraftingCategoryIndex {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ModifiedCraftingCategorySummary {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
 }
 

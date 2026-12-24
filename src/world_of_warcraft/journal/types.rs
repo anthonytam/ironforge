@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalEncounterIndexResponse {
@@ -29,7 +29,7 @@ pub struct JournalEncounterResponse {
     pub links: Links,
     pub id: u32,
     pub name: String,
-    pub description: String,
+    pub description: Option<String>,
     pub creatures: Vec<JournalEncounterCreature>,
     pub items: Vec<JournalEncounterItem>,
     pub sections: Vec<JournalEncounterSection>,
@@ -54,7 +54,8 @@ pub struct JournalEncounterCreatureDisplay {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalEncounterItem {
     pub item: JournalEncounterItemInfo,
-    pub quantity: u32,
+    pub id: u32,
+    pub quantity: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -67,7 +68,10 @@ pub struct JournalEncounterItemInfo {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalEncounterSection {
     pub title: String,
-    pub body_text: String,
+    pub id: u32,
+    pub body_text: Option<String>,
+    pub spell: Option<ResourceReference>,
+    pub creature_display: Option<JournalEncounterCreatureDisplay>,
     pub sections: Option<Vec<JournalEncounterSection>>,
 }
 
@@ -80,9 +84,9 @@ pub struct JournalEncounterInstance {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalEncounterCategory {
-    pub key: Href,
-    pub name: String,
-    pub id: u32,
+    #[serde(rename = "type")]
+    pub category_type: String,
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Default)]
@@ -161,7 +165,7 @@ pub struct JournalInstanceResponse {
     pub id: u32,
     pub name: String,
     pub map: JournalInstanceMap,
-    pub area: JournalInstanceArea,
+    pub area: Option<JournalInstanceArea>,
     pub description: String,
     pub encounters: Vec<JournalInstanceEncounter>,
     pub expansion: JournalInstanceExpansion,
@@ -221,7 +225,7 @@ pub struct JournalInstanceMedia {
 pub struct JournalInstanceCategory {
     #[serde(rename = "type")]
     pub category_type: String,
-    pub name: String,
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

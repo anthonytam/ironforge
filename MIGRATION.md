@@ -36,6 +36,12 @@ with `links`, `id` and `assets`. Embedded references still have `key` and `id`.
 Creature types inside creature details use `creature_type.key.href`. Covenant
 and journal media IDs and journal asset file IDs are optional.
 
+Covenant abilities contain spell tooltips. Signature abilities and media are
+optional. Soulbinds link to `talent_tree`. Conduit ranks expose `id` and `tier`.
+Journal categories identify their `category_type`. Encounter items and sections
+have IDs, while quantity, body text, encounter descriptions, instance areas
+and modified crafting category names can be absent.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

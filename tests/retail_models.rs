@@ -91,3 +91,60 @@ fn sparse_media_and_creature_type_references() {
     assert_eq!(creature.creature_type.key.href, link()["href"]);
     assert_eq!(creature.creature_displays[0].id, 3);
 }
+
+#[test]
+fn covenant_abilities_and_conduits_embed_spell_tooltips() {
+    use ironforge::world_of_warcraft::covenant::types::{
+        ConduitResponse, CovenantResponse, SoulbindResponse,
+    };
+    let links = json!({"self":link()});
+    let tooltip = json!({"spell":reference(),"description":"Example","cast_time":"Instant"});
+    let covenant: CovenantResponse = from_value(json!({
+        "_links":links,"id":1,"name":"Example","description":"Example","renown_rewards":[],
+        "signature_ability":{"id":4,"spell_tooltip":tooltip},
+        "class_abilities":[{"id":5,"playable_class":reference(),"spell_tooltip":tooltip}]
+    }))
+    .unwrap();
+    assert_eq!(
+        covenant.signature_ability.unwrap().spell_tooltip.spell.id,
+        7
+    );
+    assert_eq!(covenant.class_abilities[0].id, 5);
+    let conduit: ConduitResponse = from_value(json!({
+        "_links":links,"id":2,"name":"Example","item":reference(),
+        "socket_type":{"type":"EXAMPLE","name":"Example"},
+        "ranks":[{"id":8,"tier":0,"spell_tooltip":tooltip}]
+    }))
+    .unwrap();
+    assert_eq!((conduit.ranks[0].id, conduit.ranks[0].tier), (8, 0));
+    let soulbind: SoulbindResponse = from_value(json!({
+        "_links":links,"id":3,"name":"Example","covenant":reference(),"creature":reference(),
+        "follower":{"name":"Example","id":1},"talent_tree":reference()
+    }))
+    .unwrap();
+    assert_eq!(soulbind.talent_tree.id, 7);
+}
+
+#[test]
+fn journal_sections_can_group_children_without_body_text() {
+    use ironforge::world_of_warcraft::{
+        journal::types::JournalEncounterResponse,
+        modified_crafting::types::ModifiedCraftingCategoryIndex,
+    };
+    let encounter:JournalEncounterResponse=from_value(json!({
+        "_links":{"self":link()},"id":2,"name":"Example","creatures":[],
+        "items":[{"id":9,"item":reference()}],"instance":reference(),"category":{"type":"DUNGEON"},
+        "sections":[{"id":3,"title":"Heading","sections":[{"id":4,"title":"Child","spell":reference()}]}]
+    })).unwrap();
+    assert_eq!(encounter.category.category_type, "DUNGEON");
+    assert_eq!(encounter.items[0].id, 9);
+    assert_eq!(encounter.items[0].quantity, None);
+    assert!(encounter.sections[0].body_text.is_none());
+    let child = &encounter.sections[0].sections.as_ref().unwrap()[0];
+    assert_eq!(child.spell.as_ref().unwrap().id, 7);
+    let index: ModifiedCraftingCategoryIndex = from_value(json!({
+        "_links":{"self":link()},"categories":[{"key":link(),"id":1}]
+    }))
+    .unwrap();
+    assert_eq!(index.categories[0].name, None);
+}

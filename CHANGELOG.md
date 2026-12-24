@@ -2,6 +2,8 @@
 
 ## 0.4.0 (unreleased)
 
+- Corrected covenant, soulbind, conduit and journal details and supported
+  unnamed modified crafting categories.
 - Fixed creature type references and media documents for Azerite essences,
   creature displays, guild crests, covenants and journal instances.
 - Corrected embedded media links on spell, pet, pet ability, playable class,
