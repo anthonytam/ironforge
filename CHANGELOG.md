@@ -5,6 +5,7 @@
 - Preserve retail response links, category hierarchies, localized search details, specialization data, equipment sets, character slugs and guild crests.
 - Decode populated guild activity, crest media, PvP links, paragon progress and soulbind sockets.
 - Accept PvP leaderboard entries without numeric IDs.
+- Decode protected character positions, currency, statistics, account house links and unlocked battle pet slots.
 - Added account collections for decor, heirlooms, mounts, pets, toys and transmogs.
 - Added isolated user account profiles and protected character requests.
 - Added server-side Battle.net authorization code exchange and scoped user tokens.

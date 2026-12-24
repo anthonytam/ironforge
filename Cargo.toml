@@ -12,6 +12,7 @@ categories = ["api-bindings", "asynchronous"]
 include = [
     "/src/**/*.rs",
     "/tests/**/*.rs",
+    "/tests/support/consent.py",
     "/tests/fixtures/*.json",
     "/examples/*.rs",
     "/examples/README.md",

@@ -193,9 +193,42 @@ application credentials.
 
 ### Optional local verification
 
-The ignored account test reads all nine routes. Use a consenting US account
-with a protected character. In addition to the application variables above,
-supply a short-lived `BLIZZARD_USER_TOKEN` with `wow.profile` and at least a
-minute remaining through your local secret manager. Run
-`cargo test --locked --test live_account -- --ignored`. Keep user tokens out
-of CI and source control. The scheduled public smoke test is independent.
+Run the ignored test with a consenting US account, the application credentials
+above and a protected character. It checks all nine private routes and tries
+up to three characters, preferring higher levels, if protected links return
+404. The account test never runs in scheduled CI.
+
+Set `BLIZZARD_EXPECT_COLLECTIONS` to a comma-separated list of collections
+known to contain entries. The default is `mounts`. Choices are `decor`,
+`heirlooms`, `mounts`, `pets`, `toys` and `transmogs`. Every collection route
+is requested. A missing document fails the check even if its collection
+could legitimately be empty. Only expected collections must have both a
+link and typed entries.
+
+For browser consent, register `https://localhost:8765/callback` for the
+application. Install Python 3 and OpenSSL with `req -addext` support. For a
+remote checkout, run this on the browser machine, replacing `user@host`.
+
+```sh
+ssh -N -L 127.0.0.1:8765:127.0.0.1:8765 user@host
+```
+
+In the checkout, run the following in a private terminal.
+
+```sh
+BLIZZARD_TEST_BROWSER=1 BLIZZARD_EXPECT_COLLECTIONS=mounts,pets,toys \
+  cargo test --locked --test live_account -- --ignored --nocapture
+```
+
+Open `https://localhost:8765/` in a private browser session within five
+minutes. Compare the temporary localhost certificate's SHA-256 fingerprint
+with the terminal output before accepting it for this session. Sign in on
+Battle.net. Close the tab and tunnel after the callback. The helper binds to
+IPv4 loopback only. It passes the callback to the test through a private pipe.
+The Rust client verifies state and exchanges the code.
+
+Alternatively, leave `BLIZZARD_TEST_BROWSER` unset and supply a short-lived
+`BLIZZARD_USER_TOKEN` with `wow.profile` and at least a minute remaining
+through a local secret manager. Run
+`cargo test --locked --test live_account -- --ignored`. Keep credentials,
+callback URLs with query parameters and private responses out of logs and CI.

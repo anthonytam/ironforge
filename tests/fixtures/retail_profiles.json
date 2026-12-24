@@ -176,7 +176,15 @@
   "/profile/user/wow/protected-character/17-5000000000": {
     "namespace": "profile-us",
     "body": {
-      "example": true
+      "id": 5000000000,
+      "name": "Example",
+      "wow_account": 42,
+      "character": {
+        "key": {"href": "https://example.invalid/character"},
+        "id": 5000000000,
+        "name": "Example",
+        "realm": {"id": 17}
+      }
     }
   },
   "/profile/wow/character/sample-realm/hero": {
