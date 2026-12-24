@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Fixed quest area, category and type routes, index links and structured rewards.
 - Fixed item previews and heirloom upgrades, including fractional color alpha.
   See the [retail model changes](MIGRATION.md#retail-models-in-040).
 - Added `SearchQuery` helpers for Rust ranges, matching or excluding several

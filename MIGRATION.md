@@ -7,6 +7,11 @@
 and spells decode as empty vectors. Heirloom upgrades read the API’s
 `binding` field into `binding_type`.
 
+The quest index now exposes links to `areas`, `categories` and `types`. Use their
+indexes and detail methods to discover quests. A quest may have a category
+without an area. Reward money exposes `value` (copper) and `units`. Reward items
+separate guaranteed `items` from `choice_of`, with optional quantities and requirements.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for
