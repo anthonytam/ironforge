@@ -26,3 +26,15 @@ impl WorldOfWarcraftForeverClient {
         Ok(self.client.get_href_with_metadata(href.clone()).await?.data)
     }
 }
+
+pub mod auction_house;
+pub mod ruleset;
+
+impl WorldOfWarcraftForeverClient {
+    async fn dynamic<T: serde::de::DeserializeOwned>(&self, path: String) -> crate::Result<T> {
+        use crate::client::ApiRequestHelper;
+        self.client
+            .request_and_deserialize(path, "dynamic-forever")
+            .await
+    }
+}

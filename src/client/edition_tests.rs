@@ -72,3 +72,62 @@ async fn classic_editions_select_their_own_namespace_and_share_oauth() {
         assert!(data.auctions[0].buyout.is_none());
     }
 }
+
+#[cfg(feature = "wow-forever")]
+#[tokio::test]
+async fn forever_uses_rulesets_and_house_scoped_commodities() {
+    let (server, client) = setup(1).await;
+    let wow = client.world_of_warcraft_forever();
+    let ns = "dynamic-forever-us";
+    let link = json!({"href":"https://example.invalid/ref"});
+    serve(
+        &server,
+        ns,
+        "/data/wow/ruleset/index",
+        json!({"rulesets":[{"key":link,"id":3}]}),
+    )
+    .await;
+    serve(
+        &server,
+        ns,
+        "/data/wow/ruleset/3",
+        json!({"id":3,"auctions":link,
+        "status":{"type":"UP","name":"Up"}}),
+    )
+    .await;
+    serve(
+        &server,
+        ns,
+        "/data/wow/ruleset/3/auctions/index",
+        json!({"auctions":[
+        {"id":110,"key":link,"name":"Example"},{"id":123,"key":link,"name":"Example"}]}),
+    )
+    .await;
+    serve(
+        &server,
+        ns,
+        "/data/wow/ruleset/3/auctions/123",
+        json!({"id":123,"commodities":link,
+        "ruleset":link,"auctions":[{"id":1,"item":{"id":3,"context":2,"bonus_lists":[4],
+        "modifiers":[{"type":2,"value":5}]},"quantity":1,"bid":7,"time_left":"SHORT"}]}),
+    )
+    .await;
+    serve(&server,ns,"/data/wow/ruleset/3/auctions/123/commodities",json!({"auctions":[
+        {"id":8,"item":{"id":5},"quantity":10,"unit_price":5000000000_u64,"time_left":"VERY_LONG"}]})).await;
+    let rulesets = wow.rulesets();
+    let index = rulesets.index().await.unwrap();
+    let ruleset = rulesets.get(index.rulesets[0].id).await.unwrap();
+    assert_eq!(ruleset.status.type_value, "UP");
+    let api = wow.auction_house();
+    let houses = api.index(ruleset.id).await.unwrap();
+    let id = houses.auctions[1].id;
+    let snapshot = api.auctions(ruleset.id, id).await.unwrap();
+    assert_eq!(snapshot.id, id);
+    assert_eq!(
+        snapshot.auctions[0].item.modifiers.as_ref().unwrap()[0].modifier_value,
+        5
+    );
+    assert!(snapshot.auctions[0].buyout.is_none());
+    let commodities = api.commodities(ruleset.id, id).await.unwrap();
+    assert_eq!(commodities.auctions[0].unit_price, Some(5000000000));
+}

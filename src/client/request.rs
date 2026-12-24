@@ -2,11 +2,19 @@ use super::{BlizzardAPIClient, BlizzardAPIClientError, Region};
 use crate::error::{Endpoint, HttpError};
 use crate::types::Href;
 use reqwest::Response;
-#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
+#[cfg(any(
+    feature = "wow-retail",
+    feature = "wow-classic",
+    feature = "wow-forever"
+))]
 use serde::Deserialize;
 use tracing::{debug, warn};
 use url::Url;
-#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
+#[cfg(any(
+    feature = "wow-retail",
+    feature = "wow-classic",
+    feature = "wow-forever"
+))]
 pub(crate) trait ApiRequestHelper {
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
@@ -21,7 +29,11 @@ pub(crate) trait ApiRequestHelper {
     ) -> Result<T, BlizzardAPIClientError>;
 }
 
-#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
+#[cfg(any(
+    feature = "wow-retail",
+    feature = "wow-classic",
+    feature = "wow-forever"
+))]
 impl ApiRequestHelper for BlizzardAPIClient {
     #[tracing::instrument(skip_all)]
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
@@ -93,7 +105,11 @@ pub(super) fn checked(
 }
 
 impl BlizzardAPIClient {
-    #[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
+    #[cfg(any(
+        feature = "wow-retail",
+        feature = "wow-classic",
+        feature = "wow-forever"
+    ))]
     pub(crate) async fn send_with_query(
         &self,
         api_path: String,
@@ -117,7 +133,11 @@ impl BlizzardAPIClient {
         .await
     }
 
-    #[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
+    #[cfg(any(
+        feature = "wow-retail",
+        feature = "wow-classic",
+        feature = "wow-forever"
+    ))]
     async fn send_authenticated(
         &self,
         api_path: String,
