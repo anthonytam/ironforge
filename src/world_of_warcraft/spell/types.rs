@@ -20,7 +20,7 @@ pub struct SpellMediaResponse {
     pub id: u32,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct SpellSearchParameters {
     pub _page: Option<u32>,
     pub locale: Option<String>,

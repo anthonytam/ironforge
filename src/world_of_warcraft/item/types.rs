@@ -235,7 +235,7 @@ pub struct ItemSubclassResponse {
     pub hide_subclass_in_tooltips: bool,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct ItemSearchParameters {
     pub _page: Option<u32>,
     pub locale: Option<String>,

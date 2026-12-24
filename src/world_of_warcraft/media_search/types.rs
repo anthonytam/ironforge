@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Default)]
 pub struct MediaSearchParameters {
     pub _page: Option<u32>,
     pub orderby: Option<String>,

@@ -36,7 +36,8 @@ impl<'a> JournalApi<'a> {
         &self,
         options: &JournalEncounterSearchParameters,
     ) -> Result<JournalEncounterSearchResponse, BlizzardAPIClientError> {
-        self.encounter_search_request(options).fetch(self.wow).await
+        self.encounter_search_with(&self.encounter_search_query(options))
+            .await
     }
 
     /// Search journal encounters one page at a time, starting at the requested page.
@@ -56,25 +57,40 @@ impl<'a> JournalApi<'a> {
         &self,
         options: &JournalEncounterSearchParameters,
     ) -> crate::SearchPaginator<'a, types::JournalEncounterSearchResponseItem> {
-        self.encounter_search_request(options).pages(self.wow)
+        Self::ENCOUNTER_SEARCH.pages(self.wow, self.encounter_search_query(options))
     }
 
-    fn encounter_search_request(
+    /// Fetch one typed page using custom Blizzard search fields and operators.
+    pub async fn encounter_search_with(
+        &self,
+        query: &crate::SearchQuery,
+    ) -> crate::Result<JournalEncounterSearchResponse> {
+        Self::ENCOUNTER_SEARCH.fetch(self.wow, query).await
+    }
+
+    /// Paginate a custom query. The paginator owns a copy of the query.
+    pub fn encounter_search_pages_with(
+        &self,
+        query: &crate::SearchQuery,
+    ) -> crate::SearchPaginator<'a, types::JournalEncounterSearchResponseItem> {
+        Self::ENCOUNTER_SEARCH.pages(self.wow, query.clone())
+    }
+
+    const ENCOUNTER_SEARCH: super::search::SearchEndpoint = super::search::SearchEndpoint {
+        document: "journal-encounter",
+        namespace: crate::Namespace::Static,
+    };
+
+    fn encounter_search_query(
         &self,
         options: &JournalEncounterSearchParameters,
-    ) -> super::search::SearchRequest {
-        let query = super::SearchQuery::ordered(options._page, options.orderby.as_deref())
-            .localized(
-                "instance.name",
-                options.instance_name.as_deref(),
-                options.locale.as_deref(),
-                self.wow.client.locale(),
-            );
-        super::search::SearchRequest {
-            document: "journal-encounter",
-            namespace: crate::Namespace::Static,
-            query,
-        }
+    ) -> crate::SearchQuery {
+        super::SearchQuery::ordered(options._page, options.orderby.as_deref()).localized(
+            "instance.name",
+            options.instance_name.as_deref(),
+            options.locale.as_deref(),
+            self.wow.client.locale(),
+        )
     }
 
     pub async fn expansion(

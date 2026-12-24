@@ -40,7 +40,7 @@ pub struct MountRequirements {
     pub faction: Option<TypeNode>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct MountSearchParameters {
     pub _page: Option<u32>,
     pub locale: Option<String>,

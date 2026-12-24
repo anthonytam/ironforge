@@ -76,7 +76,7 @@ impl<'a> ItemApi<'a> {
         &self,
         params: &ItemSearchParameters,
     ) -> Result<ItemSearchResponse, BlizzardAPIClientError> {
-        self.search_request(params).fetch(self.wow).await
+        self.search_with(&self.search_query(params)).await
     }
 
     /// Search items one page at a time, starting at the requested page.
@@ -96,21 +96,37 @@ impl<'a> ItemApi<'a> {
         &self,
         params: &ItemSearchParameters,
     ) -> crate::SearchPaginator<'a, types::ItemSearchResponseItem> {
-        self.search_request(params).pages(self.wow)
+        Self::SEARCH.pages(self.wow, self.search_query(params))
     }
 
-    fn search_request(&self, params: &ItemSearchParameters) -> super::search::SearchRequest {
-        let query = super::SearchQuery::ordered(params._page, params.orderby.as_deref()).localized(
+    /// Fetch one typed page using custom Blizzard search fields and operators.
+    pub async fn search_with(
+        &self,
+        query: &crate::SearchQuery,
+    ) -> crate::Result<ItemSearchResponse> {
+        Self::SEARCH.fetch(self.wow, query).await
+    }
+
+    /// Paginate a custom query. The paginator owns a copy of the query.
+    pub fn search_pages_with(
+        &self,
+        query: &crate::SearchQuery,
+    ) -> crate::SearchPaginator<'a, types::ItemSearchResponseItem> {
+        Self::SEARCH.pages(self.wow, query.clone())
+    }
+
+    const SEARCH: super::search::SearchEndpoint = super::search::SearchEndpoint {
+        document: "item",
+        namespace: crate::Namespace::Static,
+    };
+
+    fn search_query(&self, params: &ItemSearchParameters) -> crate::SearchQuery {
+        super::SearchQuery::ordered(params._page, params.orderby.as_deref()).localized(
             "name",
             params.name.as_deref(),
             params.locale.as_deref(),
             self.wow.client.locale(),
-        );
-        super::search::SearchRequest {
-            document: "item",
-            namespace: crate::Namespace::Static,
-            query,
-        }
+        )
     }
 }
 

@@ -55,7 +55,7 @@ pub struct AzeriteEssenceMedia {
     pub id: u32,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct AzeriteEssenceSearchParameters {
     pub _page: Option<u32>,
     pub orderby: Option<String>,

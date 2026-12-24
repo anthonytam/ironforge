@@ -31,16 +31,21 @@ Use `search(&params).await?` when you want one page. For multiple pages,
 use `search_pages(&params)` on items, spells, creatures, mounts, realms,
 media or Azerite essences. Journal encounters use `encounter_search_pages`.
 
+For custom filters, use `search_with` or `search_pages_with` on the resource.
+Journal encounters use `encounter_search_with` and `encounter_search_pages_with`.
+The resource selects the document, namespace and result type. For other
+documents, use the client's generic `search` and `search_pages` methods.
+
 ```rust
-use ironforge::{Namespace, SearchQuery, WorldOfWarcraftClient};
-use ironforge::world_of_warcraft::item::types::ItemSearchResponseItem;
+use ironforge::{SearchQuery, WorldOfWarcraftClient};
 
 async fn list_items(wow: &WorldOfWarcraftClient) -> ironforge::Result<()> {
     let query = SearchQuery::new()
         .field("level", "[100,200]")
         .order_by("id:asc");
     let mut pages = wow
-        .search_pages::<ItemSearchResponseItem>("item", Namespace::Static, &query)
+        .items()
+        .search_pages_with(&query)
         .page_size(50)
         .max_pages(3);
 
