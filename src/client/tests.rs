@@ -86,6 +86,7 @@ async fn search_encodes_each_field_and_value_once() {
         .and(header("Battlenet-Namespace", "static-us"))
         .and(query_param("name.fr_FR", "Cœur & + #?"))
         .and(query_param("quality.type!", "POOR||COMMON"))
+        .and(query_param("inventory_type.type", "HEAD||NECK"))
         .and(query_param("id", "[10,100)"))
         .and(query_param("orderby", "id:desc,name:asc"))
         .and(query_param("_page", "2"))
@@ -96,13 +97,32 @@ async fn search_encodes_each_field_and_value_once() {
         .await;
     let query = SearchQuery::new()
         .field("name.fr_FR", "Cœur & + #?")
-        .exclude("quality.type", "POOR||COMMON")
-        .field("id", "[10,100)")
-        .order_by("id:desc,name:asc")
+        .exclude_any("quality.type", ["POOR", "COMMON"])
+        .any_of("inventory_type.type", ["HEAD", "NECK"])
+        .range("id", 10..100)
+        .descending("id")
+        .ascending("name")
         .page(2)
         .page_size(50);
     let data: Value = wow.search("item", "static", &query).await.unwrap();
     assert_eq!(data["results"], json!([]));
+}
+
+#[tokio::test]
+async fn empty_search_lists_fail_before_authentication() {
+    let (server, wow) = setup_with_tokens(0).await;
+    let query = SearchQuery::new().any_of("id", Vec::<u32>::new());
+    assert!(matches!(
+        wow.items().search_with(&query).await,
+        Err(BlizzardAPIClientError::ConfigurationError(_))
+    ));
+    let query = SearchQuery::new().exclude_any("id", Vec::<u32>::new());
+    let mut pages = wow.items().search_pages_with(&query);
+    assert!(matches!(
+        pages.next_page().await,
+        Err(BlizzardAPIClientError::ConfigurationError(_))
+    ));
+    assert!(server.received_requests().await.unwrap().is_empty());
 }
 
 #[tokio::test]

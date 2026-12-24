@@ -1,5 +1,6 @@
 //! Small, credentialed smoke test for CI. Avoid player-specific data and large auction snapshots.
 use ironforge::{
+    SearchQuery,
     api_client::{BlizzardAPIClient, BlizzardAPIClientError},
     world_of_warcraft::{
         WorldOfWarcraftClient,
@@ -65,7 +66,7 @@ async fn public_game_data() {
         ..Default::default()
     };
     let mut pages = wow.realms().search_pages(&params).page_size(3).max_pages(2);
-    let mut previous_id = 0;
+    let mut ids = Vec::new();
     for expected in 1..=2 {
         let page = checked("realm search", pages.next_page().await).expect("missing realm page");
         assert_eq!(page.page, expected);
@@ -73,15 +74,30 @@ async fn public_game_data() {
         for hit in page.results {
             assert!(hit.data.timezone == timezone);
             assert!(
-                hit.data.id > previous_id,
+                ids.last().is_none_or(|id| hit.data.id > *id),
                 "expected distinct realms ordered by ID"
             );
-            previous_id = hit.data.id;
+            ids.push(hit.data.id);
         }
     }
     assert_eq!(pages.pages_fetched(), 2);
     assert!(pages.is_finished());
     assert!(checked("realm search limit", pages.next_page().await).is_none());
+
+    // Reuse the observed IDs so this stays independent of individual realms.
+    let query = SearchQuery::new()
+        .range("id", ids[0]..=ids[5])
+        .exclude_any("id", [ids[0], ids[1]])
+        .any_of("timezone", [timezone, "America/Chicago"])
+        .descending("timezone")
+        .ascending("id")
+        .page_size(4);
+    let filtered = checked(
+        "custom realm search",
+        wow.realms().search_with(&query).await,
+    );
+    let actual: Vec<_> = filtered.results.iter().map(|hit| hit.data.id).collect();
+    assert_eq!(actual, ids[2..]);
 
     let connected = checked(
         "connected realm index",

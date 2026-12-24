@@ -74,7 +74,7 @@ impl<'a, T> SearchPaginator<'a, T> {
         // both fields, so malformed raw values fail validation before I/O.
         let mut next = 1;
         let mut size = None;
-        query.0.retain(|(key, value)| {
+        query.terms.retain(|(key, value)| {
             match key.as_str() {
                 "_page" => next = value.parse().unwrap_or(0),
                 "_pageSize" => size = Some(value.parse().unwrap_or(0)),

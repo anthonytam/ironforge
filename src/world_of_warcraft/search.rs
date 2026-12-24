@@ -13,9 +13,9 @@ pub use paginator::SearchPaginator;
 /// use ironforge::world_of_warcraft::SearchQuery;
 /// let query = SearchQuery::new()
 ///     .field("realms.timezone", "America/New_York")
-///     .field("id", "[10,100)")
-///     .exclude("status.type", "DOWN||UNKNOWN")
-///     .order_by("id:desc,name:asc")
+///     .range("id", 10..100)
+///     .exclude_any("status.type", ["DOWN", "UNKNOWN"])
+///     .descending("id").ascending("name")
 ///     .page(1).page_size(100);
 /// ```
 ///
@@ -32,7 +32,7 @@ pub use paginator::SearchPaginator;
 ///     ..Default::default()
 /// };
 /// let page = wow.items().search(&params).await?;
-/// let query = SearchQuery::new().field("level", "[100,200]").order_by("id:asc");
+/// let query = SearchQuery::new().range("level", 100..=200).ascending("id");
 /// let page = wow.items().search_with(&query).await?;
 /// let mut pages = wow.items().search_pages_with(&query).max_pages(2);
 /// # Ok(())
@@ -40,7 +40,10 @@ pub use paginator::SearchPaginator;
 /// ```
 #[derive(Debug, Clone, Default)]
 #[must_use]
-pub struct SearchQuery(Vec<(String, String)>);
+pub struct SearchQuery {
+    terms: Vec<(String, String)>,
+    empty_filter: bool,
+}
 
 impl SearchQuery {
     pub fn new() -> Self {
@@ -48,7 +51,7 @@ impl SearchQuery {
     }
 
     pub fn field(mut self, key: impl Into<String>, value: impl ToString) -> Self {
-        self.0.push((key.into(), value.to_string()));
+        self.terms.push((key.into(), value.to_string()));
         self
     }
 
@@ -57,13 +60,93 @@ impl SearchQuery {
         self.field(format!("{key}!"), value)
     }
 
-    pub fn order_by(self, fields: impl ToString) -> Self {
-        self.field("orderby", fields)
+    /// Filter using Rust range bounds. For example, `100..200` becomes
+    /// `[100,200)`, `100..` becomes `[100,]`, and `..=200` becomes `[,200]`.
+    /// A fully unbounded range adds no filter.
+    pub fn range<T: std::fmt::Display>(
+        self,
+        key: impl Into<String>,
+        range: impl std::ops::RangeBounds<T>,
+    ) -> Self {
+        use std::ops::Bound::*;
+        let (start, end) = (range.start_bound(), range.end_bound());
+        let left = match start {
+            Included(n) => format!("[{n}"),
+            Excluded(n) => format!("({n}"),
+            Unbounded => match end {
+                Included(_) => "[".into(),
+                Excluded(_) => "(".into(),
+                Unbounded => return self,
+            },
+        };
+        let right = match end {
+            Included(n) => format!("{n}]"),
+            Excluded(n) => format!("{n})"),
+            Unbounded if matches!(start, Included(_)) => "]".into(),
+            Unbounded => ")".into(),
+        };
+        self.field(key, format!("{left},{right}"))
+    }
+
+    /// Match any of the supplied values using Blizzard's `||` operator.
+    /// An empty list causes a configuration error when the search runs.
+    pub fn any_of<V: ToString>(
+        mut self,
+        key: impl Into<String>,
+        values: impl IntoIterator<Item = V>,
+    ) -> Self {
+        let mut values = values.into_iter();
+        let Some(first) = values.next() else {
+            self.empty_filter = true;
+            return self;
+        };
+        let mut expression = first.to_string();
+        for value in values {
+            expression.push_str("||");
+            expression.push_str(&value.to_string());
+        }
+        self.field(key, expression)
+    }
+
+    /// Exclude all supplied values using `field!=a||b`. Empty lists produce
+    /// a configuration error when the search runs.
+    pub fn exclude_any<V: ToString>(self, key: &str, values: impl IntoIterator<Item = V>) -> Self {
+        self.any_of(format!("{key}!"), values)
+    }
+
+    /// Append a raw sort expression, for example `"level:desc,id:asc"`.
+    /// Sort keys share one `orderby` parameter in the order they are added.
+    pub fn order_by(mut self, fields: impl ToString) -> Self {
+        let term = fields.to_string();
+        if let Some((_, order)) = self
+            .terms
+            .iter_mut()
+            .rev()
+            .find(|(name, _)| name == "orderby")
+        {
+            if !order.is_empty() {
+                order.push(',');
+            }
+            order.push_str(&term);
+            self
+        } else {
+            self.field("orderby", term)
+        }
+    }
+
+    /// Append an ascending sort key to the current ordering.
+    pub fn ascending(self, key: &str) -> Self {
+        self.order_by(format!("{key}:asc"))
+    }
+
+    /// Append a descending sort key to the current ordering.
+    pub fn descending(self, key: &str) -> Self {
+        self.order_by(format!("{key}:desc"))
     }
 
     fn replace(&mut self, key: &str, value: u32) {
-        self.0.retain(|(name, _)| name != key);
-        self.0.push((key.into(), value.to_string()));
+        self.terms.retain(|(name, _)| name != key);
+        self.terms.push((key.into(), value.to_string()));
     }
 
     /// Set the one-based page, replacing any previous page selection.
@@ -143,10 +226,15 @@ impl WorldOfWarcraftClient {
         namespace: impl AsRef<str>,
         query: &SearchQuery,
     ) -> Result<T, BlizzardAPIClientError> {
+        if query.empty_filter {
+            return Err(BlizzardAPIClientError::ConfigurationError(
+                "Search value lists must contain at least one value".into(),
+            ));
+        }
         let path = format!("/data/wow/search/{document}");
         let response = self
             .client
-            .send_with_query(path, namespace, &query.0)
+            .send_with_query(path, namespace, &query.terms)
             .await?;
         crate::client::decode_json(response).await
     }
@@ -155,6 +243,50 @@ impl WorldOfWarcraftClient {
 #[cfg(test)]
 mod tests {
     use super::SearchQuery;
+
+    #[test]
+    fn ranges_use_blizzard_boundaries() {
+        use std::ops::Bound::{Excluded, Included};
+        let query = SearchQuery::new()
+            .range("id", 1u32..10)
+            .range("id", -4..=0)
+            .range("id", 2..)
+            .range("id", ..10)
+            .range("id", ..=10)
+            .range("id", (Excluded(2), Included(5)))
+            .range::<u32>("id", ..);
+        let values: Vec<_> = query
+            .terms
+            .iter()
+            .map(|(_, value)| value.as_str())
+            .collect();
+        assert_eq!(
+            values,
+            ["[1,10)", "[-4,0]", "[2,]", "(,10)", "[,10]", "(2,5]"]
+        );
+    }
+
+    #[test]
+    fn helpers_preserve_raw_terms_and_sort_priority() {
+        let query = SearchQuery::new()
+            .field("_tag", "a")
+            .order_by("level:desc")
+            .any_of("id", [1, 2])
+            .field("_tag", "b")
+            .ascending("name")
+            .order_by("id:desc")
+            .exclude("status.type", "DOWN");
+        assert_eq!(
+            query.terms,
+            [
+                ("_tag".into(), "a".into()),
+                ("orderby".into(), "level:desc,name:asc,id:desc".into()),
+                ("id".into(), "1||2".into()),
+                ("_tag".into(), "b".into()),
+                ("status.type!".into(), "DOWN".into()),
+            ]
+        );
+    }
 
     #[test]
     fn pagination_replaces_only_reserved_terms() {
@@ -167,7 +299,7 @@ mod tests {
             .page(3)
             .page_size(10);
         let pairs: Vec<_> = query
-            .0
+            .terms
             .iter()
             .map(|(k, v)| (k.as_str(), v.as_str()))
             .collect();
