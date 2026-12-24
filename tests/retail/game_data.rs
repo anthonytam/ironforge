@@ -1,5 +1,5 @@
+use super::super::support::{checked, client};
 use super::Report;
-use crate::{checked, support::client};
 use ironforge::{Locale, Region, SearchQuery};
 
 #[tokio::test]

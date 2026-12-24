@@ -7,6 +7,9 @@ use tokio::{
     time::{Instant, sleep_until},
 };
 
+// Only labeled requests participate in the library test binary's audit.
+tokio::task_local! { pub(crate) static ENDPOINT: &'static str; }
+
 static LIMITER: LazyLock<RateLimiter> = LazyLock::new(RateLimiter::default);
 static BUDGET: Mutex<Budget> = Mutex::const_new(Budget::new(240));
 
@@ -78,4 +81,25 @@ pub async fn send<T>(call: impl Future<Output = ironforge::Result<T>>) -> ironfo
     // Serializing across tests prevents concurrent bursts and ensures no other
     // request can slip through after a 429.
     BUDGET.lock().await.run(call).await
+}
+
+// Keep OAuth response bodies, request URLs and credentials out of public CI logs.
+#[allow(dead_code)]
+pub async fn checked<T>(endpoint: &str, request: impl Future<Output = ironforge::Result<T>>) -> T {
+    let result = send(request).await;
+    result.unwrap_or_else(|err| {
+        use Error::*;
+        let reason = match err {
+            AuthenticationError(_) => "authentication rejected",
+            AccessTokenFetchError(_)
+            | AccessTokenDeserializationError(_)
+            | AccessTokenExpiredError(_) => "OAuth token failure",
+            DeserializationError(_) => "unexpected response schema",
+            RateLimitError(_) => "rate limited",
+            NetworkError(_) | RequestTimeoutError(_) => "connection or timeout",
+            HttpRequestError(details) => panic!("{endpoint} returned HTTP {}", details.status),
+            _ => "API request failed",
+        };
+        panic!("{endpoint}: {reason}")
+    })
 }

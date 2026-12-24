@@ -1,6 +1,6 @@
 //! Bounded live probes. Preserve endpoint labels while keeping player details,
 //! URLs, response bodies and grant information out of test failures.
-use crate::support::send;
+use super::support::{ENDPOINT, send};
 use ironforge::Error;
 use std::collections::BTreeSet;
 
@@ -31,7 +31,7 @@ impl Report {
         allow_missing: bool,
     ) -> Option<T> {
         assert!(self.attempted.insert(label), "duplicate route {label}");
-        match send(call).await {
+        match ENDPOINT.scope(label, send(call)).await {
             Ok(value) => Some(value),
             Err(Error::EndpointNotFoundError(_)) if allow_missing => {
                 self.missing.push(label);

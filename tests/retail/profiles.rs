@@ -1,8 +1,5 @@
+use super::super::support::{checked, client, send};
 use super::Report;
-use crate::{
-    checked,
-    support::{client, send},
-};
 use ironforge::{Error, Locale, Region, WorldOfWarcraftClient};
 use std::env;
 use url::Url;

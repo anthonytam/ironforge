@@ -41,6 +41,10 @@ impl ApiRequestHelper for BlizzardAPIClient {
 pub(crate) async fn decode_json<T: serde::de::DeserializeOwned>(
     response: Response,
 ) -> crate::Result<T> {
+    #[cfg(test)]
+    if let Some(audit) = crate::field_audit::current() {
+        return audit.decode(response).await;
+    }
     response
         .json()
         .await

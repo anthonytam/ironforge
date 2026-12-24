@@ -2,10 +2,10 @@
 mod catalog;
 mod retail;
 mod support;
-use support::{client, send};
+use support::{checked, client};
 
 use ironforge::{
-    Error as BlizzardAPIClientError, Locale, Region, SearchQuery,
+    Locale, Region, SearchQuery,
     world_of_warcraft::{
         azerite_essence::types::AzeriteEssenceSearchParameters,
         item::types::ItemSearchParameters,
@@ -13,26 +13,6 @@ use ironforge::{
         spell::types::{SpellSearchParameters, SpellSearchResponse},
     },
 };
-// Keep OAuth response bodies, request URLs and credentials out of public CI logs.
-async fn checked<T>(endpoint: &str, request: impl Future<Output = ironforge::Result<T>>) -> T {
-    let result = send(request).await;
-    result.unwrap_or_else(|err| {
-        use BlizzardAPIClientError::*;
-        let reason = match err {
-            AuthenticationError(_) => "authentication rejected",
-            AccessTokenFetchError(_)
-            | AccessTokenDeserializationError(_)
-            | AccessTokenExpiredError(_) => "OAuth token failure",
-            DeserializationError(_) => "unexpected response schema",
-            RateLimitError(_) => "rate limited",
-            NetworkError(_) | RequestTimeoutError(_) => "connection or timeout",
-            HttpRequestError(details) => panic!("{endpoint} returned HTTP {}", details.status),
-            _ => "API request failed",
-        };
-        panic!("{endpoint}: {reason}")
-    })
-}
-
 #[tokio::test]
 #[ignore = "requires BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET"]
 async fn public_game_data() {
