@@ -52,6 +52,7 @@ pub mod creature;
 pub mod guild;
 pub mod guild_crest;
 pub mod heirloom;
+pub mod housing;
 pub mod item;
 pub mod item_appearance;
 pub mod journal;

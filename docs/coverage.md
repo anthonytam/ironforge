@@ -15,6 +15,7 @@ Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 - Creature
 - Guild Crest
 - Heirloom
+- Housing Decor (decor, fixtures, fixture hooks and rooms with indexes, details and search)
 - Item (detail, media, search, class and set indexes, class, subclass and set details)
 - Item Appearance (detail, sets, slots and search)
 - Journal
