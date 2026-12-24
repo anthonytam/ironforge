@@ -8,7 +8,8 @@ pub struct QuestResponse {
     pub links: Links,
     pub id: u32,
     pub title: String,
-    pub area: QuestArea,
+    pub area: Option<QuestArea>,
+    pub category: Option<QuestCategorySummary>,
     pub description: String,
     pub requirements: QuestRequirements,
     pub rewards: Option<QuestRewards>,
@@ -18,7 +19,9 @@ pub struct QuestResponse {
 pub struct QuestIndexResponse {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub quests: Vec<QuestSummary>,
+    pub categories: Href,
+    pub areas: Href,
+    pub types: Href,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -94,14 +97,45 @@ pub struct QuestFaction {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct QuestRewards {
     pub experience: Option<u32>,
-    pub money: Option<u32>,
-    pub items: Option<Vec<QuestRewardItem>>,
+    pub money: Option<QuestMoney>,
+    pub items: Option<QuestRewardItems>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QuestMoney {
+    /// Total reward in copper.
+    pub value: u64,
+    pub units: QuestMoneyUnits,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QuestMoneyUnits {
+    pub gold: u64,
+    pub silver: u32,
+    pub copper: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QuestRewardItems {
+    /// Items awarded together.
+    #[serde(default)]
+    pub items: Vec<QuestRewardItem>,
+    /// Alternatives offered to the player.
+    #[serde(default)]
+    pub choice_of: Vec<QuestRewardItem>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct QuestRewardItem {
     pub item: QuestItem,
-    pub quantity: u32,
+    pub quantity: Option<u32>,
+    pub requirements: Option<QuestRewardRequirements>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QuestRewardRequirements {
+    #[serde(default)]
+    pub playable_specializations: Vec<crate::world_of_warcraft::types::common::ResourceReference>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

@@ -38,7 +38,7 @@ impl QuestApi<'_> {
         self.wow
             .client
             .request_and_deserialize(
-                format!("/data/wow/quest-area/{quest_area_id}"),
+                format!("/data/wow/quest/area/{quest_area_id}"),
                 crate::Namespace::Static,
             )
             .await
@@ -48,7 +48,7 @@ impl QuestApi<'_> {
         self.wow
             .client
             .request_and_deserialize(
-                "/data/wow/quest-area/index".to_string(),
+                "/data/wow/quest/area/index".to_string(),
                 crate::Namespace::Static,
             )
             .await
@@ -61,7 +61,7 @@ impl QuestApi<'_> {
         self.wow
             .client
             .request_and_deserialize(
-                format!("/data/wow/quest-category/{quest_category_id}"),
+                format!("/data/wow/quest/category/{quest_category_id}"),
                 crate::Namespace::Static,
             )
             .await
@@ -73,7 +73,7 @@ impl QuestApi<'_> {
         self.wow
             .client
             .request_and_deserialize(
-                "/data/wow/quest-category/index".to_string(),
+                "/data/wow/quest/category/index".to_string(),
                 crate::Namespace::Static,
             )
             .await
@@ -86,7 +86,7 @@ impl QuestApi<'_> {
         self.wow
             .client
             .request_and_deserialize(
-                format!("/data/wow/quest-type/{quest_type_id}"),
+                format!("/data/wow/quest/type/{quest_type_id}"),
                 crate::Namespace::Static,
             )
             .await
@@ -96,7 +96,7 @@ impl QuestApi<'_> {
         self.wow
             .client
             .request_and_deserialize(
-                "/data/wow/quest-type/index".to_string(),
+                "/data/wow/quest/type/index".to_string(),
                 crate::Namespace::Static,
             )
             .await
