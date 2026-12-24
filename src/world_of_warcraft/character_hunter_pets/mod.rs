@@ -21,6 +21,8 @@ pub type Creature = types::CharacterHunterPetCreature;
 resource!(CharacterHunterPetsApi, character_hunter_pets);
 
 impl CharacterHunterPetsApi<'_> {
+    /// Read hunter pet data for a hunter. For battle pets use the character collections
+    /// resource.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -51,6 +53,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

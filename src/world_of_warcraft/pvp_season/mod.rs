@@ -11,6 +11,7 @@ use super::WorldOfWarcraftClient;
 resource!(PvpSeasonApi, pvp_seasons);
 
 impl PvpSeasonApi<'_> {
+    /// Read the season's dates and links to rankings and rewards.
     pub async fn get(
         &self,
         pvp_season_id: u32,
@@ -24,6 +25,7 @@ impl PvpSeasonApi<'_> {
             .await
     }
 
+    /// List PvP seasons and the current season reference.
     pub async fn index(&self) -> Result<PvpSeasonIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -34,6 +36,7 @@ impl PvpSeasonApi<'_> {
             .await
     }
 
+    /// Read ranked characters for a season and bracket slug.
     pub async fn pvp_leaderboard(
         &self,
         pvp_season_id: u32,
@@ -48,6 +51,7 @@ impl PvpSeasonApi<'_> {
             .await
     }
 
+    /// Discover leaderboard links for a season. Some brackets have no numeric ID.
     pub async fn pvp_leaderboard_index(
         &self,
         pvp_season_id: u32,
@@ -61,6 +65,7 @@ impl PvpSeasonApi<'_> {
             .await
     }
 
+    /// List available rewards for a PvP season.
     pub async fn pvp_rewards_index(
         &self,
         pvp_season_id: u32,

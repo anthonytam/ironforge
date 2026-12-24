@@ -7,6 +7,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(RegionApi, regions);
 
 impl RegionApi<'_> {
+    /// List regions.
     pub async fn index(&self) -> Result<RegionIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -17,6 +18,7 @@ impl RegionApi<'_> {
             .await
     }
 
+    /// Fetch region details by ID.
     pub async fn get(&self, id: u32) -> Result<Region, BlizzardAPIClientError> {
         self.wow
             .client

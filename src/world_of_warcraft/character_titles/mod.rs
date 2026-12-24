@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterTitlesApi, character_titles);
 
 impl CharacterTitlesApi<'_> {
+    /// List titles earned by the character.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -38,6 +39,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

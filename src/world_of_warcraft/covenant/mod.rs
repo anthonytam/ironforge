@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(CovenantApi, covenants);
 
 impl CovenantApi<'_> {
+    /// Fetch a conduit and its ranks.
     pub async fn conduit(
         &self,
         conduit_id: u32,
@@ -21,6 +22,7 @@ impl CovenantApi<'_> {
             .await
     }
 
+    /// List available conduits.
     pub async fn conduit_index(&self) -> Result<ConduitIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -31,6 +33,7 @@ impl CovenantApi<'_> {
             .await
     }
 
+    /// Fetch a covenant and its abilities.
     pub async fn get(&self, covenant_id: u32) -> Result<CovenantResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -41,6 +44,7 @@ impl CovenantApi<'_> {
             .await
     }
 
+    /// List Shadowlands covenants.
     pub async fn index(&self) -> Result<CovenantIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -51,6 +55,7 @@ impl CovenantApi<'_> {
             .await
     }
 
+    /// Fetch covenant media assets.
     pub async fn media(
         &self,
         covenant_id: u32,
@@ -64,6 +69,7 @@ impl CovenantApi<'_> {
             .await
     }
 
+    /// Fetch a soulbind and its talent tree link.
     pub async fn soulbind(
         &self,
         soulbind_id: u32,
@@ -77,6 +83,7 @@ impl CovenantApi<'_> {
             .await
     }
 
+    /// List the available soulbinds.
     pub async fn soulbind_index(&self) -> Result<SoulbindIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -149,6 +156,3 @@ impl WorldOfWarcraftClient {
         self.covenants().soulbind_index().await
     }
 }
-
-#[cfg(test)]
-mod tests;

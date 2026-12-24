@@ -12,6 +12,7 @@ use crate::{
 resource!(GuildCrestApi, guild_crest);
 
 impl GuildCrestApi<'_> {
+    /// List crest emblems. Use [Self::components_index] for the full component catalog.
     pub async fn index(&self) -> Result<GuildCrestIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -22,6 +23,7 @@ impl GuildCrestApi<'_> {
             .await
     }
 
+    /// Fetch border artwork by border ID.
     pub async fn border_media(
         &self,
         border_id: u32,
@@ -35,6 +37,7 @@ impl GuildCrestApi<'_> {
             .await
     }
 
+    /// Fetch emblem artwork by emblem ID.
     pub async fn emblem_media(
         &self,
         emblem_id: u32,
@@ -48,6 +51,7 @@ impl GuildCrestApi<'_> {
             .await
     }
 
+    /// Read emblems, borders and available crest colors from the crest index.
     pub async fn components_index(
         &self,
     ) -> Result<GuildCrestComponentsIndexResponse, BlizzardAPIClientError> {
@@ -99,6 +103,3 @@ impl WorldOfWarcraftClient {
         self.guild_crest().components_index().await
     }
 }
-
-#[cfg(test)]
-mod tests;

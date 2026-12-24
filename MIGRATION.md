@@ -2,6 +2,11 @@
 
 ## Retail models in 0.4.0
 
+Include `AuctionTimeLeft::UNKNOWN` in exhaustive matches. This fallback
+preserves the rest of the auction when Blizzard introduces a new duration.
+It has no implied ordering or known time range. Its serialized spelling
+is `UNKNOWN`, regardless of the original label.
+
 New response fields cover character and guild references, equipment and
 appearance, achievement categories, specialization trees, search results
 and resource links. Update struct literals to include the new fields and

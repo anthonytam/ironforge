@@ -9,6 +9,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(ReputationsApi, reputations);
 
 impl ReputationsApi<'_> {
+    /// List factions, including the roots of the faction hierarchy.
     pub async fn faction_index(&self) -> Result<ReputationFactionIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -18,6 +19,7 @@ impl ReputationsApi<'_> {
             )
             .await
     }
+    /// Read a faction and its reputation tier link.
     pub async fn faction(&self, id: u32) -> Result<ReputationFaction, BlizzardAPIClientError> {
         self.wow
             .client
@@ -27,6 +29,7 @@ impl ReputationsApi<'_> {
             )
             .await
     }
+    /// List reputation tier sets.
     pub async fn tiers_index(&self) -> Result<ReputationTiersIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -36,6 +39,7 @@ impl ReputationsApi<'_> {
             )
             .await
     }
+    /// Read tier names and signed standing thresholds for a tier set.
     pub async fn tiers(&self, id: u32) -> Result<ReputationTiers, BlizzardAPIClientError> {
         self.wow
             .client

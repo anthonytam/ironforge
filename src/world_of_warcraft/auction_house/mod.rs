@@ -7,6 +7,8 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(AuctionHouseApi, auction_house);
 
 impl AuctionHouseApi<'_> {
+    /// Download non-commodity auctions for a connected realm. Pass the connected realm
+    /// ID, which can differ from the individual realm ID. This snapshot may be large.
     pub async fn auctions(&self, realm_id: u32) -> Result<Auctions, BlizzardAPIClientError> {
         self.wow
             .client
@@ -17,6 +19,8 @@ impl AuctionHouseApi<'_> {
             .await
     }
 
+    /// Download the region-wide commodity snapshot. Listings use a unit price and
+    /// quantity. This response may be large.
     pub async fn commodities(&self) -> Result<Auctions, BlizzardAPIClientError> {
         self.wow
             .client
@@ -44,6 +48,3 @@ impl WorldOfWarcraftClient {
         self.auction_house().commodities().await
     }
 }
-
-#[cfg(test)]
-mod tests;

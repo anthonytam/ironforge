@@ -7,6 +7,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(RealmApi, realms);
 
 impl<'a> RealmApi<'a> {
+    /// List realms and their URL slugs in the configured region.
     pub async fn index(&self) -> Result<RealmIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -17,6 +18,7 @@ impl<'a> RealmApi<'a> {
             .await
     }
 
+    /// Fetch a realm by slug, for example `area-52`.
     pub async fn get(&self, realm_slug: impl AsRef<str>) -> Result<Realm, BlizzardAPIClientError> {
         self.wow
             .client
@@ -27,6 +29,7 @@ impl<'a> RealmApi<'a> {
             .await
     }
 
+    /// Search realms and return one page of localized matches.
     pub async fn search(
         &self,
         params: &RealmSearchParameters,

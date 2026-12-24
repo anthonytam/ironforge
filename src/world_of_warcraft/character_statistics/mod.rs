@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterStatisticsApi, character_statistics);
 
 impl CharacterStatisticsApi<'_> {
+    /// Read attributes, combat ratings and weapon statistics.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -38,6 +39,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

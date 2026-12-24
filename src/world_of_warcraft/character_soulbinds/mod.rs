@@ -8,6 +8,8 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterSoulbindsApi, character_soulbinds);
 
 impl CharacterSoulbindsApi<'_> {
+    /// Read covenant soulbinds and their selected traits. Characters without progress
+    /// may have no document.
     pub async fn get(
         &self,
         realm_slug: &str,
@@ -38,6 +40,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

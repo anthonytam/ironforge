@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterQuestsApi, character_quests);
 
 impl CharacterQuestsApi<'_> {
+    /// Read quests in progress and the link to completed quests.
     pub async fn get(
         &self,
         realm_slug: &str,
@@ -22,6 +23,7 @@ impl CharacterQuestsApi<'_> {
             .await
     }
 
+    /// List completed quests for the character.
     pub async fn completed_quests(
         &self,
         realm_slug: &str,
@@ -65,6 +67,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

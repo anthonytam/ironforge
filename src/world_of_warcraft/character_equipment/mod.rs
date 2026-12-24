@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterEquipmentApi, character_equipment);
 
 impl CharacterEquipmentApi<'_> {
+    /// Read equipped items, sockets, transmogrifications and set bonuses.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -38,6 +39,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

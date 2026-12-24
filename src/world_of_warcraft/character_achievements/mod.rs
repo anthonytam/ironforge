@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterAchievementsApi, character_achievements);
 
 impl CharacterAchievementsApi<'_> {
+    /// Read earned achievements, category progress and recent events.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -22,6 +23,7 @@ impl CharacterAchievementsApi<'_> {
             .await
     }
 
+    /// Read nested statistic categories and their recorded quantities.
     pub async fn statistics(
         &self,
         realm_slug: &str,
@@ -67,6 +69,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

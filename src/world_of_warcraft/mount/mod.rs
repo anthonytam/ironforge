@@ -9,6 +9,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(MountApi, mounts);
 
 impl<'a> MountApi<'a> {
+    /// List mounts.
     pub async fn index(&self) -> Result<MountIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -19,6 +20,7 @@ impl<'a> MountApi<'a> {
             .await
     }
 
+    /// Fetch mount details by ID.
     pub async fn get(&self, id: u32) -> Result<Mount, BlizzardAPIClientError> {
         self.wow
             .client
@@ -26,6 +28,7 @@ impl<'a> MountApi<'a> {
             .await
     }
 
+    /// Search mounts and return one page of matches.
     pub async fn search(
         &self,
         params: &MountSearchParameters,

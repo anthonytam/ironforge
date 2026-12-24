@@ -10,6 +10,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(ModifiedCraftingApi, modified_crafting);
 
 impl ModifiedCraftingApi<'_> {
+    /// Discover crafting category and reagent slot type indexes.
     pub async fn index(&self) -> Result<ModifiedCraftingIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -20,6 +21,7 @@ impl ModifiedCraftingApi<'_> {
             .await
     }
 
+    /// List modified crafting categories.
     pub async fn category_index(
         &self,
     ) -> Result<ModifiedCraftingCategoryIndex, BlizzardAPIClientError> {
@@ -32,6 +34,7 @@ impl ModifiedCraftingApi<'_> {
             .await
     }
 
+    /// List modified crafting reagent slot types.
     pub async fn reagent_slot_type_index(
         &self,
     ) -> Result<ModifiedCraftingReagentSlotTypeIndex, BlizzardAPIClientError> {
@@ -44,6 +47,7 @@ impl ModifiedCraftingApi<'_> {
             .await
     }
 
+    /// Fetch a crafting category by ID. Some categories lack a display name.
     pub async fn category(
         &self,
         category_id: u32,
@@ -57,6 +61,7 @@ impl ModifiedCraftingApi<'_> {
             .await
     }
 
+    /// Fetch a reagent slot type by ID.
     pub async fn reagent_slot_type(
         &self,
         slot_type_id: u32,

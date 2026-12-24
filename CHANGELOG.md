@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Preserve auction snapshots when Blizzard returns an unfamiliar duration by mapping it to `AuctionTimeLeft::UNKNOWN`.
 - Preserve retail response links, category hierarchies, localized search details, specialization data, equipment sets, character slugs and guild crests.
 - Decode populated guild activity, crest media, PvP links, paragon progress and soulbind sockets.
 - Accept PvP leaderboard entries without numeric IDs.

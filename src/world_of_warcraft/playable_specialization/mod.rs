@@ -21,6 +21,7 @@ pub type MediaAsset = types::PlayableSpecializationMediaAsset;
 resource!(PlayableSpecializationApi, playable_specializations);
 
 impl PlayableSpecializationApi<'_> {
+    /// Fetch a specialization's role, power type, talent trees and PvP talents.
     pub async fn get(
         &self,
         spec_id: u32,
@@ -33,6 +34,7 @@ impl PlayableSpecializationApi<'_> {
             )
             .await
     }
+    /// List character and pet specializations separately.
     pub async fn index(
         &self,
     ) -> Result<types::PlayableSpecializationIndexResponse, BlizzardAPIClientError> {
@@ -44,6 +46,7 @@ impl PlayableSpecializationApi<'_> {
             )
             .await
     }
+    /// Fetch specialization icon assets.
     pub async fn media(
         &self,
         spec_id: u32,

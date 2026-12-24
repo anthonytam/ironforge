@@ -13,6 +13,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(MythicKeystoneDungeonApi, mythic_keystone_dungeons);
 
 impl MythicKeystoneDungeonApi<'_> {
+    /// List Mythic Keystone dungeons.
     pub async fn index(&self) -> Result<MythicKeystoneDungeonIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -23,6 +24,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .await
     }
 
+    /// Read a dungeon's map and time limits by dungeon ID.
     pub async fn get(
         &self,
         dungeon_id: u32,
@@ -36,6 +38,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .await
     }
 
+    /// Discover links to Keystone seasons, periods and dungeons.
     pub async fn mythic_keystone_index(
         &self,
     ) -> Result<MythicKeystoneIndex, BlizzardAPIClientError> {
@@ -48,6 +51,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .await
     }
 
+    /// List Keystone periods including the current period.
     pub async fn mythic_keystone_period_index(
         &self,
     ) -> Result<MythicKeystonePeriodIndex, BlizzardAPIClientError> {
@@ -60,6 +64,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .await
     }
 
+    /// Fetch a Keystone period by period ID.
     pub async fn mythic_keystone_period(
         &self,
         period_id: u32,
@@ -73,6 +78,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .await
     }
 
+    /// List seasons and identify the current Keystone season.
     pub async fn mythic_keystone_season_index(
         &self,
     ) -> Result<MythicKeystoneSeasonIndex, BlizzardAPIClientError> {
@@ -85,6 +91,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .await
     }
 
+    /// Read a season's periods and dates. An ongoing season may lack an end date.
     pub async fn mythic_keystone_season(
         &self,
         season_id: u32,

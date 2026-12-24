@@ -114,11 +114,11 @@ of at most three hits. The smoke test separately checks pagination with a
 timezone filter and ascending IDs. Keep searches bounded. The test reads the process environment
 only. A missing credential or failed API call fails the test.
 
-The separate resource tests in the library also support a local, ignored `.env`.
-Run one explicitly, for example
-`cargo test --locked --lib test_item_functions -- --ignored`.
-Some of these tests depend on particular player or guild records or download
-large auction snapshots. They are excluded from the CI smoke test.
+Use the public suite for end-to-end checks. Resource-specific tests use
+synthetic responses and run offline. The live binaries read exported
+variables directly. They never load credentials from a local file.
+Run the [account checks](examples/README.md#optional-local-verification)
+and [large auction downloads](#live-request-budget) separately.
 
 ### Public Profile checks
 

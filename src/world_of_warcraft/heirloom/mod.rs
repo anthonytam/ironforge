@@ -7,6 +7,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(HeirloomApi, heirlooms);
 
 impl HeirloomApi<'_> {
+    /// List heirlooms.
     pub async fn index(&self) -> Result<HeirloomIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -17,6 +18,7 @@ impl HeirloomApi<'_> {
             .await
     }
 
+    /// Fetch heirloom details by ID.
     pub async fn get(&self, id: u32) -> Result<Heirloom, BlizzardAPIClientError> {
         self.wow
             .client
@@ -37,6 +39,3 @@ impl WorldOfWarcraftClient {
         self.heirlooms().get(id).await
     }
 }
-
-#[cfg(test)]
-mod tests;

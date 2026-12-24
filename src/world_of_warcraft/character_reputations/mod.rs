@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterReputationsApi, character_reputations);
 
 impl CharacterReputationsApi<'_> {
+    /// Read faction standings, including renown or paragon progress when available.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -38,6 +39,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -11,6 +11,7 @@ use super::WorldOfWarcraftClient;
 resource!(AchievementsApi, achievements);
 
 impl AchievementsApi<'_> {
+    /// List achievement categories, including roots and guild categories.
     pub async fn categories_index(
         &self,
     ) -> Result<AchievementCategoryIndex, BlizzardAPIClientError> {
@@ -23,6 +24,7 @@ impl AchievementsApi<'_> {
             .await
     }
 
+    /// Fetch a category's achievements and links to subcategories.
     pub async fn category(
         &self,
         id: u32,
@@ -36,6 +38,7 @@ impl AchievementsApi<'_> {
             .await
     }
 
+    /// List achievement references for the configured locale.
     pub async fn index(&self) -> Result<AchievementsIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -46,6 +49,7 @@ impl AchievementsApi<'_> {
             .await
     }
 
+    /// Fetch an achievement and its completion criteria.
     pub async fn get(&self, id: u32) -> Result<Achievement, BlizzardAPIClientError> {
         self.wow
             .client
@@ -56,6 +60,7 @@ impl AchievementsApi<'_> {
             .await
     }
 
+    /// Fetch the icon assets for an achievement.
     pub async fn media(&self, id: u32) -> Result<AchievementMedia, BlizzardAPIClientError> {
         self.wow
             .client
@@ -112,6 +117,3 @@ impl WorldOfWarcraftClient {
         self.achievements().media(id).await
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -7,6 +7,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(MythicRaidLeaderboardApi, mythic_raid_leaderboards);
 
 impl MythicRaidLeaderboardApi<'_> {
+    /// Read the Mythic Hall of Fame for a raid slug and faction.
     pub async fn get(
         &self,
         raid_name: &str,

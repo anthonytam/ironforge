@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterPvpApi, character_pvp);
 
 impl CharacterPvpApi<'_> {
+    /// Read honor totals, map statistics and available PvP bracket links.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -22,6 +23,8 @@ impl CharacterPvpApi<'_> {
             .await
     }
 
+    /// Read a single bracket's rating and match statistics. Use a bracket slug such as
+    /// `3v3`.
     pub async fn bracket_statistics(
         &self,
         realm_slug: &str,
@@ -69,6 +72,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

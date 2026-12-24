@@ -11,6 +11,7 @@ use super::WorldOfWarcraftClient;
 resource!(PetApi, pets);
 
 impl PetApi<'_> {
+    /// Fetch a battle pet species and its abilities by species ID.
     pub async fn get(&self, pet_id: u32) -> Result<PetResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -18,6 +19,7 @@ impl PetApi<'_> {
             .await
     }
 
+    /// List battle pet species.
     pub async fn index(&self) -> Result<PetIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -25,6 +27,7 @@ impl PetApi<'_> {
             .await
     }
 
+    /// Fetch artwork for a battle pet species.
     pub async fn media(&self, pet_id: u32) -> Result<PetMediaResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -35,6 +38,7 @@ impl PetApi<'_> {
             .await
     }
 
+    /// Fetch a battle pet ability by ability ID.
     pub async fn ability(
         &self,
         pet_ability_id: u32,
@@ -48,6 +52,7 @@ impl PetApi<'_> {
             .await
     }
 
+    /// List battle pet abilities.
     pub async fn ability_index(&self) -> Result<PetAbilityIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -58,6 +63,7 @@ impl PetApi<'_> {
             .await
     }
 
+    /// Fetch artwork for a battle pet ability.
     pub async fn ability_media(
         &self,
         pet_ability_id: u32,

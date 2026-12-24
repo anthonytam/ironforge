@@ -7,6 +7,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(WowTokenApi, wow_token);
 
 impl WowTokenApi<'_> {
+    /// Read the current regional WoW Token price and last update timestamp.
     pub async fn index(&self) -> Result<WowTokenIndex, BlizzardAPIClientError> {
         self.wow
             .client

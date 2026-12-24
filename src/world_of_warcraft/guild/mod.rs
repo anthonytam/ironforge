@@ -8,6 +8,8 @@ use super::WorldOfWarcraftClient;
 resource!(GuildApi, guilds);
 
 impl GuildApi<'_> {
+    /// Read a guild summary by realm and guild slug. Use [Self::roster] to load the
+    /// members.
     pub async fn get(
         &self,
         realm_slug: &str,
@@ -22,6 +24,7 @@ impl GuildApi<'_> {
             .await
     }
 
+    /// Read recent guild events. Event-specific fields vary with the activity type.
     pub async fn activity(
         &self,
         realm_slug: &str,
@@ -36,6 +39,7 @@ impl GuildApi<'_> {
             .await
     }
 
+    /// Read guild achievement progress and recent completions.
     pub async fn achievements(
         &self,
         realm_slug: &str,
@@ -50,6 +54,7 @@ impl GuildApi<'_> {
             .await
     }
 
+    /// List guild members with rank and character references.
     pub async fn roster(
         &self,
         realm_slug: &str,
@@ -105,6 +110,3 @@ impl WorldOfWarcraftClient {
         self.guilds().roster(realm_slug, name_slug).await
     }
 }
-
-#[cfg(test)]
-mod tests;

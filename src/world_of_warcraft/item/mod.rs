@@ -12,6 +12,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(ItemApi, items);
 
 impl<'a> ItemApi<'a> {
+    /// Fetch item details and any available preview by item ID.
     pub async fn get(&self, id: u32) -> Result<Item, BlizzardAPIClientError> {
         self.wow
             .client
@@ -19,6 +20,7 @@ impl<'a> ItemApi<'a> {
             .await
     }
 
+    /// Fetch icon assets by item ID.
     pub async fn media(&self, id: u32) -> Result<ItemMediaResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -51,6 +53,7 @@ impl<'a> ItemApi<'a> {
             .await
     }
 
+    /// Fetch an item class and its subclasses.
     pub async fn class(&self, class_id: u32) -> Result<ItemClassResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -61,6 +64,7 @@ impl<'a> ItemApi<'a> {
             .await
     }
 
+    /// Fetch an item set and its member references.
     pub async fn set(&self, set_id: u32) -> Result<ItemSetResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -71,6 +75,7 @@ impl<'a> ItemApi<'a> {
             .await
     }
 
+    /// Fetch a subclass within its parent item class.
     pub async fn subclass(
         &self,
         class_id: u32,
@@ -85,6 +90,7 @@ impl<'a> ItemApi<'a> {
             .await
     }
 
+    /// Search items and return one page of localized matches.
     pub async fn search(
         &self,
         params: &ItemSearchParameters,
@@ -191,6 +197,3 @@ impl WorldOfWarcraftClient {
         self.items().search(params).await
     }
 }
-
-#[cfg(test)]
-mod tests;

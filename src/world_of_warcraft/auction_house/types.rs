@@ -23,6 +23,9 @@ pub struct Auction {
     pub time_left: AuctionTimeLeft,
 }
 
+/// Blizzard's remaining-time category, shared by auctions and commodities.
+/// Unrecognized strings decode as [Self::UNKNOWN] to keep the snapshot usable.
+/// Serializing that fallback writes `UNKNOWN` and loses the original spelling.
 #[allow(non_camel_case_types)]
 #[derive(Debug, Serialize, Deserialize, PartialEq, Eq, Hash, Clone, Copy, strum::Display)]
 pub enum AuctionTimeLeft {
@@ -30,6 +33,9 @@ pub enum AuctionTimeLeft {
     MEDIUM,
     LONG,
     VERY_LONG,
+    /// A duration introduced after this client was released.
+    #[serde(other)]
+    UNKNOWN,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

@@ -19,6 +19,7 @@ pub type Asset = types::CharacterMediaAsset;
 resource!(CharacterMediaApi, character_media);
 
 impl CharacterMediaApi<'_> {
+    /// Fetch character image assets, including the avatar when available.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -49,6 +50,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

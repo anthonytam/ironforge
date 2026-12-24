@@ -11,6 +11,7 @@ use super::WorldOfWarcraftClient;
 resource!(QuestApi, quests);
 
 impl QuestApi<'_> {
+    /// Fetch a quest's requirements and rewards.
     pub async fn get(&self, quest_id: u32) -> Result<QuestResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -21,6 +22,7 @@ impl QuestApi<'_> {
             .await
     }
 
+    /// Discover quest area, category and type indexes.
     pub async fn index(&self) -> Result<QuestIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -31,6 +33,7 @@ impl QuestApi<'_> {
             .await
     }
 
+    /// Fetch a quest area by ID.
     pub async fn area(
         &self,
         quest_area_id: u32,
@@ -44,6 +47,7 @@ impl QuestApi<'_> {
             .await
     }
 
+    /// List quest areas.
     pub async fn area_index(&self) -> Result<QuestAreaIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -54,6 +58,7 @@ impl QuestApi<'_> {
             .await
     }
 
+    /// Fetch a quest category by ID.
     pub async fn category(
         &self,
         quest_category_id: u32,
@@ -67,6 +72,7 @@ impl QuestApi<'_> {
             .await
     }
 
+    /// List quest categories.
     pub async fn category_index(
         &self,
     ) -> Result<QuestCategoryIndexResponse, BlizzardAPIClientError> {
@@ -79,6 +85,7 @@ impl QuestApi<'_> {
             .await
     }
 
+    /// Fetch a quest type by ID.
     pub async fn quest_type(
         &self,
         quest_type_id: u32,
@@ -92,6 +99,7 @@ impl QuestApi<'_> {
             .await
     }
 
+    /// List quest types.
     pub async fn type_index(&self) -> Result<QuestTypeIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
