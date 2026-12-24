@@ -89,6 +89,29 @@ impl BlizzardAPIClient {
         namespace: impl AsRef<str>,
         query: &[(String, String)],
     ) -> Result<Response, BlizzardAPIClientError> {
+        self.send_authenticated(api_path, namespace, query, None)
+            .await
+    }
+
+    pub(crate) async fn account_request<T: serde::de::DeserializeOwned>(
+        &self,
+        path: String,
+        token: &super::UserToken,
+    ) -> crate::Result<T> {
+        decode_json(
+            self.send_authenticated(path, crate::Namespace::Profile, &[], Some(token))
+                .await?,
+        )
+        .await
+    }
+
+    async fn send_authenticated(
+        &self,
+        api_path: String,
+        namespace: impl AsRef<str>,
+        query: &[(String, String)],
+        user: Option<&super::UserToken>,
+    ) -> crate::Result<Response> {
         let mut url = self.get_api_url();
         url.set_path(&api_path);
         url.query_pairs_mut()
@@ -99,14 +122,15 @@ impl BlizzardAPIClient {
             "Battlenet-Namespace",
             crate::namespace::qualify(namespace.as_ref(), self.region),
         );
-        checked(self.send_attempts(request).await?, endpoint)
+        checked(self.send_attempts(request, user).await?, endpoint)
     }
 
     pub(crate) async fn send_href(&self, href: Href) -> Result<Response, BlizzardAPIClientError> {
         let url = self.validated_href(&href)?;
         let endpoint = Endpoint::Link(url.path().to_owned());
         checked(
-            self.send_attempts(self.reqwest_client.get(url)).await?,
+            self.send_attempts(self.reqwest_client.get(url), None)
+                .await?,
             endpoint,
         )
     }

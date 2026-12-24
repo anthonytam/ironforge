@@ -2,7 +2,7 @@
 
 Ironforge supports the US, EU, KR, TW and CN regions. The groups below cover
 retail Game Data and public Profile methods using application credentials.
-Account endpoints require user authorization with `wow.profile` and are unavailable.
+Account profiles require a user grant with `wow.profile`. Account collections are pending.
 Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 
 ## Game data
@@ -48,6 +48,7 @@ Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 
 ## Profiles
 
+- Account Profile (summary and protected character by ID)
 - Character Achievements
 - Character Appearance
 - Character Collections (including decor and quantities)

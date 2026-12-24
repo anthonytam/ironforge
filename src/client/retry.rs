@@ -61,6 +61,7 @@ impl BlizzardAPIClient {
     pub(super) async fn send_attempts(
         &self,
         request: RequestBuilder,
+        user: Option<&super::UserToken>,
     ) -> Result<reqwest::Result<Response>, BlizzardAPIClientError> {
         let mut attempt = 0;
         let mut refreshed = false;
@@ -68,13 +69,13 @@ impl BlizzardAPIClient {
             let next = request.try_clone().ok_or_else(|| {
                 BlizzardAPIClientError::ConfigurationError("Invalid API GET request".into())
             })?;
-            let token = self.admit_request().await?;
+            let token = self.admit_request(user).await?;
             let result = next.bearer_auth(&token).send().await;
             if attempt >= self.retry_policy.retries {
                 return Ok(result);
             }
             let delay = match &result {
-                Ok(r) if r.status() == StatusCode::UNAUTHORIZED && !refreshed => {
+                Ok(r) if r.status() == StatusCode::UNAUTHORIZED && user.is_none() && !refreshed => {
                     self.invalidate_token(&token).await;
                     refreshed = true;
                     Some(Duration::ZERO)
