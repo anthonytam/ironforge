@@ -2,6 +2,8 @@
 
 ## 0.4.0 (unreleased)
 
+- Added `items().class_index()` and `items().set_index()` and corrected item
+  class, subclass and set detail responses.
 - Correct the talent tree nodes URL and preserve hero trees and rank choices.
 - Use the dynamic namespace for Mythic Keystone data and handle ongoing seasons.
 - Fixed quest area, category and type routes, index links and structured rewards.

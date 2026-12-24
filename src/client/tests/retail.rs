@@ -201,3 +201,43 @@ async fn talent_routes_preserve_sparse_nodes_and_hero_choices() {
     assert_eq!(choice.talent.id, 1);
     assert!(choice.spell_tooltip.description.is_none());
 }
+
+#[tokio::test]
+async fn item_indexes_lead_to_classes_subclasses_and_sets() {
+    let (server, wow) = setup().await;
+    let class = json!({"id":2,"key":{"href":"https://example.invalid/class"},"name":"Weapons"});
+    let subclass =
+        json!({"id":7,"key":{"href":"https://example.invalid/subclass"},"name":"Swords"});
+    let set = json!({"id":3,"key":{"href":"https://example.invalid/set"},"name":"Set"});
+    for (suffix, body) in [
+        ("item-class/index", json!({"item_classes":[class]})),
+        (
+            "item-class/2",
+            json!({"id":2,"name":"Weapons","item_subclasses":[subclass]}),
+        ),
+        (
+            "item-class/2/item-subclass/7",
+            json!({"id":7,"item_class":class,"display_name":"Swords"}),
+        ),
+        ("item-set/index", json!({"item_sets":[set]})),
+        (
+            "item-set/3",
+            json!({"id":3,"name":"Set","items":[],"effects":[]}),
+        ),
+    ] {
+        respond(&server, &format!("/data/wow/{suffix}"), "static-us", body).await;
+    }
+    let items = wow.items();
+    let classes = items.class_index().await.unwrap();
+    let class = items.class(classes.item_classes[0].id).await.unwrap();
+    let subclass = items
+        .subclass(class.class_id, class.item_subclasses[0].id)
+        .await
+        .unwrap();
+    assert_eq!((subclass.item_class.id, subclass.subclass_id), (2, 7));
+    assert_eq!(subclass.hide_subclass_in_tooltips, None);
+    let sets = items.set_index().await.unwrap();
+    let set = items.set(sets.item_sets[0].id).await.unwrap();
+    assert_eq!(set.id, 3);
+    assert_eq!(set.is_effect_active, None);
+}
