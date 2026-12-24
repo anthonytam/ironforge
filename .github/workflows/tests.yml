@@ -99,6 +99,34 @@ jobs:
       - name: Build and verify the crate archive
         run: cargo +stable package --locked
 
+  editions:
+    name: Features (${{ matrix.features }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        features: [core, wow-classic, wow-forever, wow]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: ironforge-stable
+          cache-bin: false
+          save-if: false
+      - name: Test feature selection without implicit retail access
+        env:
+          FEATURES: ${{ matrix.features }}
+        run: |
+          args=(--locked --no-default-features)
+          if [[ "$FEATURES" != core ]]; then
+            args+=(--features "$FEATURES")
+          fi
+          cargo test "${args[@]}"
+          RUSTDOCFLAGS="-D warnings" cargo doc "${args[@]}" --no-deps
+
   live:
     needs: offline
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
