@@ -230,3 +230,35 @@ async fn housing_search_localizes_named_resources_and_accepts_id_only_hooks() {
         3
     );
 }
+
+#[tokio::test]
+async fn neighborhoods_are_scoped_to_dynamic_maps() {
+    let (server, wow) = setup().await;
+    respond(
+        &server,
+        "/data/wow/neighborhood-map/index",
+        "dynamic-us",
+        json!({"maps":[reference(2)]}),
+    )
+    .await;
+    respond(
+        &server,
+        "/data/wow/neighborhood-map/2",
+        "dynamic-us",
+        json!({"id":2,"name":"Map"}),
+    )
+    .await;
+    respond(
+        &server,
+        "/data/wow/neighborhood-map/2/neighborhood/42",
+        "dynamic-us",
+        json!({"id":42,"neighborhood_map":reference(2),"neighborhood_name":"Village"}),
+    )
+    .await;
+    let api = wow.neighborhoods();
+    let index = api.map_index().await.unwrap();
+    let map = api.map(index.maps[0].id).await.unwrap();
+    let village = api.get(map.id, 42).await.unwrap();
+    assert_eq!(village.neighborhood_map.id, 2);
+    assert_eq!(village.neighborhood_name, "Village");
+}
