@@ -20,20 +20,37 @@ fn guild_roster_is_separate_and_activity_can_be_empty() {
         GuildActivityResponse, GuildResponse, GuildRosterResponse,
     };
     let links = json!({"self":link()});
-    let guild = character();
+    let mut guild = character();
+    guild["slug"] = json!("example");
+    guild["faction"] = json!({"type":"A","name":"A"});
+    let color = json!({"id":2,"rgba":{"r":2,"g":3,"b":4,"a":0.5}});
     let summary:GuildResponse=from_value(json!({
         "_links":links,"id":2,"name":"Example","realm":guild["realm"],"faction":{"type":"A","name":"A"},
+        "crest":{"background":{"color":color},"emblem":{"id":3,"media":{"id":4,"key":link()},"color":color}},
         "member_count":1,"roster":link(),"achievements":link(),"achievement_points":7,"created_timestamp":1
     })).unwrap();
     let compact = json!({"key":link(),"id":4});
     let roster: GuildRosterResponse = from_value(json!({
         "_links":links,"guild":guild,"members":[{"rank":1,"character":{
-            "id":4,"name":"Example","level":10,"realm":{"key":link(),"id":3,"slug":"example"},
+            "id":4,"name":"Example","level":10,"key":link(),"slug":"sample","faction":{"type":"A"},"realm":{"key":link(),"id":3,"slug":"example"},
             "playable_class":compact,"playable_race":compact
         }}]
     }))
     .unwrap();
     assert_eq!(summary.member_count as usize, roster.members.len());
+    assert_eq!(summary.crest.unwrap().emblem.unwrap().color.rgba.a, 0.5);
+    assert_eq!(roster.guild.slug.as_deref(), Some("example"));
+    assert_eq!(roster.guild.faction.unwrap().name, "A");
+    assert_eq!(roster.members[0].character.slug.as_deref(), Some("sample"));
+    assert!(
+        roster.members[0]
+            .character
+            .faction
+            .as_ref()
+            .unwrap()
+            .name
+            .is_none()
+    );
     assert!(roster.members[0].joined_timestamp.is_none());
     let activity: GuildActivityResponse =
         from_value(json!({"_links":links,"guild":guild})).unwrap();
@@ -96,7 +113,12 @@ fn profile_links_use_resource_names_and_class_specific_links_can_be_absent() {
     ] {
         data[key] = json!({"href":format!("https://example.invalid/{key}")});
     }
+    data["covenant_progress"] =
+        json!({"chosen_covenant":reference(),"renown_level":10,"soulbinds":link()});
+    data["is_remix"] = json!(false);
     let profile: CharacterProfileResponse = from_value(data).unwrap();
+    assert_eq!(profile.covenant_progress.unwrap().renown_level, 10);
+    assert_eq!(profile.is_remix, Some(false));
     assert!(profile.character_equipment.href.ends_with("/equipment"));
     assert!(profile.character_hunter_pets.is_none() && profile.character_soulbinds.is_none());
     let title: CharacterTitle = from_value(reference()).unwrap();
@@ -112,10 +134,15 @@ fn equipment_accepts_compact_item_links_and_empty_sockets() {
         "item":item,"name":"Example","slot":kind,"quantity":1,"context":2,"quality":kind,
         "media":item,"item_class":reference(),"item_subclass":reference(),"inventory_type":kind,
         "binding":kind,"level":{"value":1,"display_string":"1"},"sockets":[{"socket_type":kind}],
+        "modified_crafting_stat":[{"id":4,"type":"HASTE","name":"Haste"}],
+        "transmog":{"item":reference(),"display_string":"Example","item_modified_appearance_id":2,
+            "second_item":reference(),"second_item_modified_appearance_id":3},
         "name_description":{"display_string":"Example","color":{"r":1,"g":2,"b":3,"a":1.0}},
         "requirements":{"playable_classes":{"links":[reference()],"display_string":"Example"}}
     }))
     .unwrap();
+    assert_eq!(equipped.modified_crafting_stat[0].stat_type, "HASTE");
+    assert_eq!(equipped.transmog.unwrap().second_item.unwrap().id, 1);
     assert_eq!(equipped.media.id, 9);
     assert!(equipped.item.name.is_none() && equipped.sockets[0].item.is_none());
     let classes = equipped.requirements.unwrap().playable_classes.unwrap();
@@ -205,11 +232,14 @@ fn character_activity_can_omit_difficulty_rating_and_brackets() {
     .unwrap();
     assert!(season.weekly_runs.is_empty());
     let pvp: CharacterPvpSummaryResponse = from_value(json!({
-        "_links":links,"character":character(),"honor_level":2,"honorable_kills":123
+        "_links":links,"character":character(),"honor_level":2,"honorable_kills":123,
+        "pvp_map_statistics":[{"world_map":{"id":42,"name":"Example"},
+            "match_statistics":{"played":3,"won":2,"lost":1}}]
     }))
     .unwrap();
     assert!(pvp.brackets.is_empty());
     assert_eq!(pvp.honorable_kills, 123);
+    assert_eq!(pvp.pvp_map_statistics[0].match_statistics.won, 2);
 }
 
 #[test]

@@ -2,6 +2,18 @@
 
 ## Retail models in 0.4.0
 
+New response fields cover character and guild references, equipment and
+appearance, achievement categories, specialization trees, search results
+and resource links. Update struct literals to include the new fields and
+use `..` in patterns that only need a subset. Newly modeled optional fields
+decode to `None` when absent. Missing lists such as `equipped_item_sets`
+and journal search `sections` decode to empty vectors.
+
+Use `covenant_progress.chosen_covenant` after unwrapping the optional
+progress object on the character profile. The auction response exposes
+the optional `commodities` link. Realm search returns localized category
+names and a `realm_type` with localized names.
+
 `Color.a` now uses `f64` to preserve fractional opacity. In `PreviewItem`,
 `context`, `requirements` and `level` are optional. Omitted bonus lists, stats
 and spells decode as empty vectors. Heirloom upgrades read the API’s

@@ -8,6 +8,8 @@ pub struct CharacterEquipmentSummaryResponse {
     pub links: Links,
     pub character: CharacterEquipmentCharacter,
     pub equipped_items: Vec<CharacterEquippedItem>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub equipped_item_sets: Vec<CharacterItemSet>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -16,6 +18,8 @@ pub struct CharacterEquipmentCharacter {
     pub name: String,
     pub id: u32,
     pub realm: CharacterEquipmentRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -58,6 +62,14 @@ pub struct CharacterEquippedItem {
     pub enchantments: Option<Vec<CharacterItemEnchantment>>,
     pub weapon: Option<CharacterItemWeapon>,
     pub preview_item: Option<Href>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_subclass_hidden: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit_category: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modified_crafting_stat: Vec<CharacterCraftingStat>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -264,6 +276,10 @@ pub struct CharacterItemTransmog {
     pub item: CharacterItemTransmogInfo,
     pub display_string: String,
     pub item_modified_appearance_id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub second_item: Option<CharacterItemTransmogInfo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub second_item_modified_appearance_id: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -305,6 +321,8 @@ pub struct CharacterItemSetEffect {
     pub display_string: String,
     pub required_count: u32,
     pub active_description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_active: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -385,4 +403,12 @@ pub struct CharacterItemSpellTooltip {
 pub struct CharacterItemNameDescription {
     pub display_string: String,
     pub color: CharacterItemColor,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CharacterCraftingStat {
+    pub id: u32,
+    pub name: String,
+    #[serde(rename = "type")]
+    pub stat_type: String,
 }

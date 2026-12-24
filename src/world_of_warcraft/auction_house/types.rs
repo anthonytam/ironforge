@@ -8,6 +8,8 @@ pub struct Auctions {
     pub links: Links,
     pub connected_realm: Option<Href>,
     pub auctions: Vec<Auction>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub commodities: Option<Href>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

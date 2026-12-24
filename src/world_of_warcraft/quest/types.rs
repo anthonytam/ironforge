@@ -1,6 +1,5 @@
+use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct QuestResponse {
@@ -99,6 +98,8 @@ pub struct QuestRewards {
     pub experience: Option<u32>,
     pub money: Option<QuestMoney>,
     pub items: Option<QuestRewardItems>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reputations: Vec<QuestReputationReward>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -171,4 +172,10 @@ pub struct QuestTypeSummary {
     pub key: Href,
     pub name: String,
     pub id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QuestReputationReward {
+    pub reward: ResourceReference,
+    pub value: i32,
 }

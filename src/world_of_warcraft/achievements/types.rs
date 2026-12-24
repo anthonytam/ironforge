@@ -7,6 +7,10 @@ pub struct AchievementCategoryIndex {
     #[serde(rename = "_links")]
     pub links: Links,
     pub categories: Vec<AchievementCategoryEntry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guild_categories: Vec<AchievementCategoryEntry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub root_categories: Vec<AchievementCategoryEntry>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -21,6 +25,18 @@ pub struct AchievementSummaryCategory {
     #[serde(rename = "_links")]
     pub links: Links,
     pub achievements: Vec<AchievementSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aggregates_by_faction: Option<AchievementFactionAggregates>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_order: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_guild_category: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub subcategories: Vec<AchievementCategoryEntry>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -88,4 +104,18 @@ pub struct AchievementAsset {
     pub key: String,
     pub value: String,
     pub file_data_id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct AchievementFactionAggregates {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alliance: Option<AchievementFaction>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub horde: Option<AchievementFaction>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct AchievementFaction {
+    pub points: u32,
+    pub quantity: u32,
 }

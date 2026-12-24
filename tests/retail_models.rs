@@ -267,3 +267,65 @@ fn pvp_leaderboard_index_allows_entries_without_ids() {
     assert_eq!(index.leaderboards[1].id, None);
     assert!(!index.leaderboards[1].key.href.is_empty());
 }
+
+#[test]
+fn category_hierarchy_keeps_faction_totals_and_optional_children() {
+    use ironforge::world_of_warcraft::achievements::types::{
+        AchievementCategoryIndex, AchievementSummaryCategory,
+    };
+    let links = json!({"self":link()});
+    let index: AchievementCategoryIndex = from_value(json!({
+        "_links":links, "categories":[], "root_categories":[reference()], "guild_categories":[reference()]
+    })).unwrap();
+    let category: AchievementSummaryCategory = from_value(json!({
+        "_links":links, "achievements":[], "id":7, "name":"Example", "is_guild_category":false,
+        "aggregates_by_faction":{"alliance":{"points":500,"quantity":8}},
+        "subcategories":[reference()], "display_order":3
+    }))
+    .unwrap();
+    assert_eq!(category.id, Some(index.root_categories[0].id));
+    assert_eq!(category.subcategories[0].id, index.guild_categories[0].id);
+    let totals = category.aggregates_by_faction.unwrap();
+    assert_eq!(totals.alliance.unwrap().quantity, 8);
+    assert!(totals.horde.is_none());
+}
+
+#[test]
+fn specialization_keeps_role_tree_links_and_partial_pvp_tooltips() {
+    use ironforge::world_of_warcraft::playable_specialization::types::PlayableSpecializationResponse;
+    let spec: PlayableSpecializationResponse = from_value(json!({
+        "_links":{"self":link()}, "id":1, "name":"Example", "playable_class":reference(),
+        "gender_description":{"male":"A","female":"B"}, "media":{"key":link(),"id":4},
+        "role":{"name":"Example","type":"HEALER"}, "power_type":reference(),
+        "spec_talent_tree":{"key":link(),"name":"Example"}, "hero_talent_trees":[reference()],
+        "pvp_talents":[{"talent":reference(),"spell_tooltip":{"cast_time":"Instant","power_cost":null}}]
+    })).unwrap();
+    assert_eq!(spec.role.unwrap().type_value, "HEALER");
+    assert_eq!(spec.spec_talent_tree.unwrap().id, None);
+    assert_eq!(spec.hero_talent_trees[0].id, 7);
+    assert_eq!(
+        spec.pvp_talents[0]
+            .spell_tooltip
+            .as_ref()
+            .unwrap()
+            .power_cost,
+        None
+    );
+}
+
+#[test]
+fn auction_and_catalog_links_survive_sparse_responses() {
+    use ironforge::world_of_warcraft::{
+        auction_house::types::Auctions, power_type::types::PowerTypeIndexResponse,
+    };
+    let snapshot: Auctions = from_value(json!({
+        "_links":{"self":link()}, "commodities":link(), "auctions":[]
+    }))
+    .unwrap();
+    assert_eq!(snapshot.commodities.unwrap().href, link()["href"]);
+    let sparse: PowerTypeIndexResponse = from_value(json!({"power_types":[]})).unwrap();
+    assert!(sparse.links.is_none());
+    let index: PowerTypeIndexResponse =
+        from_value(json!({"_links":{"self":link()},"power_types":[]})).unwrap();
+    assert_eq!(index.links.unwrap().self_link.href, link()["href"]);
+}

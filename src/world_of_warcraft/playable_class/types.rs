@@ -1,6 +1,5 @@
+use crate::world_of_warcraft::types::common::{Href, Links, MediaReference, ResourceReference};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links, MediaReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PlayableClassResponse {
@@ -14,6 +13,8 @@ pub struct PlayableClassResponse {
     pub media: MediaReference,
     pub pvp_talent_slots: Href,
     pub playable_races: Vec<PlayableClassRace>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub additional_power_types: Vec<ResourceReference>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

@@ -1,4 +1,4 @@
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference};
 use serde::{Deserialize, Serialize};
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PlayableRaceResponse {
@@ -12,6 +12,8 @@ pub struct PlayableRaceResponse {
     pub is_allied_race: bool,
     pub playable_classes: Vec<PlayableRaceClass>,
     pub race: Option<PlayableRaceInfo>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub racial_spells: Vec<ResourceReference>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PlayableRaceIndexResponse {

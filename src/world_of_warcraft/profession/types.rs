@@ -1,6 +1,5 @@
+use crate::world_of_warcraft::types::common::{Href, Links, MediaReference, TypeNode};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links, MediaReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ProfessionResponse {
@@ -13,6 +12,8 @@ pub struct ProfessionResponse {
     #[serde(default)]
     pub skill_tiers: Vec<ProfessionSkillTier>,
     pub media: MediaReference,
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub profession_type: Option<TypeNode>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -53,6 +54,8 @@ pub struct RecipeResponse {
     pub crafted_item: Option<RecipeCraftedItem>,
     pub alliance_crafted_item: Option<RecipeCraftedItem>,
     pub horde_crafted_item: Option<RecipeCraftedItem>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub crafted_quantity: Option<CraftedQuantity>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -122,4 +125,14 @@ pub struct RecipeMediaAsset {
     pub key: String,
     pub value: String,
     pub file_data_id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CraftedQuantity {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minimum: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub maximum: Option<f64>,
 }

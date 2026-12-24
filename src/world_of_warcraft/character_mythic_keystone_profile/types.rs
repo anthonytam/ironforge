@@ -35,6 +35,8 @@ pub struct CharacterMythicKeystoneProfileCharacter {
     pub name: String,
     pub id: u32,
     pub realm: CharacterMythicKeystoneProfileRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -72,6 +74,8 @@ pub struct CharacterMythicKeystoneProfileRun {
     pub dungeon: CharacterMythicKeystoneProfileDungeon,
     pub is_completed_within_time: bool,
     pub mythic_rating: CharacterMythicKeystoneProfileRating,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub map_rating: Option<CharacterMythicKeystoneProfileRating>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -94,6 +98,8 @@ pub struct CharacterMythicKeystoneProfileMemberCharacter {
     pub name: String,
     pub id: u32,
     pub realm: CharacterMythicKeystoneProfileMemberRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

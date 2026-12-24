@@ -114,6 +114,8 @@ pub struct HeirloomStat {
     pub stat_type: TypeNode,
     pub value: u32,
     pub display: HeirloomStatDisplay,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_equip_bonus: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
