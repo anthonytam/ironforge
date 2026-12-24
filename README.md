@@ -3,7 +3,7 @@
 Ironforge is an async Rust client for the [World of Warcraft APIs](https://develop.battle.net/documentation/world-of-warcraft) on Battle.net.
 Use it to look up items, read auction listings, or fetch character and guild
 profiles for retail World of Warcraft. Ironforge returns typed Rust values and
-handles authentication, token refresh and rate limiting.
+handles application token renewal and rate limiting.
 
 ## Installation
 
@@ -54,6 +54,8 @@ The [runnable example](https://github.com/Nullpoint-Inc/ironforge/blob/main/exam
 slugs from the realm index. The [pagination example](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/search_pagination.rs)
 uses the 0.4.0 development version to read two pages. See [more examples](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/README.md) and
 [supported resources](https://github.com/Nullpoint-Inc/ironforge/blob/main/docs/coverage.md).
+
+The 0.4.0 development version also supports [user authorization](examples/README.md#wow-account-access) for private WoW profiles and collections.
 
 ## Development and contributing
 

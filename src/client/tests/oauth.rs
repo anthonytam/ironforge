@@ -151,3 +151,63 @@ async fn expired_or_rejected_users_never_retry_as_the_application() {
     }
     assert_eq!(server.received_requests().await.unwrap().len(), 2);
 }
+
+#[tokio::test]
+async fn account_collection_routes_are_user_scoped() {
+    let (server, wow) = setup_with_tokens(0).await;
+    let link = json!({"href":"https://example.invalid/profile"});
+    let item = json!({"key":link,"name":"Example","id":4});
+    for (suffix, mut body) in [
+        ("", json!({"decors":link,"pets":link})),
+        (
+            "/decor",
+            json!({"decor_collected":[{"decor":item,"quantity":3}]}),
+        ),
+        (
+            "/mounts",
+            json!({"mounts":[{"mount":item,"is_favorite":true}]}),
+        ),
+        (
+            "/heirlooms",
+            json!({"heirlooms":[{"heirloom":item,"upgrade":{"level":2}}]}),
+        ),
+        (
+            "/pets",
+            json!({"pets":[{"id":5,"species":item,"level":1,"quality":{"type":"RARE","name":"Rare"},"stats":{"breed_id":1,"health":100,"power":2,"speed":4}}]}),
+        ),
+        ("/toys", json!({"toys":[{"toy":item}]})),
+        ("/transmogs", json!({"appearance_sets":[item],"slots":[]})),
+    ] {
+        body["_links"] = json!({"self":link});
+        account_get(
+            &format!("/profile/user/wow/collections{suffix}"),
+            "collector",
+        )
+        .respond_with(ResponseTemplate::new(200).set_body_json(body))
+        .expect(1)
+        .mount(&server)
+        .await;
+    }
+    let token = grant("collector");
+    let account = wow.account(&token);
+    let index = account.collections().await.unwrap();
+    assert!(index.decor.is_some());
+    assert!(index.toys.is_none());
+    assert_eq!(
+        account.decor().await.unwrap().decor_collected[0].quantity,
+        3
+    );
+    assert_eq!(
+        account.mounts().await.unwrap().mounts[0].is_favorite,
+        Some(true)
+    );
+    assert_eq!(
+        account.heirlooms().await.unwrap().heirlooms[0]
+            .upgrade
+            .level,
+        2
+    );
+    assert_eq!(account.pets().await.unwrap().pets[0].stats.health, 100);
+    assert_eq!(account.toys().await.unwrap().toys[0].toy.id, 4);
+    assert_eq!(account.transmogs().await.unwrap().appearance_sets[0].id, 4);
+}

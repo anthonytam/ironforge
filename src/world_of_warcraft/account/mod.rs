@@ -44,3 +44,50 @@ impl AccountApi<'_> {
             .await
     }
 }
+
+impl AccountApi<'_> {
+    /// Discover collection links for this account.
+    pub async fn collections(&self) -> Result<types::CollectionsIndex> {
+        self.wow
+            .client
+            .account_request("/profile/user/wow/collections".into(), self.token)
+            .await
+    }
+
+    /// Fetch collected decor and quantities.
+    pub async fn decor(&self) -> Result<types::DecorCollection> {
+        self.collection("decor").await
+    }
+
+    /// Fetch heirlooms and upgrade levels.
+    pub async fn heirlooms(&self) -> Result<types::HeirloomCollection> {
+        self.collection("heirlooms").await
+    }
+
+    /// Fetch the account's mounts.
+    pub async fn mounts(&self) -> Result<types::MountCollection> {
+        self.collection("mounts").await
+    }
+
+    /// Fetch the account's battle pets.
+    pub async fn pets(&self) -> Result<types::PetCollection> {
+        self.collection("pets").await
+    }
+
+    /// Fetch the account's toys.
+    pub async fn toys(&self) -> Result<types::ToyCollection> {
+        self.collection("toys").await
+    }
+
+    /// Fetch unlocked appearance sets and slots.
+    pub async fn transmogs(&self) -> Result<types::TransmogCollection> {
+        self.collection("transmogs").await
+    }
+
+    async fn collection<T: serde::de::DeserializeOwned>(&self, kind: &str) -> Result<T> {
+        self.wow
+            .client
+            .account_request(format!("/profile/user/wow/collections/{kind}"), self.token)
+            .await
+    }
+}
