@@ -58,3 +58,10 @@ pub struct MediaAsset {
     pub key: String,
     pub value: String,
 }
+
+/// A media reference embedded in a resource detail. Follow `key.href` for assets.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MediaReference {
+    pub key: Href,
+    pub id: u32,
+}

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, MediaReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PetResponse {
@@ -20,7 +20,7 @@ pub struct PetResponse {
     pub icon: String,
     pub creature: Option<PetCreature>,
     pub is_random_creature_display: bool,
-    pub media: Href,
+    pub media: MediaReference,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -46,7 +46,7 @@ pub struct PetAbilityResponse {
     pub name: String,
     pub battle_pet_type: PetBattlePetType,
     pub rounds: u32,
-    pub media: Href,
+    pub media: MediaReference,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

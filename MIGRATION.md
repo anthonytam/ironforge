@@ -26,6 +26,11 @@ Use `items().class_index()` and `items().set_index()` to discover IDs. On
 tooltip flag and set effect flag now use `Option<bool>` because Blizzard can
 omit them or explicitly return false.
 
+For spell, pet, pet ability, playable class, profession and recipe details,
+use `media.key.href` and `media.id` on the shared `MediaReference`. Direct links
+such as `pvp_talent_slots.href` are unchanged. Profession icons and recipe
+descriptions are optional. Missing skill tiers decode as an empty list.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

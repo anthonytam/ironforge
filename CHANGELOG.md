@@ -2,6 +2,8 @@
 
 ## 0.4.0 (unreleased)
 
+- Corrected embedded media links on spell, pet, pet ability, playable class,
+  profession and recipe details and fixed the playable class index.
 - Added `items().class_index()` and `items().set_index()` and corrected item
   class, subclass and set detail responses.
 - Correct the talent tree nodes URL and preserve hero trees and rank choices.

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, MediaReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ProfessionResponse {
@@ -9,9 +9,10 @@ pub struct ProfessionResponse {
     pub id: u32,
     pub name: String,
     pub description: String,
-    pub icon: String,
+    pub icon: Option<String>,
+    #[serde(default)]
     pub skill_tiers: Vec<ProfessionSkillTier>,
-    pub media: Href,
+    pub media: MediaReference,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -46,8 +47,8 @@ pub struct RecipeResponse {
     pub links: Links,
     pub id: u32,
     pub name: String,
-    pub description: String,
-    pub media: Href,
+    pub description: Option<String>,
+    pub media: MediaReference,
     pub reagents: Vec<RecipeReagent>,
     pub crafted_item: Option<RecipeCraftedItem>,
     pub alliance_crafted_item: Option<RecipeCraftedItem>,

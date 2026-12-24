@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, MediaReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SpellResponse {
@@ -9,7 +9,7 @@ pub struct SpellResponse {
     pub id: u32,
     pub name: String,
     pub description: String,
-    pub media: Href,
+    pub media: MediaReference,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
