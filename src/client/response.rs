@@ -44,6 +44,8 @@ impl BlizzardAPIClient {
     /// Follow a link on the configured API origin and retain its status and headers.
     ///
     /// ```no_run
+    /// # #[cfg(feature = "wow-retail")]
+    /// # mod retail {
     /// use ironforge::{WorldOfWarcraftClient, world_of_warcraft::connected_realm::types::ConnectedRealm};
     ///
     /// async fn example(wow: &WorldOfWarcraftClient) -> ironforge::Result<()> {
@@ -54,6 +56,7 @@ impl BlizzardAPIClient {
     ///     }
     ///     Ok(())
     /// }
+    /// # }
     /// ```
     pub async fn get_href_with_metadata<T: DeserializeOwned>(
         &self,

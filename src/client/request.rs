@@ -2,9 +2,11 @@ use super::{BlizzardAPIClient, BlizzardAPIClientError, Region};
 use crate::error::{Endpoint, HttpError};
 use crate::types::Href;
 use reqwest::Response;
+#[cfg(feature = "wow-retail")]
 use serde::Deserialize;
-use tracing::{debug, instrument, warn};
+use tracing::{debug, warn};
 use url::Url;
+#[cfg(feature = "wow-retail")]
 pub(crate) trait ApiRequestHelper {
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
@@ -18,8 +20,9 @@ pub(crate) trait ApiRequestHelper {
     ) -> Result<T, BlizzardAPIClientError>;
 }
 
+#[cfg(feature = "wow-retail")]
 impl ApiRequestHelper for BlizzardAPIClient {
-    #[instrument(skip_all)]
+    #[tracing::instrument(skip_all)]
     async fn request_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         api_path: String,
@@ -28,7 +31,7 @@ impl ApiRequestHelper for BlizzardAPIClient {
         decode_json(self.send_with_query(api_path, namespace, &[]).await?).await
     }
 
-    #[instrument(skip_all)]
+    #[tracing::instrument(skip_all)]
     async fn request_href_and_deserialize<T: for<'de> Deserialize<'de>>(
         &self,
         href: Href,
@@ -42,6 +45,7 @@ pub(crate) async fn decode_json<T: serde::de::DeserializeOwned>(
     response: Response,
 ) -> crate::Result<T> {
     #[cfg(test)]
+    #[cfg(feature = "wow-retail")]
     if let Some(audit) = crate::field_audit::current() {
         return audit.decode(response).await;
     }
@@ -87,6 +91,7 @@ pub(super) fn checked(
 }
 
 impl BlizzardAPIClient {
+    #[cfg(feature = "wow-retail")]
     pub(crate) async fn send_with_query(
         &self,
         api_path: String,
@@ -97,6 +102,7 @@ impl BlizzardAPIClient {
             .await
     }
 
+    #[cfg(feature = "wow-retail")]
     pub(crate) async fn account_request<T: serde::de::DeserializeOwned>(
         &self,
         path: String,
@@ -109,6 +115,7 @@ impl BlizzardAPIClient {
         .await
     }
 
+    #[cfg(feature = "wow-retail")]
     async fn send_authenticated(
         &self,
         api_path: String,

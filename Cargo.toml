@@ -28,6 +28,17 @@ include = [
 [lib]
 name = "ironforge"
 
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = ["wow-retail"]
+wow = ["wow-retail", "wow-classic", "wow-forever"]
+wow-retail = ["wow-common", "dep:time"]
+wow-classic = ["wow-common"]
+wow-forever = ["wow-common"]
+wow-common = []
+
 [dependencies]
 fastrand = "2"
 getrandom = "0.4"
@@ -36,7 +47,7 @@ reqwest = { version = "0.13.5", features = ["json", "form"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 strum = { version = "0.28.0", features = ["derive"] }
-time = { version = "0.3", features = ["parsing"] }
+time = { version = "0.3", optional = true, features = ["parsing"] }
 tokio = { version = "1.46.1", features = ["sync", "time"] }
 thiserror = "2.0.12"
 tracing = "0.1"
@@ -46,3 +57,39 @@ url = "2.5"
 serde_ignored = "0.1.14"
 tokio = { version = "1.46.1", features = ["macros", "rt-multi-thread"] }
 wiremock = "0.6"
+
+[[example]]
+name = "basic_usage"
+required-features = ["wow-retail"]
+
+[[example]]
+name = "search_pagination"
+required-features = ["wow-retail"]
+
+[[test]]
+name = "live_account"
+required-features = ["wow-retail"]
+
+[[test]]
+name = "live_auctions"
+required-features = ["wow-retail"]
+
+[[test]]
+name = "live_blizzard"
+required-features = ["wow-retail"]
+
+[[test]]
+name = "profile_models"
+required-features = ["wow-retail"]
+
+[[test]]
+name = "resource_models"
+required-features = ["wow-retail"]
+
+[[test]]
+name = "retail_models"
+required-features = ["wow-retail"]
+
+[[test]]
+name = "retail_variants"
+required-features = ["wow-retail"]

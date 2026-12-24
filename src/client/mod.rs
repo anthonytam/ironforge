@@ -5,17 +5,20 @@ pub use oauth::{PendingAuthorization, UserToken};
 mod builder;
 mod rate_limit;
 mod request;
+#[cfg(feature = "wow-retail")]
 pub(crate) use request::decode_json;
 mod response;
 pub use response::ApiResponse;
 mod retry;
 pub use retry::RetryPolicy;
 #[cfg(test)]
+#[cfg(feature = "wow-retail")]
 mod tests;
 pub use rate_limit::RateLimiter;
 
 use crate::{error::BlizzardAPIClientError, locale::Locale, region::Region};
 pub use builder::BlizzardAPIClientBuilder;
+#[cfg(feature = "wow-retail")]
 pub(crate) use request::ApiRequestHelper;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -47,6 +50,7 @@ impl std::fmt::Debug for BlizzardAPIClient {
 }
 
 impl BlizzardAPIClient {
+    #[cfg(feature = "wow-retail")]
     /// Access WoW endpoints with the same HTTP pool, credentials and rate limiter.
     pub fn world_of_warcraft(&self) -> crate::WorldOfWarcraftClient {
         crate::WorldOfWarcraftClient::get(self.clone())
