@@ -126,3 +126,107 @@ async fn appearance_search_and_indexes_lead_to_details() {
         .unwrap();
     assert_eq!(result.results[0].data.slot.name["en_US"], detail.slot.name);
 }
+
+#[tokio::test]
+async fn housing_catalogs_use_static_routes_and_distinct_shapes() {
+    let (server, wow) = setup().await;
+    for (kind, key, detail) in [
+        (
+            "decor",
+            "decor_items",
+            json!({"id":3,"name":"Table","items":reference(5),
+            "source":[{"recipes":[reference(7)]}]}),
+        ),
+        ("fixture", "fixtures", json!({"id":3,"name":"Roof"})),
+        (
+            "fixture-hook",
+            "fixture_hooks",
+            json!({"id":3,"type_name":"Roof","parent_fixture":reference(9)}),
+        ),
+        ("room", "rooms", json!({"id":3,"name":"Hall"})),
+    ] {
+        respond(
+            &server,
+            &format!("/data/wow/{kind}/index"),
+            "static-us",
+            json!({(key):[reference(3)]}),
+        )
+        .await;
+        respond(&server, &format!("/data/wow/{kind}/3"), "static-us", detail).await;
+    }
+    assert_eq!(wow.decor().index().await.unwrap().decor_items[0].id, 3);
+    let decor = wow.decor().get(3).await.unwrap();
+    assert_eq!(decor.item.id, 5);
+    assert_eq!(decor.sources[0].recipes[0].id, 7);
+    assert_eq!(wow.fixtures().index().await.unwrap().fixtures[0].id, 3);
+    assert!(wow.fixtures().get(3).await.unwrap().hooks.is_empty());
+    assert_eq!(
+        wow.fixture_hooks().index().await.unwrap().fixture_hooks[0].id,
+        3
+    );
+    assert_eq!(
+        wow.fixture_hooks().get(3).await.unwrap().parent_fixture.id,
+        9
+    );
+    assert_eq!(wow.rooms().index().await.unwrap().rooms[0].id, 3);
+    assert_eq!(wow.rooms().get(3).await.unwrap().name, "Hall");
+}
+
+#[tokio::test]
+async fn housing_search_localizes_named_resources_and_accepts_id_only_hooks() {
+    use crate::world_of_warcraft::housing::types::NamedHousingSearchParameters;
+    let (server, wow) = setup().await;
+    let named = json!({"id":3,"name":{"fr_FR":"Table"}});
+    for kind in ["decor", "fixture", "room", "fixture-hook"] {
+        let mut request = get(&format!("/data/wow/search/{kind}"))
+            .and(header("Battlenet-Namespace", "static-us"));
+        let mut data = named.clone();
+        if kind == "fixture-hook" {
+            data = json!({"id":3});
+        } else {
+            request = request.and(query_param("name.fr_FR", "Table"));
+            if kind == "decor" {
+                data["item"] = named.clone();
+            }
+        }
+        request
+            .respond_with(ResponseTemplate::new(200).set_body_json(page(data)))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    let params = NamedHousingSearchParameters {
+        name: Some("Table".into()),
+        locale: Some("fr_FR".into()),
+        ..Default::default()
+    };
+    assert_eq!(
+        wow.decor().search(&params).await.unwrap().results[0]
+            .data
+            .item
+            .id,
+        3
+    );
+    assert_eq!(
+        wow.rooms().search(&params).await.unwrap().results[0]
+            .data
+            .name["fr_FR"],
+        "Table"
+    );
+    assert_eq!(
+        wow.fixtures().search(&params).await.unwrap().results[0]
+            .data
+            .id,
+        3
+    );
+    assert_eq!(
+        wow.fixture_hooks()
+            .search(&Default::default())
+            .await
+            .unwrap()
+            .results[0]
+            .data
+            .id,
+        3
+    );
+}

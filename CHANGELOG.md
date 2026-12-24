@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Added housing decor, fixture, fixture hook and room catalogs with paginated search.
 - Added item appearance detail, set and slot discovery, search and pagination.
 - Added typed connected realm search with status and member time zone filters.
 - Model character specialization loadouts, hero talents and combat statistics.
