@@ -66,6 +66,10 @@ pub(super) struct SearchRequest {
 }
 
 impl SearchRequest {
+    pub fn pages<T>(self, wow: &WorldOfWarcraftClient) -> SearchPaginator<'_, T> {
+        SearchPaginator::new(wow, self.document, self.namespace, self.query)
+    }
+
     pub async fn fetch<T: DeserializeOwned>(self, wow: &WorldOfWarcraftClient) -> crate::Result<T> {
         wow.search(self.document, self.namespace, &self.query).await
     }

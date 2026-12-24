@@ -11,7 +11,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(ItemApi, items);
 
-impl ItemApi<'_> {
+impl<'a> ItemApi<'a> {
     pub async fn get(&self, id: u32) -> Result<Item, BlizzardAPIClientError> {
         self.wow
             .client
@@ -77,6 +77,15 @@ impl ItemApi<'_> {
         params: &ItemSearchParameters,
     ) -> Result<ItemSearchResponse, BlizzardAPIClientError> {
         self.search_request(params).fetch(self.wow).await
+    }
+
+    /// Search items one page at a time, starting at the requested page.
+    /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    pub fn search_pages(
+        &self,
+        params: &ItemSearchParameters,
+    ) -> crate::SearchPaginator<'a, types::ItemSearchResponseItem> {
+        self.search_request(params).pages(self.wow)
     }
 
     fn search_request(&self, params: &ItemSearchParameters) -> super::search::SearchRequest {

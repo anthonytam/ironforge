@@ -9,7 +9,7 @@ use super::{
 
 resource!(SpellApi, spells);
 
-impl SpellApi<'_> {
+impl<'a> SpellApi<'a> {
     pub async fn get(&self, spell_id: u32) -> Result<SpellResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -35,6 +35,15 @@ impl SpellApi<'_> {
         params: &SpellSearchParameters,
     ) -> Result<SpellSearchResponse, BlizzardAPIClientError> {
         self.search_request(params).fetch(self.wow).await
+    }
+
+    /// Search spells one page at a time, starting at the requested page.
+    /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    pub fn search_pages(
+        &self,
+        params: &SpellSearchParameters,
+    ) -> crate::SearchPaginator<'a, types::SpellSearchResponseItem> {
+        self.search_request(params).pages(self.wow)
     }
 
     fn search_request(&self, params: &SpellSearchParameters) -> super::search::SearchRequest {

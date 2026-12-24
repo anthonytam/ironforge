@@ -6,7 +6,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(RealmApi, realms);
 
-impl RealmApi<'_> {
+impl<'a> RealmApi<'a> {
     pub async fn index(&self) -> Result<RealmIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -32,6 +32,15 @@ impl RealmApi<'_> {
         params: &RealmSearchParameters,
     ) -> Result<RealmSearchResponse, BlizzardAPIClientError> {
         self.search_request(params).fetch(self.wow).await
+    }
+
+    /// Search realms one page at a time, starting at the requested page.
+    /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    pub fn search_pages(
+        &self,
+        params: &RealmSearchParameters,
+    ) -> crate::SearchPaginator<'a, types::RealmSearchResponseItem> {
+        self.search_request(params).pages(self.wow)
     }
 
     fn search_request(&self, params: &RealmSearchParameters) -> super::search::SearchRequest {
