@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Use the dynamic namespace for Mythic Keystone data and handle ongoing seasons.
 - Fixed quest area, category and type routes, index links and structured rewards.
 - Fixed item previews and heirloom upgrades, including fractional color alpha.
   See the [retail model changes](MIGRATION.md#retail-models-in-040).

@@ -18,7 +18,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/dungeon/index".to_string(),
-                crate::Namespace::Static,
+                crate::Namespace::Dynamic,
             )
             .await
     }
@@ -31,7 +31,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .client
             .request_and_deserialize(
                 format!("/data/wow/mythic-keystone/dungeon/{dungeon_id}"),
-                crate::Namespace::Static,
+                crate::Namespace::Dynamic,
             )
             .await
     }
@@ -43,7 +43,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/index".to_string(),
-                crate::Namespace::Static,
+                crate::Namespace::Dynamic,
             )
             .await
     }
@@ -55,7 +55,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/period/index".to_string(),
-                crate::Namespace::Static,
+                crate::Namespace::Dynamic,
             )
             .await
     }
@@ -68,7 +68,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .client
             .request_and_deserialize(
                 format!("/data/wow/mythic-keystone/period/{period_id}"),
-                crate::Namespace::Static,
+                crate::Namespace::Dynamic,
             )
             .await
     }
@@ -80,7 +80,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .client
             .request_and_deserialize(
                 "/data/wow/mythic-keystone/season/index".to_string(),
-                crate::Namespace::Static,
+                crate::Namespace::Dynamic,
             )
             .await
     }
@@ -93,7 +93,7 @@ impl MythicKeystoneDungeonApi<'_> {
             .client
             .request_and_deserialize(
                 format!("/data/wow/mythic-keystone/season/{season_id}"),
-                crate::Namespace::Static,
+                crate::Namespace::Dynamic,
             )
             .await
     }

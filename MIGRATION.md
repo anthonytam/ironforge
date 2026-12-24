@@ -12,6 +12,9 @@ indexes and detail methods to discover quests. A quest may have a category
 without an area. Reward money exposes `value` (copper) and `units`. Reward items
 separate guaranteed `items` from `choice_of`, with optional quantities and requirements.
 
+Mythic Keystone dungeon zones expose a `slug`. Their name and ID, dungeon
+media and season end timestamps are optional. Dungeon details expose `is_tracked`.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for
