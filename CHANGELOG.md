@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Correct the talent tree nodes URL and preserve hero trees and rank choices.
 - Use the dynamic namespace for Mythic Keystone data and handle ongoing seasons.
 - Fixed quest area, category and type routes, index links and structured rewards.
 - Fixed item previews and heirloom upgrades, including fractional color alpha.

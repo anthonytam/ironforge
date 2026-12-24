@@ -85,7 +85,7 @@ impl TalentApi<'_> {
         self.wow
             .client
             .request_and_deserialize(
-                format!("/data/wow/talent-tree/{talent_tree_id}/nodes"),
+                format!("/data/wow/talent-tree/{talent_tree_id}"),
                 crate::Namespace::Static,
             )
             .await

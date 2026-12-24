@@ -40,6 +40,8 @@ pub struct TalentTreeIndexResponse {
     pub class_talent_trees: Vec<TalentTree>,
     #[serde(rename = "spec_talent_trees")]
     pub spec_talent_trees: Vec<TalentTree>,
+    #[serde(default)]
+    pub hero_talent_trees: Vec<TalentSummary>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -53,7 +55,8 @@ pub struct TalentTreeNodesResponse {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TalentTreeResponse {
-    pub key: Key,
+    #[serde(rename = "_links")]
+    pub links: crate::world_of_warcraft::types::common::Links,
     pub name: String,
     pub id: u32,
     #[serde(rename = "class_talent_nodes")]
@@ -67,6 +70,18 @@ pub struct TalentTreeResponse {
     pub restriction_lines: Vec<RestrictionLine>,
     #[serde(rename = "spec_talent_nodes")]
     pub spec_talent_nodes: Vec<SpecTalentNode>,
+    #[serde(default)]
+    pub hero_talent_trees: Vec<HeroTalentTree>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct HeroTalentTree {
+    pub id: u32,
+    pub name: String,
+    pub media: MediaLink,
+    pub hero_talent_nodes: Vec<SpecTalentNode>,
+    pub playable_class: ClassSummary,
+    pub playable_specializations: Vec<SpecializationSummary>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -120,7 +135,7 @@ pub struct RestrictionLine {
     #[serde(rename = "required_points")]
     pub required_points: u32,
     #[serde(rename = "restricted_row")]
-    pub restricted_row: u32,
+    pub restricted_row: f64,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -134,6 +149,7 @@ pub struct SpecTalentNode {
     pub locked_by: Option<Vec<u32>>,
     #[serde(rename = "node_type")]
     pub node_type: NodeType,
+    #[serde(default)]
     pub ranks: Vec<SpecTalentNodeRank>,
     #[serde(rename = "raw_position_x")]
     pub raw_position_x: f64,
@@ -144,6 +160,8 @@ pub struct SpecTalentNode {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct SpecTalentNodeRank {
+    pub choice_of_tooltips: Option<Vec<Tooltip>>,
+    pub default_points: Option<u32>,
     pub rank: u32,
     pub tooltip: Option<Tooltip>,
 }
@@ -152,11 +170,13 @@ pub struct SpecTalentNodeRank {
 pub struct SpecTalentTree {
     pub key: Key,
     pub name: String,
-    pub id: u32,
+    pub id: Option<u32>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TalentNode {
+    pub locked_by: Option<Vec<u32>>,
+    pub unlocks: Option<Vec<u32>>,
     #[serde(rename = "display_col")]
     pub display_col: u32,
     #[serde(rename = "display_row")]
@@ -164,6 +184,7 @@ pub struct TalentNode {
     pub id: u32,
     #[serde(rename = "node_type")]
     pub node_type: NodeType,
+    #[serde(default)]
     pub ranks: Vec<Rank>,
     #[serde(rename = "raw_position_x")]
     pub raw_position_x: f64,
@@ -173,6 +194,8 @@ pub struct TalentNode {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Rank {
+    pub choice_of_tooltips: Option<Vec<Tooltip>>,
+    pub default_points: Option<u32>,
     pub rank: u32,
     pub tooltip: Option<Tooltip>,
 }
@@ -189,7 +212,7 @@ pub struct SpellTooltip {
     #[serde(rename = "cast_time")]
     pub cast_time: String,
     pub cooldown: Option<String>,
-    pub description: String,
+    pub description: Option<String>,
     #[serde(rename = "power_cost")]
     pub power_cost: Option<String>,
     pub range: Option<String>,
@@ -198,7 +221,8 @@ pub struct SpellTooltip {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct MediaLink {
-    pub href: String,
+    pub id: Option<u32>,
+    pub key: Key,
 }
 
 pub use crate::world_of_warcraft::types::common::Href as Key;
@@ -218,5 +242,5 @@ pub struct SpellSummary {
 pub struct TalentTree {
     pub key: Key,
     pub name: String,
-    pub id: u32,
+    pub id: Option<u32>,
 }
