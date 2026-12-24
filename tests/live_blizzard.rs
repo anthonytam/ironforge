@@ -99,6 +99,24 @@ async fn public_game_data() {
     let actual: Vec<_> = filtered.results.iter().map(|hit| hit.data.id).collect();
     assert_eq!(actual, ids[2..]);
 
+    let matches = checked(
+        "connected realm search",
+        wow.connected_realms()
+            .search_with(
+                &SearchQuery::new()
+                    .field("realms.timezone", timezone)
+                    .page_size(3),
+            )
+            .await,
+    );
+    assert!(!matches.results.is_empty());
+    assert!(matches.results.iter().all(|hit| {
+        hit.data
+            .realms
+            .iter()
+            .any(|realm| realm.timezone == timezone)
+    }));
+
     let connected = checked(
         "connected realm index",
         wow.connected_realms().index().await,

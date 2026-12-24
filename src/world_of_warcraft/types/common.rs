@@ -90,3 +90,18 @@ pub struct LeaderboardFaction {
     pub faction_type: String,
     pub name: Option<String>,
 }
+
+/// One search hit with its canonical URL and resource-specific data.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct SearchHit<T> {
+    pub key: Href,
+    pub data: T,
+}
+
+/// A type and its localized display names as returned by search endpoints.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct LocalizedType {
+    #[serde(rename = "type")]
+    pub type_value: String,
+    pub name: std::collections::HashMap<String, String>,
+}
