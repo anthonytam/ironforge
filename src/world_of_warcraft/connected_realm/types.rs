@@ -5,12 +5,7 @@ use crate::world_of_warcraft::{
     types::common::{Href, Links, LocalizedType, SearchHit, SearchResponse, TypeNode},
 };
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct ConnectedRealmsIndex {
-    #[serde(rename = "_links")]
-    pub links: Links,
-    pub connected_realms: Vec<Href>,
-}
+pub use crate::wow_common::ConnectedRealmsIndex;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct ConnectedRealm {
@@ -70,8 +65,4 @@ pub struct ConnectedRealmRegion {
     pub name: std::collections::HashMap<String, String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct RealmLockedStatus {
-    pub is_locked_for_new_characters: bool,
-    pub is_locked_for_pct: bool,
-}
+pub use crate::wow_common::RealmLockedStatus;

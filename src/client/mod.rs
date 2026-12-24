@@ -18,7 +18,7 @@ pub use rate_limit::RateLimiter;
 
 use crate::{error::BlizzardAPIClientError, locale::Locale, region::Region};
 pub use builder::BlizzardAPIClientBuilder;
-#[cfg(feature = "wow-retail")]
+#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
 pub(crate) use request::ApiRequestHelper;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -86,3 +86,8 @@ impl BlizzardAPIClient {
             .build()
     }
 }
+
+#[cfg(all(test, feature = "wow-classic"))]
+mod edition_tests;
+#[cfg(all(test, any(feature = "wow-retail", feature = "wow-classic")))]
+mod fixtures;

@@ -1,4 +1,5 @@
 //! Models shared by World of Warcraft editions.
+use crate::types::{Href, Links};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -49,7 +50,7 @@ pub struct AuctionItemModifier {
 
 // Accessors borrow the authenticated client. Endpoint implementations live
 // directly on the resource structs and need no entry in a forwarding table.
-#[cfg(feature = "wow-retail")]
+#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
 macro_rules! resource {
     ($client:ty, $name:ident, $accessor:ident) => {
         #[doc = concat!("Borrowed access to the `", stringify!($accessor), "` endpoints.")]
@@ -67,5 +68,65 @@ macro_rules! resource {
     };
 }
 
-#[cfg(feature = "wow-retail")]
+#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
 pub(crate) use resource;
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct TypeNode {
+    #[serde(rename = "type")]
+    pub type_value: String,
+    pub name: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct Realm {
+    #[serde(rename = "_links")]
+    pub links: Option<Links>,
+    pub id: u32,
+    pub region: RealmRegion,
+    pub connected_realm: Href,
+    pub name: String,
+    pub category: String,
+    pub locale: String,
+    pub timezone: String,
+    #[serde(rename = "type")]
+    pub realm_type: TypeNode,
+    pub is_tournament: bool,
+    pub slug: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct RealmRegion {
+    pub key: Href,
+    pub name: String,
+    pub id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ConnectedRealmsIndex {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    pub connected_realms: Vec<Href>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RealmLockedStatus {
+    pub is_locked_for_new_characters: bool,
+    pub is_locked_for_pct: bool,
+}
+
+/// Houses available on one connected realm or ruleset. Use IDs, as display
+/// names may be duplicated or absent.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct AuctionHouseIndex {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    pub auctions: Vec<AuctionHouseReference>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct AuctionHouseReference {
+    pub key: Href,
+    pub id: u32,
+    pub name: Option<String>,
+}

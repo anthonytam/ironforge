@@ -1,4 +1,4 @@
-use crate::world_of_warcraft::types::common::{Href, Links, LocalizedType, TypeNode};
+use crate::world_of_warcraft::types::common::{Href, Links, LocalizedType};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -17,29 +17,7 @@ pub struct RealmSummary {
     pub slug: String,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct Realm {
-    #[serde(rename = "_links")]
-    pub links: Option<Links>,
-    pub id: u32,
-    pub region: RealmRegion,
-    pub connected_realm: Href,
-    pub name: String,
-    pub category: String,
-    pub locale: String,
-    pub timezone: String,
-    #[serde(rename = "type")]
-    pub realm_type: TypeNode,
-    pub is_tournament: bool,
-    pub slug: String,
-}
-
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct RealmRegion {
-    pub key: Href,
-    pub name: String,
-    pub id: u32,
-}
+pub use crate::wow_common::{Realm, RealmRegion};
 
 #[derive(Debug, Serialize, Deserialize, Default)]
 pub struct RealmSearchParameters {

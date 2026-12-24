@@ -10,12 +10,7 @@ pub struct Color {
     pub a: f64,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct TypeNode {
-    #[serde(rename = "type")]
-    pub type_value: String,
-    pub name: String,
-}
+pub use crate::wow_common::TypeNode;
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
