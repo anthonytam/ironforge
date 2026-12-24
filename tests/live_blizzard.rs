@@ -1,4 +1,6 @@
 //! Small, credentialed smoke test for CI. Avoid player-specific data and large auction snapshots.
+mod catalog;
+
 use ironforge::{
     SearchQuery,
     api_client::{BlizzardAPIClient, BlizzardAPIClientError},

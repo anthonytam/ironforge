@@ -86,6 +86,15 @@ cargo install cargo-audit --version 0.23.0 --locked
 cargo audit --deny yanked --deny unmaintained
 ```
 
+### Retail catalog check
+
+Run `cargo test --locked --test live_blizzard -- --ignored retail_catalog` to compare the
+fixture paths and namespace families with Blizzard's current Game Data and
+Profile catalogs. This downloads two public documents without credentials.
+Scheduled and manual live runs include this check. The normal PR suite stays
+offline. When a new path has a nonnumeric parameter, update the sample values
+in [catalog tests](tests/catalog/mod.rs).
+
 ### Live Blizzard smoke test
 
 Export `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET` in your shell, then run

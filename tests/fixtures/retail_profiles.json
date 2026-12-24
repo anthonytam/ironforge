@@ -1,4 +1,125 @@
 {
+  "/data/wow/guild/sample-realm/sample-guild": {
+    "namespace": "profile-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "realm": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "slug": "sample-realm"
+      },
+      "faction": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "member_count": 17,
+      "roster": {
+        "href": "https://example.invalid/ref"
+      },
+      "achievement_points": 17,
+      "achievements": {
+        "href": "Example"
+      },
+      "created_timestamp": 17
+    }
+  },
+  "/data/wow/guild/sample-realm/sample-guild/achievements": {
+    "namespace": "profile-us",
+    "body": {
+      "guild": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "total_quantity": 17,
+      "total_points": 17,
+      "achievements": [],
+      "category_progress": [],
+      "recent_events": []
+    }
+  },
+  "/data/wow/guild/sample-realm/sample-guild/activity": {
+    "namespace": "profile-us",
+    "body": {
+      "guild": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "activities": [
+        {
+          "character": {
+            "key": {
+              "href": "https://example.invalid/ref"
+            },
+            "name": "Example",
+            "id": 17,
+            "realm": {
+              "key": {
+                "href": "https://example.invalid/ref"
+              },
+              "name": "Example",
+              "id": 17,
+              "slug": "sample-realm"
+            }
+          },
+          "activity": {
+            "key": {
+              "href": "https://example.invalid/ref"
+            },
+            "name": "Example",
+            "id": 17
+          },
+          "timestamp": 1700000000000
+        }
+      ]
+    }
+  },
+  "/data/wow/guild/sample-realm/sample-guild/roster": {
+    "namespace": "profile-us",
+    "body": {
+      "guild": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "members": []
+    }
+  },
   "/profile/user/wow": {
     "namespace": "profile-us",
     "body": {
@@ -53,10 +174,282 @@
       "example": true
     }
   },
+  "/profile/wow/character/sample-realm/hero": {
+    "namespace": "profile-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "gender": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "faction": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "race": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "character_class": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "active_spec": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "realm": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "slug": "sample-realm"
+      },
+      "level": 17,
+      "experience": 17,
+      "achievement_points": 17,
+      "last_login_timestamp": 17,
+      "average_item_level": 17,
+      "equipped_item_level": 17,
+      "appearance": {
+        "href": "https://example.invalid/ref"
+      },
+      "achievements": {
+        "href": "https://example.invalid/ref"
+      },
+      "collections": {
+        "href": "https://example.invalid/ref"
+      },
+      "encounters": {
+        "href": "https://example.invalid/ref"
+      },
+      "equipment": {
+        "href": "https://example.invalid/ref"
+      },
+      "media": {
+        "href": "https://example.invalid/ref"
+      },
+      "mythic_keystone_profile": {
+        "href": "https://example.invalid/ref"
+      },
+      "professions": {
+        "href": "https://example.invalid/ref"
+      },
+      "pvp_summary": {
+        "href": "https://example.invalid/ref"
+      },
+      "quests": {
+        "href": "https://example.invalid/ref"
+      },
+      "reputations": {
+        "href": "https://example.invalid/ref"
+      },
+      "specializations": {
+        "href": "https://example.invalid/ref"
+      },
+      "statistics": {
+        "href": "https://example.invalid/ref"
+      },
+      "titles": {
+        "href": "https://example.invalid/ref"
+      }
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/achievements": {
+    "namespace": "profile-us",
+    "body": {
+      "total_quantity": 17,
+      "total_points": 17,
+      "achievements": [],
+      "category_progress": [],
+      "recent_events": [],
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "statistics": {
+        "href": "https://example.invalid/ref"
+      }
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/achievements/statistics": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "categories": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/appearance": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "playable_race": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "playable_class": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "active_spec": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "gender": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "faction": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "items": [],
+      "customizations": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/character-media": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "assets": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/collections": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "mounts": {
+        "href": "https://example.invalid/ref"
+      },
+      "pets": {
+        "href": "https://example.invalid/ref"
+      },
+      "toys": {
+        "href": "https://example.invalid/ref"
+      },
+      "heirlooms": {
+        "href": "https://example.invalid/ref"
+      },
+      "transmogs": {
+        "href": "https://example.invalid/ref"
+      }
+    }
+  },
   "/profile/wow/character/sample-realm/hero/collections/decor": {
     "namespace": "profile-us",
     "body": {
       "decor_collected": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/collections/heirlooms": {
+    "namespace": "profile-us",
+    "body": {
+      "heirlooms": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/collections/mounts": {
+    "namespace": "profile-us",
+    "body": {
+      "mounts": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/collections/pets": {
+    "namespace": "profile-us",
+    "body": {
+      "pets": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/collections/toys": {
+    "namespace": "profile-us",
+    "body": {
+      "toys": []
     }
   },
   "/profile/wow/character/sample-realm/hero/collections/transmogs": {
@@ -66,10 +459,467 @@
       "slots": []
     }
   },
+  "/profile/wow/character/sample-realm/hero/encounters": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "dungeons": {
+        "href": "https://example.invalid/ref"
+      },
+      "raids": {
+        "href": "https://example.invalid/ref"
+      }
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/encounters/dungeons": {
+    "namespace": "profile-us",
+    "body": {
+      "expansions": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/encounters/raids": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "expansions": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/equipment": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "equipped_items": []
+    }
+  },
   "/profile/wow/character/sample-realm/hero/house/house-1": {
     "namespace": "profile-us",
     "body": {
       "example": true
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/hunter-pets": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "hunter_pets": [
+        {
+          "name": "Pet",
+          "level": 70,
+          "creature": {
+            "key": {
+              "href": "https://example.invalid/ref"
+            },
+            "name": "Example",
+            "id": 17
+          },
+          "slot": 1,
+          "is_active": true
+        }
+      ]
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/mythic-keystone-profile": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "current_period": {
+        "period": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "id": 17
+        }
+      },
+      "seasons": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/mythic-keystone-profile/season/41": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "season": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "best_runs": [],
+      "character_best_runs": [],
+      "weekly_best_runs": [],
+      "weekly_runs": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/professions": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "primaries": [],
+      "secondaries": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/pvp-bracket/3v3": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "bracket": {
+        "id": 17,
+        "type": "ARENA_3v3"
+      },
+      "season": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "tier": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "rating": 1700,
+      "season_match_statistics": {
+        "played": 12,
+        "won": 7,
+        "lost": 5
+      },
+      "weekly_match_statistics": {
+        "played": 12,
+        "won": 7,
+        "lost": 5
+      }
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/pvp-summary": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "honor_level": 17,
+      "honorable_kills": 17,
+      "brackets": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/quests": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "in_progress": [],
+      "completed": {
+        "href": "https://example.invalid/ref"
+      }
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/quests/completed": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "quests": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/reputations": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "reputations": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/soulbinds": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "soulbinds": [
+        {
+          "soulbind": {
+            "key": {
+              "href": "https://example.invalid/ref"
+            },
+            "name": "Example",
+            "id": 17
+          },
+          "traits": [
+            {
+              "trait": {
+                "key": {
+                  "href": "https://example.invalid/ref"
+                },
+                "name": "Example",
+                "id": 17
+              },
+              "tier": 2,
+              "display_order": 1
+            }
+          ],
+          "is_active": true
+        }
+      ]
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/specializations": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "specializations": [],
+      "active_specialization": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      }
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/statistics": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "health": 17,
+      "power": 17,
+      "power_type": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      }
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/status": {
+    "namespace": "profile-us",
+    "body": {
+      "id": 17,
+      "is_valid": false
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/titles": {
+    "namespace": "profile-us",
+    "body": {
+      "character": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17,
+        "realm": {
+          "key": {
+            "href": "https://example.invalid/ref"
+          },
+          "name": "Example",
+          "id": 17,
+          "slug": "sample-realm"
+        }
+      },
+      "titles": []
     }
   }
 }
