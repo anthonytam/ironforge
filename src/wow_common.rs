@@ -46,3 +46,26 @@ pub struct AuctionItemModifier {
     #[serde(rename = "value")]
     pub modifier_value: u32,
 }
+
+// Accessors borrow the authenticated client. Endpoint implementations live
+// directly on the resource structs and need no entry in a forwarding table.
+#[cfg(feature = "wow-retail")]
+macro_rules! resource {
+    ($client:ty, $name:ident, $accessor:ident) => {
+        #[doc = concat!("Borrowed access to the `", stringify!($accessor), "` endpoints.")]
+        #[derive(Clone, Copy)]
+        pub struct $name<'a> {
+            wow: &'a $client,
+        }
+
+        impl $client {
+            #[doc = concat!("Borrow the `", stringify!($accessor), "` endpoints.")]
+            pub fn $accessor(&self) -> $name<'_> {
+                $name { wow: self }
+            }
+        }
+    };
+}
+
+#[cfg(feature = "wow-retail")]
+pub(crate) use resource;
