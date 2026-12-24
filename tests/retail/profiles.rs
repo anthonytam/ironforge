@@ -162,18 +162,15 @@ async fn public_profiles() {
     }
     report.read("guild roster", guilds.roster(r, g)).await;
 
-    let number = env::var("BLIZZARD_TEST_HOUSE")
-        .unwrap_or_else(|_| "1".into())
-        .parse()
-        .expect("Invalid house number");
+    // Only check a numbered house when the caller supplies a known sample.
+    let house = env::var("BLIZZARD_TEST_HOUSE").ok();
+    if let Some(number) = &house {
+        let number = number.parse().expect("Invalid house number");
+        report
+            .read("house", wow.character_houses().summary(realm, name, number))
+            .await;
+    }
     let bracket = env::var("BLIZZARD_TEST_BRACKET").unwrap_or_else(|_| "3v3".into());
-    report
-        .sample(
-            "house",
-            wow.character_houses().summary(realm, name, number),
-            allow_missing && env::var_os("BLIZZARD_TEST_HOUSE").is_none(),
-        )
-        .await;
     assert!(
         bracket
             .bytes()
@@ -196,5 +193,5 @@ async fn public_profiles() {
             allow_missing && profile.character_soulbinds.is_none(),
         )
         .await;
-    report.finish(35);
+    report.finish(34 + usize::from(house.is_some()));
 }

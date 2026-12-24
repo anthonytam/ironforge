@@ -122,7 +122,8 @@ large auction snapshots. They are excluded from the CI smoke test.
 
 ### Public Profile checks
 
-Run the 35 public Profile routes with application credentials.
+Run 34 public Profile routes with application credentials. The numbered house
+lookup is opt-in and runs only when you set `BLIZZARD_TEST_HOUSE`.
 
 ```sh
 cargo test --locked --test live_blizzard -- --ignored public_profiles --nocapture
@@ -139,12 +140,11 @@ Use these optional environment variables when a specific record is needed.
 |---|---|
 | `BLIZZARD_TEST_CHARACTER` | US hunter as `realm-slug/character-name` with Keystone history |
 | `BLIZZARD_TEST_GUILD` | US guild as `realm-slug/guild-slug` |
-| `BLIZZARD_TEST_HOUSE` | House number, default 1 |
+| `BLIZZARD_TEST_HOUSE` | House number for a known owner, omitted by default |
 | `BLIZZARD_TEST_BRACKET` | PvP bracket, default `3v3` |
 | `BLIZZARD_STRICT_PROFILES` | Set to require all sampled documents |
 
-Discovery can encounter a character without a house, bracket participation
-or soulbinds. The report distinguishes these 404s from successful decodes.
+Discovery can encounter a character without bracket participation or soulbinds. The report distinguishes these 404s from successful decodes.
 Explicit targets require success. Schema errors and unexpected statuses
 always fail. Use the separate [account test](examples/README.md#optional-local-verification)
 with a consenting user's grant for the nine private endpoints.
