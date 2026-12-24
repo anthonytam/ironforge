@@ -69,3 +69,25 @@ fn detail_media_has_a_key_and_id_while_direct_links_stay_flat() {
     }
     assert!(from_value::<MediaReference>(json!({"key":link()})).is_err());
 }
+
+#[test]
+fn sparse_media_and_creature_type_references() {
+    use ironforge::world_of_warcraft::{
+        covenant::types::CovenantMediaResponse, creature::types::Creature,
+        journal::types::JournalInstanceMediaResponse,
+    };
+    let mut data = json!({"_links":{"self":link()},"assets":[{"key":"icon","value":"example"}]});
+    let journal: JournalInstanceMediaResponse = from_value(data.clone()).unwrap();
+    assert!(journal.id.is_none() && journal.assets[0].file_data_id.is_none());
+    data["assets"][0]["file_data_id"] = json!(42);
+    let covenant: CovenantMediaResponse = from_value(data).unwrap();
+    assert_eq!(covenant.assets[0].file_data_id, 42);
+    assert!(covenant.id.is_none());
+    let creature: Creature = from_value(json!({
+        "_links":{"self":link()},"id":1,"name":"Example","type":reference(),
+        "family":reference(),"creature_displays":[{"key":link(),"id":3}],"is_tameable":false
+    }))
+    .unwrap();
+    assert_eq!(creature.creature_type.key.href, link()["href"]);
+    assert_eq!(creature.creature_displays[0].id, 3);
+}

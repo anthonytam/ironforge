@@ -2,6 +2,8 @@
 
 ## 0.4.0 (unreleased)
 
+- Fixed creature type references and media documents for Azerite essences,
+  creature displays, guild crests, covenants and journal instances.
 - Corrected embedded media links on spell, pet, pet ability, playable class,
   profession and recipe details and fixed the playable class index.
 - Added `items().class_index()` and `items().set_index()` and corrected item

@@ -83,7 +83,7 @@ pub struct Creature {
     pub id: u32,
     pub name: String,
     #[serde(rename = "type")]
-    pub creature_type: CreatureType,
+    pub creature_type: CreatureTypeSummary,
     pub family: CreatureFamilySummary,
     pub creature_displays: Vec<CreatureDisplay>,
     pub is_tameable: bool,
@@ -139,3 +139,6 @@ pub struct CreatureSearchType {
     pub id: u32,
     pub name: std::collections::HashMap<String, String>,
 }
+
+/// Media document returned by the dedicated endpoint.
+pub type CreatureDisplayMedia = crate::world_of_warcraft::types::common::MediaDocument;

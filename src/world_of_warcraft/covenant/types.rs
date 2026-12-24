@@ -65,8 +65,10 @@ pub struct CovenantReward {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CovenantMediaResponse {
+    #[serde(rename = "_links")]
+    pub links: Links,
     pub assets: Vec<CovenantMediaAsset>,
-    pub id: u32,
+    pub id: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

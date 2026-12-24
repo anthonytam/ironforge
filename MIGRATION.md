@@ -31,6 +31,11 @@ use `media.key.href` and `media.id` on the shared `MediaReference`. Direct links
 such as `pvp_talent_slots.href` are unchanged. Profession icons and recipe
 descriptions are optional. Missing skill tiers decode as an empty list.
 
+`creatures().display_media()` and `azerite_essences().media()` return documents
+with `links`, `id` and `assets`. Embedded references still have `key` and `id`.
+Creature types inside creature details use `creature_type.key.href`. Covenant
+and journal media IDs and journal asset file IDs are optional.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for
