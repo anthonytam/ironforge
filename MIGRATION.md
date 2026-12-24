@@ -21,6 +21,11 @@ use `f64`. Spell tooltip descriptions can be absent, and nodes without ranks
 decode with empty lists. Tree and rank models now include hero trees,
 choice tooltips and default points where applicable.
 
+Use `items().class_index()` and `items().set_index()` to discover IDs. On
+`ItemSubclassResponse`, replace `class_id` with `item_class.id`. The subclass
+tooltip flag and set effect flag now use `Option<bool>` because Blizzard can
+omit them or explicitly return false.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

@@ -2,7 +2,7 @@
 
 Ironforge supports the US, EU, KR, TW and CN regions. The lists below cover
 resource groups with at least one implemented method. Some groups are
-partial. For example, the item class index and account profiles are unavailable.
+partial. For example, item appearances and account profiles are unavailable.
 Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 
 ## Game data
@@ -15,7 +15,7 @@ Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 - Creature
 - Guild Crest
 - Heirloom
-- Item (partial)
+- Item (detail, media, search, class and set indexes, class, subclass and set details)
 - Journal
 - Media Search
 - Modified Crafting

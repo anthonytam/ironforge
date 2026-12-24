@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Color, Href, Links, TypeNode};
+use crate::world_of_warcraft::types::common::{Color, Href, Links, ResourceReference, TypeNode};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ItemIndex {
@@ -189,9 +189,24 @@ pub struct ItemMediaAsset {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+pub struct ItemClassIndexResponse {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    pub item_classes: Vec<ItemClass>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemSetIndexResponse {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    pub item_sets: Vec<ResourceReference>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ItemClassResponse {
     #[serde(rename = "_links")]
     pub links: Links,
+    #[serde(rename = "id")]
     pub class_id: u32,
     pub name: String,
     pub item_subclasses: Vec<ItemSubclassSummary>,
@@ -212,7 +227,7 @@ pub struct ItemSetResponse {
     pub name: String,
     pub items: Vec<ItemSetItem>,
     pub effects: Vec<ItemSetEffect>,
-    pub is_effect_active: bool,
+    pub is_effect_active: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -232,10 +247,12 @@ pub struct ItemSetEffect {
 pub struct ItemSubclassResponse {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub class_id: u32,
+    pub item_class: ItemClass,
+    #[serde(rename = "id")]
     pub subclass_id: u32,
     pub display_name: String,
-    pub hide_subclass_in_tooltips: bool,
+    pub verbose_name: Option<String>,
+    pub hide_subclass_in_tooltips: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Default)]

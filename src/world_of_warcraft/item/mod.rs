@@ -3,8 +3,8 @@ pub mod types;
 use super::{
     WorldOfWarcraftClient,
     item::types::{
-        Item, ItemClassResponse, ItemMediaResponse, ItemSearchParameters, ItemSearchResponse,
-        ItemSetResponse, ItemSubclassResponse,
+        Item, ItemClassIndexResponse, ItemClassResponse, ItemMediaResponse, ItemSearchParameters,
+        ItemSearchResponse, ItemSetIndexResponse, ItemSetResponse, ItemSubclassResponse,
     },
 };
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
@@ -29,14 +29,27 @@ impl<'a> ItemApi<'a> {
             .await
     }
 
-    // TODO: Add item class index
-    // pub async fn get_item_class_index(
-    //     &self,
-    // ) -> Result<ItemClassIndex, BlizzardAPIClientError> {
-    //     self.wow.client
-    //         .request_and_deserialize("/data/wow/item-class/index".to_string(), crate::Namespace::Static)
-    //         .await
-    // }
+    /// List item classes. Pass an entry's ID to [Self::class] to discover subclasses.
+    pub async fn class_index(&self) -> crate::Result<ItemClassIndexResponse> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/item-class/index".to_string(),
+                crate::Namespace::Static,
+            )
+            .await
+    }
+
+    /// List item sets. Pass an entry's ID to [Self::set] for details.
+    pub async fn set_index(&self) -> crate::Result<ItemSetIndexResponse> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                "/data/wow/item-set/index".to_string(),
+                crate::Namespace::Static,
+            )
+            .await
+    }
 
     pub async fn class(&self, class_id: u32) -> Result<ItemClassResponse, BlizzardAPIClientError> {
         self.wow
