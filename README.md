@@ -11,7 +11,7 @@ Install [`ironforge-bnet`](https://crates.io/crates/ironforge-bnet) and import i
 The example uses Tokio. Add both under `[dependencies]` in your `Cargo.toml`.
 
 ```toml
-ironforge-bnet = "0.3.1"
+ironforge-bnet = "0.4.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -50,12 +50,14 @@ Reuse the same client for other resources. For example, call
 `wow.items().get(19019).await?` to look up an item or
 `wow.achievements().index().await?` to list achievements.
 
-The [runnable example](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/basic_usage.rs) shows how to discover realm
-slugs from the realm index. The [pagination example](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/search_pagination.rs)
-uses the 0.4.0 development version to read two pages. See [more examples](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/README.md) and
-[supported resources](https://github.com/Nullpoint-Inc/ironforge/blob/main/docs/coverage.md).
+## Examples and API coverage
 
-The 0.4.0 development version also supports [user authorization](examples/README.md#wow-account-access) for private WoW profiles and collections.
+- [Discover realm slugs](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/basic_usage.rs) from the realm index.
+- [Page through search results](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/search_pagination.rs) with filters and a page limit.
+- [Request user authorization](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/README.md#wow-account-access) to read private WoW profiles and collections with the `wow.profile` scope.
+
+See the [examples guide](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/README.md)
+and [supported resources](https://github.com/Nullpoint-Inc/ironforge/blob/main/docs/coverage.md).
 
 ## Development and contributing
 

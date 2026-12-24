@@ -1,5 +1,27 @@
 # Migrating Ironforge
 
+## Upgrading from 0.3.1 to 0.4.0
+
+Update the package in `Cargo.toml` and keep your existing `use ironforge::...` imports.
+
+```toml
+ironforge-bnet = "0.4.0"
+```
+
+Run `cargo check --all-targets` and review these changes in your application.
+
+- [Retail responses](#retail-models-in-040) now represent more fields as
+  `Option`. Update struct literals, field access and exhaustive matches on
+  auction durations.
+- [Profile responses](#profile-models-in-040) distinguish summary links from
+  detailed resources. Check equipment, guild and character collection access.
+- [Spell search](#search-responses-in-040) uses the shared page model. Check
+  direct construction of search responses and custom trait implementations.
+
+Existing single-page calls still work. [Pagination](examples/README.md#search-pagination)
+and [user authorization](examples/README.md#wow-account-access) are opt-in.
+Public requests continue to use application credentials.
+
 ## Retail models in 0.4.0
 
 Include `AuctionTimeLeft::UNKNOWN` in exhaustive matches. This fallback
@@ -165,7 +187,7 @@ dependency with the following entry and run `cargo check --all-targets`.
 ironforge-bnet = { git = "https://github.com/Nullpoint-Inc/ironforge" }
 ```
 
-For the registry release, use `ironforge-bnet = "0.3.1"`. The package named
+For the 0.3.1 registry release, use `ironforge-bnet = "0.3.1"`. The package named
 `ironforge` on crates.io is an unrelated project. Git tags through v0.3.0
 keep their original package name.
 
