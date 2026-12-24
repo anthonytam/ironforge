@@ -144,3 +144,21 @@ repository, workflow or environment is renamed.
    run before the separate upload job checks out the same commit.
    If authentication fails, verify the Trusted Publishing settings before
    rerunning the failed job.
+
+## Live request budget
+
+Keep each integration test binary under 240 API calls. Route each GET through
+`support::send`, including each page of a search. It serializes requests and
+waits 200 ms after each completion. Leave retries disabled. A 429 or rejected
+credentials stop subsequent requests. The client also enforces its normal
+rolling limits. OAuth and public documentation downloads are separate.
+
+Limits are local to a process. Avoid overlapping jobs against the same
+application credentials. The manual account and auction tests are separate
+from the public CI binary.
+
+For a local check of both large auction snapshots, set the application
+credentials and run `cargo test --locked --test live_auctions -- --ignored`.
+The connected realm defaults to US ID 11. Set `BLIZZARD_CONNECTED_REALM_ID`
+to choose another. The test releases the realm snapshot before downloading
+regional commodities.
