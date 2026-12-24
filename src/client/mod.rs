@@ -1,5 +1,7 @@
 //! Shared HTTP client and configuration.
 mod auth;
+mod oauth;
+pub use oauth::{PendingAuthorization, UserToken};
 mod builder;
 mod rate_limit;
 mod request;

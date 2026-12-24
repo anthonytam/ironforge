@@ -32,7 +32,8 @@ pub mod world_of_warcraft;
 pub use namespace::Namespace;
 
 pub use client::{
-    ApiResponse, BlizzardAPIClient, BlizzardAPIClientBuilder, RateLimiter, RetryPolicy,
+    ApiResponse, BlizzardAPIClient, BlizzardAPIClientBuilder, PendingAuthorization, RateLimiter,
+    RetryPolicy, UserToken,
 };
 pub use error::{BlizzardAPIClientError as Error, Endpoint, HttpError, TransportError};
 pub use locale::Locale;
