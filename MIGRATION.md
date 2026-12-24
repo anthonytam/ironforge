@@ -52,6 +52,8 @@ link to the raid via `journal_instance`. Keystone runs use `leading_groups`.
 Their connected realm has an `href`, and each affix wraps `keystone_affix`
 with a `starting_level`. PvP character keys are optional. Reward factions
 expose `faction_type`, and PvP tier details use `links.self_link.href`.
+Some PvP leaderboard entries omit their numeric ID. `LeaderboardSummary.id`
+is now `Option<u32>`. Use `key.href` to identify brackets without IDs.
 
 ## Profile models in 0.4.0
 

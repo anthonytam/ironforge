@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Accept PvP leaderboard entries without numeric IDs.
 - Added account collections for decor, heirlooms, mounts, pets, toys and transmogs.
 - Added isolated user account profiles and protected character requests.
 - Added server-side Battle.net authorization code exchange and scoped user tokens.

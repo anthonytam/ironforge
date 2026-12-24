@@ -115,7 +115,8 @@ pub use crate::world_of_warcraft::types::common::Href as Key;
 pub struct LeaderboardSummary {
     pub key: Key,
     pub name: String,
-    pub id: u32,
+    /// Some brackets are identified only by their link and name.
+    pub id: Option<u32>,
 }
 
 pub use crate::world_of_warcraft::types::common::ResourceReference as AchievementSummary;
