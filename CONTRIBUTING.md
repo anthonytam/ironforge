@@ -185,7 +185,7 @@ path counts all sampled elements. A null counts as present.
 flattened-field rules in `tests/field_audit/mod.rs` in sync with model
 changes. `observed` includes descendants and does not prove typed coverage.
 A sample cannot establish required fields or exhaust possible enum variants.
-Keep reports local and review keys before sharing. No scalar values or
+Review keys before sharing detailed reports. No scalar values or
 response bodies are written.
 
 ### GitHub Actions
@@ -196,6 +196,13 @@ Add two Actions repository secrets named `BLIZZARD_CLIENT_ID` and
 `BLIZZARD_CLIENT_SECRET`. The live job runs on main every Monday at 09:17 UTC
 or via **Actions → Ironforge tests → Run workflow** on main. Only the live test
 execution step receives the credentials. Builds and pull request jobs do not.
+
+The live job runs the catalog and smoke tests, then uses the library test
+binary for retail probes so field inspection needs no extra requests. The
+job summary and 14-day `retail-field-findings` TSV list ignored and generic
+field paths. Each run reports all current findings against a target of zero.
+Field warnings are advisory. Request and decoding failures still fail the
+job. Large auction downloads and user grants stay manual.
 
 ## Publishing a release
 
@@ -232,7 +239,7 @@ rolling limits. OAuth and public documentation downloads are separate.
 
 Limits are local to a process. Avoid overlapping jobs against the same
 application credentials. The manual account and auction tests are separate
-from the public CI binary.
+from the scheduled public checks.
 
 For a local check of both large auction snapshots, set the application
 credentials and run `cargo test --locked --test live_auctions -- --ignored`.
