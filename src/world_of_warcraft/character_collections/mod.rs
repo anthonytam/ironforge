@@ -93,7 +93,7 @@ impl CharacterCollectionsApi<'_> {
             .client
             .request_and_deserialize(
                 format!(
-                    "/profile/wow/character/{realm_slug}/{character_name}/collections/transmog"
+                    "/profile/wow/character/{realm_slug}/{character_name}/collections/transmogs"
                 ),
                 crate::Namespace::Profile,
             )

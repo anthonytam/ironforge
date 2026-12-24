@@ -121,3 +121,34 @@ fn equipment_accepts_compact_item_links_and_empty_sockets() {
     let classes = equipped.requirements.unwrap().playable_classes.unwrap();
     assert_eq!(classes.playable_classes[0].id, 1);
 }
+
+#[test]
+fn collection_links_and_individual_summaries_have_different_shapes() {
+    use ironforge::world_of_warcraft::character_collections::types::{
+        CharacterCollectionsIndexResponse, CharacterHeirloomsCollectionSummaryResponse,
+        CharacterPetsCollectionSummaryResponse, CharacterToysCollectionSummaryResponse,
+    };
+    let links = json!({"self":link()});
+    let index: CharacterCollectionsIndexResponse = from_value(json!({
+        "_links":links,"character":character(),"mounts":link(),"pets":link(),"toys":link(),
+        "heirlooms":link(),"transmogs":link(),"decors":link()
+    }))
+    .unwrap();
+    assert_eq!(index.collections.transmog.href, link()["href"]);
+    let pets: CharacterPetsCollectionSummaryResponse = from_value(json!({"_links":links,"pets":[{
+        "species":reference(),"level":2,"quality":{"type":"RARE","name":"Rare"},"id":5,
+        "stats":{"breed_id":1,"health":10,"power":2,"speed":3}
+    }]}))
+    .unwrap();
+    assert!(pets.pets[0].stats.species_id.is_none());
+    let toys: CharacterToysCollectionSummaryResponse = from_value(json!({
+        "_links":links,"toys":[{"toy":reference()}]
+    }))
+    .unwrap();
+    assert_eq!(toys.toys[0].toy.id, 1);
+    let heirlooms: CharacterHeirloomsCollectionSummaryResponse = from_value(json!({
+        "_links":links,"heirlooms":[{"heirloom":reference(),"upgrade":{"level":2}}]
+    }))
+    .unwrap();
+    assert_eq!(heirlooms.heirlooms[0].upgrade.level, 2);
+}
