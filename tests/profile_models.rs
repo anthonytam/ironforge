@@ -65,3 +65,59 @@ fn achievements_preserve_unfinished_criteria_and_fractional_statistics() {
     .unwrap();
     assert_eq!(stats.categories[0].statistics[0].quantity, 3.5);
 }
+
+#[test]
+fn profile_links_use_resource_names_and_class_specific_links_can_be_absent() {
+    use ironforge::world_of_warcraft::{
+        character_profile::types::CharacterProfileResponse, character_titles::types::CharacterTitle,
+    };
+    let kind = json!({"type":"EXAMPLE","name":"Example"});
+    let mut data = json!({
+        "_links":{"self":link()},"id":1,"name":"Example","gender":kind,"faction":kind,
+        "race":reference(),"character_class":reference(),"active_spec":reference(),
+        "realm":character()["realm"],"level":1,"experience":0,"achievement_points":0,
+        "last_login_timestamp":1,"average_item_level":1,"equipped_item_level":1
+    });
+    for key in [
+        "appearance",
+        "achievements",
+        "collections",
+        "encounters",
+        "equipment",
+        "media",
+        "mythic_keystone_profile",
+        "professions",
+        "pvp_summary",
+        "quests",
+        "reputations",
+        "specializations",
+        "statistics",
+        "titles",
+    ] {
+        data[key] = json!({"href":format!("https://example.invalid/{key}")});
+    }
+    let profile: CharacterProfileResponse = from_value(data).unwrap();
+    assert!(profile.character_equipment.href.ends_with("/equipment"));
+    assert!(profile.character_hunter_pets.is_none() && profile.character_soulbinds.is_none());
+    let title: CharacterTitle = from_value(reference()).unwrap();
+    assert!(title.display_string.is_none());
+}
+
+#[test]
+fn equipment_accepts_compact_item_links_and_empty_sockets() {
+    use ironforge::world_of_warcraft::character_equipment::types::CharacterEquippedItem;
+    let kind = json!({"type":"EXAMPLE","name":"Example"});
+    let item = json!({"key":link(),"id":9});
+    let equipped: CharacterEquippedItem = from_value(json!({
+        "item":item,"name":"Example","slot":kind,"quantity":1,"context":2,"quality":kind,
+        "media":item,"item_class":reference(),"item_subclass":reference(),"inventory_type":kind,
+        "binding":kind,"level":{"value":1,"display_string":"1"},"sockets":[{"socket_type":kind}],
+        "name_description":{"display_string":"Example","color":{"r":1,"g":2,"b":3,"a":1.0}},
+        "requirements":{"playable_classes":{"links":[reference()],"display_string":"Example"}}
+    }))
+    .unwrap();
+    assert_eq!(equipped.media.id, 9);
+    assert!(equipped.item.name.is_none() && equipped.sockets[0].item.is_none());
+    let classes = equipped.requirements.unwrap().playable_classes.unwrap();
+    assert_eq!(classes.playable_classes[0].id, 1);
+}

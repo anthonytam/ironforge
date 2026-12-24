@@ -23,21 +23,38 @@ pub struct CharacterProfileResponse {
     pub equipped_item_level: u32,
     pub active_title: Option<CharacterTitle>,
     pub covenants: Option<Vec<CharacterCovenant>>,
+    #[serde(rename = "appearance")]
     pub character_appearance: Href,
+    #[serde(rename = "achievements")]
     pub character_achievements: Href,
+    pub achievements_statistics: Option<Href>,
+    #[serde(rename = "collections")]
     pub character_collections: Href,
+    #[serde(rename = "encounters")]
     pub character_encounters: Href,
+    #[serde(rename = "equipment")]
     pub character_equipment: Href,
-    pub character_hunter_pets: Href,
+    #[serde(rename = "hunter_pets")]
+    pub character_hunter_pets: Option<Href>,
+    #[serde(rename = "media")]
     pub character_media: Href,
+    #[serde(rename = "mythic_keystone_profile")]
     pub character_mythic_keystone_profile: Href,
+    #[serde(rename = "professions")]
     pub character_professions: Href,
+    #[serde(rename = "pvp_summary")]
     pub character_pvp_summary: Href,
+    #[serde(rename = "quests")]
     pub character_quests: Href,
+    #[serde(rename = "reputations")]
     pub character_reputations: Href,
-    pub character_soulbinds: Href,
+    #[serde(rename = "soulbinds")]
+    pub character_soulbinds: Option<Href>,
+    #[serde(rename = "specializations")]
     pub character_specializations: Href,
+    #[serde(rename = "statistics")]
     pub character_statistics: Href,
+    #[serde(rename = "titles")]
     pub character_titles: Href,
 }
 

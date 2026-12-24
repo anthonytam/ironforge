@@ -32,5 +32,5 @@ pub struct CharacterTitle {
     pub key: Href,
     pub name: String,
     pub id: u32,
-    pub display_string: String,
+    pub display_string: Option<String>,
 }
