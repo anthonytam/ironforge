@@ -65,7 +65,7 @@ impl BlizzardAPIClient {
         }
     }
 
-    fn get_token_url(&self) -> Url {
+    pub(super) fn get_token_url(&self) -> Url {
         #[cfg(test)]
         if let Some(origin) = &self.mock_origin {
             return origin.join("/token").unwrap();

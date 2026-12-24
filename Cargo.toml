@@ -29,6 +29,7 @@ name = "ironforge"
 
 [dependencies]
 fastrand = "2"
+getrandom = "0.4"
 httpdate = "1"
 reqwest = { version = "0.13.5", features = ["json", "form"] }
 serde = { version = "1.0", features = ["derive"] }
