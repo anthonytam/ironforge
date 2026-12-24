@@ -1,3 +1,4 @@
+use crate::world_of_warcraft::character_equipment::types as equipment;
 use serde::{Deserialize, Serialize};
 
 use crate::world_of_warcraft::types::common::{Color, Href, Links, TypeNode};
@@ -23,9 +24,10 @@ pub struct Heirloom {
     pub id: u32,
     pub item: HeirloomItem,
     pub source: HeirloomSource,
-    pub source_description: String,
     pub upgrades: Vec<HeirloomUpgrade>,
     pub media: HeirloomMedia,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_description: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -51,7 +53,9 @@ pub struct HeirloomUpgrade {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct HeirloomUpgradeItem {
     pub item: HeirloomItem,
-    pub context: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context: Option<u32>,
+    #[serde(default)]
     pub bonus_list: Vec<u32>,
     pub quality: TypeNode,
     pub name: String,
@@ -66,6 +70,28 @@ pub struct HeirloomUpgradeItem {
     pub upgrades: HeirloomUpgradeUpgrade,
     pub requirements: HeirloomUpgradeRequirements,
     pub level: HeirloomUpgradeLevel,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub armor: Option<equipment::CharacterItemArmor>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shield_block: Option<equipment::CharacterItemArmor>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_subclass_hidden: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit_category: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_description: Option<equipment::CharacterItemNameDescription>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub set: Option<equipment::CharacterItemSet>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub socket_bonus: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sockets: Vec<equipment::CharacterItemSocket>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spells: Vec<equipment::CharacterItemSpell>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unique_equipped: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -116,6 +142,8 @@ pub struct HeirloomStat {
     pub display: HeirloomStatDisplay,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_equip_bonus: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_negated: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -134,6 +162,8 @@ pub struct HeirloomUpgradeUpgrade {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct HeirloomUpgradeRequirements {
     pub level: HeirloomUpgradeRequirementsLevel,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub faction: Option<equipment::ItemFactionRequirement>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

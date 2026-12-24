@@ -1,3 +1,4 @@
+use crate::world_of_warcraft::character_equipment::types as equipment;
 use serde::{Deserialize, Serialize};
 
 use crate::world_of_warcraft::types::common::{Color, Href, Links, ResourceReference, TypeNode};
@@ -37,6 +38,10 @@ pub struct Item {
     pub preview_item: Option<PreviewItem>,
     pub purchase_quantity: u32,
     pub appearances: Option<Vec<ItemAppearance>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modified_crafting: Option<ItemModifiedCrafting>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -87,6 +92,30 @@ pub struct PreviewItem {
     pub requirements: Option<ItemRequirements>,
     pub level: Option<ItemLevel>,
     pub durability: Option<ItemDurability>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub armor: Option<equipment::CharacterItemArmor>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shield_block: Option<equipment::CharacterItemArmor>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub container_slots: Option<ItemDurability>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub crafting_reagent: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_subclass_hidden: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modified_appearance_id: Option<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modified_crafting_stat: Vec<equipment::CharacterCraftingStat>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_description: Option<equipment::CharacterItemNameDescription>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sell_price: Option<equipment::CharacterItemSellPrice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub set: Option<equipment::CharacterItemSet>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recipe: Option<Box<ItemRecipe>>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -129,6 +158,8 @@ pub struct ItemStat {
     pub value: i32,
     pub is_negated: Option<bool>,
     pub display: ItemStatDisplay,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_equip_bonus: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -152,7 +183,12 @@ pub struct SpellReference {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ItemRequirements {
-    pub level: ItemRequirement,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub level: Option<ItemRequirement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub playable_classes: Option<equipment::CharacterItemClassRequirement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub playable_races: Option<equipment::CharacterItemRaceRequirement>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -322,4 +358,30 @@ pub struct ItemSearchCategory {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ItemSearchAppearance {
     pub id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemModifiedCrafting {
+    pub id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<ResourceReference>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemRecipe {
+    pub item: PreviewItem,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reagents: Vec<RecipeReagent>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reagents_display_string: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct RecipeReagent {
+    pub key: Href,
+    pub id: u32,
+    pub name: String,
+    pub quantity: u32,
 }

@@ -169,7 +169,7 @@ fn reputation_tiers_preserve_negative_thresholds_and_parent_links() {
         "tiers":[{"id":1,"name":"Example","min_value":-42000,"max_value":-6001}]
     }))
     .unwrap();
-    assert_eq!(tiers.id, faction.reputation_tiers.id);
+    assert_eq!(tiers.id, faction.reputation_tiers.unwrap().id);
     assert_eq!(tiers.tiers[0].min_value, -42000);
 }
 

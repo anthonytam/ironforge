@@ -1,6 +1,6 @@
 use crate::world_of_warcraft::guild_crest::types::GuildCrestBackground;
 use crate::world_of_warcraft::types::common::{
-    Href, LeaderboardFaction, Links, MediaReference, ResourceReference,
+    Href, LeaderboardFaction, Links, MediaReference, ResourceReference, TypeNode,
 };
 use serde::{Deserialize, Serialize};
 
@@ -186,6 +186,8 @@ pub struct GuildActivityResponse {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildActivityItem {
     pub character_achievement: Option<GuildCharacterAchievement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub encounter_completed: Option<GuildEncounter>,
     /// Preserve event payloads for other activity types.
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,
@@ -239,4 +241,10 @@ pub struct GuildCrestDecoration {
     pub id: u32,
     pub media: MediaReference,
     pub color: GuildCrestBackground,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct GuildEncounter {
+    pub encounter: ResourceReference,
+    pub mode: TypeNode,
 }

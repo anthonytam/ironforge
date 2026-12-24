@@ -1,6 +1,5 @@
+use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference, TypeNode};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct AchievementCategoryIndex {
@@ -37,6 +36,8 @@ pub struct AchievementSummaryCategory {
     pub name: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub subcategories: Vec<AchievementCategoryEntry>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parent_category: Option<AchievementCategoryEntry>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -55,13 +56,24 @@ pub struct Achievement {
     pub id: u32,
     pub category: AchievementCategory,
     pub name: String,
-    pub description: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     pub points: u32,
     pub is_account_wide: bool,
     pub criteria: Option<AchievementCriteria>,
     pub next_achievement: Option<AchievementNextAchievement>,
     pub media: AchievementMediaReference,
     pub display_order: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prerequisite_achievement: Option<AchievementNextAchievement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reward_item: Option<ResourceReference>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reward_description: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guild_reward_items: Vec<ResourceReference>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub requirements: Option<AchievementRequirements>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -74,8 +86,21 @@ pub struct AchievementCategory {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct AchievementCriteria {
     pub id: u32,
-    pub description: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     pub amount: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub child_criteria: Vec<AchievementCriteria>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub achievement: Option<AchievementSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub faction: Option<TypeNode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub operator: Option<TypeNode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_progress_bar: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_gold: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -118,4 +143,9 @@ pub struct AchievementFactionAggregates {
 pub struct AchievementFaction {
     pub points: u32,
     pub quantity: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct AchievementRequirements {
+    pub faction: TypeNode,
 }

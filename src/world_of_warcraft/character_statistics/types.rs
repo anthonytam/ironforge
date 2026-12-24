@@ -50,6 +50,8 @@ pub struct CharacterStatisticsSummaryResponse {
     pub movement_speed: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stagger: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub corruption: Option<CharacterCorruption>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -61,8 +63,11 @@ pub struct CharacterAttribute {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CombatRating {
     pub rating_bonus: f64,
-    pub rating_normalized: i64,
     pub value: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rating_normalized: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rating: Option<f64>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -105,4 +110,11 @@ pub struct CharacterStatisticsStatistic {
     pub quantity: u32,
     pub last_updated_timestamp: u64,
     pub money: Option<u64>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CharacterCorruption {
+    pub corruption: i32,
+    pub corruption_resistance: i32,
+    pub effective_corruption: i32,
 }

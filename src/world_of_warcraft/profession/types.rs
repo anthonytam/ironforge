@@ -56,6 +56,10 @@ pub struct RecipeResponse {
     pub horde_crafted_item: Option<RecipeCraftedItem>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub crafted_quantity: Option<CraftedQuantity>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rank: Option<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modified_crafting_slots: Vec<ModifiedCraftingSlot>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -135,4 +139,18 @@ pub struct CraftedQuantity {
     pub minimum: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub maximum: Option<f64>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ModifiedCraftingSlot {
+    pub display_order: u32,
+    pub slot_type: CraftingSlotType,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CraftingSlotType {
+    pub key: Href,
+    pub id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }

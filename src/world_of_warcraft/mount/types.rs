@@ -1,6 +1,5 @@
+use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference, TypeNode};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links, TypeNode};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MountIndex {
@@ -12,7 +11,8 @@ pub struct MountIndex {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MountSummary {
     pub key: Href,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub id: u32,
 }
 
@@ -21,12 +21,19 @@ pub struct Mount {
     #[serde(rename = "_links")]
     pub links: Links,
     pub id: u32,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub creature_displays: Vec<MountCreatureDisplay>,
-    pub description: String,
-    pub source: TypeNode,
-    pub faction: TypeNode,
-    pub requirements: MountRequirements,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<TypeNode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub faction: Option<TypeNode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub requirements: Option<MountRequirements>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub should_exclude_if_uncollected: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -38,6 +45,10 @@ pub struct MountCreatureDisplay {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MountRequirements {
     pub faction: Option<TypeNode>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub classes: Vec<ResourceReference>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub races: Vec<ResourceReference>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Default)]

@@ -40,6 +40,8 @@ pub struct CharacterSpecialization {
     pub loadouts: Vec<CharacterLoadout>,
     #[serde(default)]
     pub pvp_talent_slots: Vec<CharacterPvpTalentSlot>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub glyphs: Vec<ResourceReference>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

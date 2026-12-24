@@ -1,5 +1,5 @@
 use crate::world_of_warcraft::talent::types::SpellTooltip;
-use crate::world_of_warcraft::types::common::Links;
+use crate::world_of_warcraft::types::common::{Links, TypeNode};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -33,6 +33,8 @@ pub struct TechTalentResponse {
     pub prerequisite_talent: Option<TalentSummary>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub spell_tooltip: Option<SpellTooltip>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub socket_type: Option<TypeNode>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

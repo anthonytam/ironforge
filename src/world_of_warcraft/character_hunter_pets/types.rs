@@ -41,6 +41,8 @@ pub struct CharacterHunterPet {
     #[serde(default)]
     pub specifications: Vec<CharacterHunterPetSpecification>,
     pub media: Option<Href>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_summoned: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

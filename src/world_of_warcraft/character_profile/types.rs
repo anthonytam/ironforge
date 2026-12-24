@@ -62,6 +62,8 @@ pub struct CharacterProfileResponse {
     pub is_remix: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name_search: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub houses: Vec<Href>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

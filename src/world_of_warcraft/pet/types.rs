@@ -7,20 +7,26 @@ pub struct PetResponse {
     #[serde(rename = "_links")]
     pub links: Links,
     pub id: u32,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub battle_pet_type: PetBattlePetType,
-    pub description: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     pub is_capturable: bool,
     pub is_tradable: bool,
     pub is_battlepet: bool,
     pub is_alliance_only: bool,
     pub is_horde_only: bool,
+    #[serde(default)]
     pub abilities: Vec<PetAbility>,
-    pub source: PetSource,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<PetSource>,
     pub icon: String,
     pub creature: Option<PetCreature>,
     pub is_random_creature_display: bool,
     pub media: MediaReference,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub should_exclude_if_uncollected: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -43,10 +49,13 @@ pub struct PetAbilityResponse {
     #[serde(rename = "_links")]
     pub links: Links,
     pub id: u32,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub battle_pet_type: PetBattlePetType,
     pub rounds: u32,
     pub media: MediaReference,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cooldown: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -97,14 +106,16 @@ pub struct PetSource {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PetCreature {
     pub key: Href,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub id: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PetSummary {
     pub key: Href,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub id: u32,
 }
 
@@ -118,6 +129,7 @@ pub struct PetMediaAsset {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PetAbilitySummary {
     pub key: Href,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub id: u32,
 }

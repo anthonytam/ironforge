@@ -121,7 +121,10 @@ fn classify(endpoint: &str, path: &str) -> &'static str {
     let (parent, key) = path.rsplit_once('.').unwrap_or(("", path));
     match (endpoint, parent) {
         ("guild activity", "activities[]")
-            if !matches!(key, "character_achievement" | "activity" | "timestamp") =>
+            if !matches!(
+                key,
+                "character_achievement" | "encounter_completed" | "activity" | "timestamp"
+            ) =>
         {
             "captured"
         }

@@ -36,6 +36,8 @@ pub struct CharacterProfession {
     pub max_skill_points: Option<u32>,
     #[serde(default)]
     pub tiers: Vec<CharacterProfessionTier>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub specialization: Option<ProfessionSpecialization>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -66,4 +68,14 @@ pub struct CharacterProfessionRecipe {
     pub key: Href,
     pub name: String,
     pub id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ProfessionSpecialization {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub key: Option<Href>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }

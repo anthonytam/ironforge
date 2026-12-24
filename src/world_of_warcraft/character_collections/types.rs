@@ -89,6 +89,8 @@ pub struct CharacterMount {
     pub is_favorite: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_useable: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_character_specific: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

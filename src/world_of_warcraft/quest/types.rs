@@ -1,4 +1,4 @@
-use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference};
+use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference, TypeNode};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -6,12 +6,23 @@ pub struct QuestResponse {
     #[serde(rename = "_links")]
     pub links: Links,
     pub id: u32,
-    pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
     pub area: Option<QuestArea>,
     pub category: Option<QuestCategorySummary>,
-    pub description: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     pub requirements: QuestRequirements,
     pub rewards: Option<QuestRewards>,
+    #[serde(rename = "type")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quest_type: Option<QuestTypeSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_daily: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_weekly: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_repeatable: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -28,7 +39,8 @@ pub struct QuestAreaResponse {
     #[serde(rename = "_links")]
     pub links: Links,
     pub id: u32,
-    pub area: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub area: Option<String>,
     pub quests: Vec<QuestSummary>,
 }
 
@@ -75,7 +87,8 @@ pub struct QuestTypeIndexResponse {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct QuestArea {
     pub key: Href,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub id: u32,
 }
 
@@ -84,6 +97,14 @@ pub struct QuestRequirements {
     pub min_character_level: Option<u32>,
     pub max_character_level: Option<u32>,
     pub faction: Option<QuestFaction>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub classes: Vec<ResourceReference>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub races: Vec<ResourceReference>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reputations: Vec<QuestReputationRequirement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quests: Option<QuestCondition>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -100,6 +121,18 @@ pub struct QuestRewards {
     pub items: Option<QuestRewardItems>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub reputations: Vec<QuestReputationReward>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub currency: Vec<QuestReward>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skill: Option<QuestReward>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub follower: Option<QuestFollowers>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub honor: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell: Option<ResourceReference>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trade_skill_spell: Option<QuestSummary>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -136,7 +169,7 @@ pub struct QuestRewardItem {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct QuestRewardRequirements {
     #[serde(default)]
-    pub playable_specializations: Vec<crate::world_of_warcraft::types::common::ResourceReference>,
+    pub playable_specializations: Vec<ResourceReference>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -149,14 +182,16 @@ pub struct QuestItem {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct QuestSummary {
     pub key: Href,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub id: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct QuestAreaSummary {
     pub key: Href,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub id: u32,
 }
 
@@ -175,7 +210,44 @@ pub struct QuestTypeSummary {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub struct QuestReputationReward {
+pub struct QuestReward {
     pub reward: ResourceReference,
     pub value: i32,
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QuestReputationRequirement {
+    pub faction: ResourceReference,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_reputation: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_reputation: Option<i32>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QuestCondition {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub conditions: Vec<QuestCondition>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub operator: Option<TypeNode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target: Option<QuestSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub must_be_incomplete: Option<bool>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QuestFollowers {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alliance: Option<QuestFollower>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub horde: Option<QuestFollower>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct QuestFollower {
+    pub id: u32,
+    pub name: String,
+}
+
+pub type QuestReputationReward = QuestReward;
