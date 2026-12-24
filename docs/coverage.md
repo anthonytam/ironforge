@@ -1,4 +1,27 @@
-# Retail World of Warcraft API coverage
+# World of Warcraft API coverage
+
+The default `wow-retail` feature provides retail resources. `wow` enables all
+editions. The new editions use application credentials. Their current scope
+is market discovery and auctions.
+
+| Resource | Classic progression and Era (`wow-classic`) | Forever (`wow-forever`) |
+| --- | --- | --- |
+| Connected realms | `index()`, `get(id)` | N/A |
+| Rulesets | N/A | `index()`, `get(id)` |
+| Auction houses | `index(connected_realm_id)` | `index(ruleset_id)` |
+| Listings | `auctions(connected_realm_id, house_id)` | `auctions(ruleset_id, house_id)` |
+| Commodities | No documented endpoint | `commodities(ruleset_id, house_id)` |
+
+[Classic](https://community.developer.battle.net/documentation/world-of-warcraft-classic/game-data-apis)
+uses `dynamic-classic` for progression and `dynamic-classic1x` for Era. An
+advertised market may return HTTP 404. Live Classic listings were unavailable
+during verification. The listing fields have synthetic coverage.
+
+Forever uses `dynamic-forever`. These routes are [community documented](https://us.forums.blizzard.com/en/blizzard/t/wow-forever-api-what-works-so-far-plus-a-ts-client/60334)
+and may change. House names can repeat and rulesets may expose overlapping
+listings. Discover IDs in the configured region before requesting a snapshot.
+
+## Retail
 
 Ironforge supports the US, EU, KR, TW and CN regions. The groups below cover
 retail Game Data and public Profile methods using application credentials.
@@ -8,7 +31,7 @@ statistics and house links. Additional top-level fields remain available in
 index includes a link. The client propagates that error.
 Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 
-## Game data
+### Game data
 
 - Achievements
 - Auction House
@@ -49,7 +72,7 @@ Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 - Toy
 - Wow Token
 
-## Profiles
+### Profiles
 
 - Account Profile (summary and protected character by ID)
 - Account Collections (index, decor, heirlooms, mounts, pets, toys and transmogs)

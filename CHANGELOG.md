@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+- Discover connected realms and auction houses for Classic progression and Era
+  with `wow-classic`. Blizzard can return HTTP 404 for a listed realm or house.
+- Discover rulesets, houses, listings and per-house commodities with the
+  experimental `wow-forever` feature.
+- Enable all editions with `wow`. Existing retail imports and calls remain
+  available by default. See [Cargo feature selection](MIGRATION.md#upgrading-from-040-to-050)
+  if you disable default features.
+
 ## [0.4.0](https://github.com/Nullpoint-Inc/ironforge/releases/tag/v0.4.0) — 2026-12-24
 
 Ironforge now covers all 205 distinct routes in Blizzard’s retail World of

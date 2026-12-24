@@ -232,3 +232,46 @@ Alternatively, leave `BLIZZARD_TEST_BROWSER` unset and supply a short-lived
 through a local secret manager. Run
 `cargo test --locked --test live_account -- --ignored`. Keep credentials,
 callback URLs with query parameters and private responses out of logs and CI.
+
+## Classic and Forever auctions
+
+Use the same application credentials as the basic example. Run the
+[auction house example](auction_houses.rs) with `classic`, `era` or `forever`.
+With just an edition it lists US connected realm IDs or ruleset IDs. Add an
+ID to see the available houses. Add a house ID to download one snapshot.
+The sample IDs below can change.
+
+```sh
+cargo run --locked --features wow --example auction_houses -- classic
+cargo run --locked --features wow --example auction_houses -- era
+cargo run --locked --features wow --example auction_houses -- forever
+cargo run --locked --features wow --example auction_houses -- forever 1
+cargo run --locked --features wow --example auction_houses -- forever 1 110
+```
+
+Classic progression and Era use identical resource methods. Choose the client
+before discovering realm and house IDs. Handle HTTP 404 separately from a
+successful response with no listings.
+
+```rust
+let era = client.world_of_warcraft_classic_era();
+let api = era.auction_house();
+let houses = api.index(connected_realm_id).await?;
+if let Some(house) = houses.auctions.first() {
+    let snapshot = api.auctions(connected_realm_id, house.id).await?;
+    println!("{} listings", snapshot.auctions.len());
+}
+```
+
+Forever uses rulesets. Its commodities are scoped to the same house as the
+listings. Each response may be large, so release it before the next request.
+
+```rust
+let forever = client.world_of_warcraft_forever();
+let api = forever.auction_house();
+let houses = api.index(ruleset_id).await?;
+if let Some(house) = houses.auctions.first() {
+    let commodities = api.commodities(ruleset_id, house.id).await?;
+    println!("{} commodity listings", commodities.auctions.len());
+}
+```

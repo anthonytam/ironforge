@@ -15,9 +15,15 @@
 //! # }
 //! ```
 //!
-//! With the default `wow-retail` feature, use `WorldOfWarcraftClient` for
-//! resource methods, `SearchQuery` for custom
-//! searches and [ApiResponse] for metadata on Blizzard links. See
+//! # WoW editions
+//!
+//! - `wow-retail` (default) provides retail resources and `SearchQuery`.
+//! - `wow-classic` provides Classic progression and Era connected realms and auctions.
+//! - `wow-forever` provides experimental ruleset and auction resources.
+//! - `wow` enables all three. Disable default features to omit retail.
+//!
+//! All views on a [BlizzardAPIClient] share its token cache, connection pool
+//! and rate limiter. Use [ApiResponse] for metadata on Blizzard links. See
 //! [Error::http] for status and retry delays.
 //!
 //! # Migration between releases
