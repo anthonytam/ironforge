@@ -36,6 +36,17 @@ impl<'a> RealmApi<'a> {
 
     /// Search realms one page at a time, starting at the requested page.
     /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    ///
+    /// ```no_run
+    /// # use ironforge::world_of_warcraft::realm::types::RealmSearchParameters;
+    /// # async fn example(wow: &ironforge::WorldOfWarcraftClient, params: &RealmSearchParameters) -> ironforge::Result<()> {
+    /// let mut pages = wow.realms().search_pages(params).max_pages(2);
+    /// while let Some(page) = pages.next_page().await? {
+    ///     println!("Page {} of {}", page.page, page.page_count);
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn search_pages(
         &self,
         params: &RealmSearchParameters,

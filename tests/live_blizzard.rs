@@ -5,6 +5,7 @@ use ironforge::{
         WorldOfWarcraftClient,
         azerite_essence::types::AzeriteEssenceSearchParameters,
         item::types::ItemSearchParameters,
+        realm::types::RealmSearchParameters,
         spell::types::{SpellSearchParameters, SpellSearchResponse},
     },
 };
@@ -57,11 +58,30 @@ async fn public_game_data() {
         wow.playable_specializations().get(62).await,
     );
     assert_eq!(spec.id, 62);
-    let search = checked(
-        "realm search",
-        wow.realms().search(&Default::default()).await,
-    );
-    assert!(!search.results.is_empty());
+    let timezone = "America/New_York";
+    let params = RealmSearchParameters {
+        timezone: Some(timezone.into()),
+        orderby: Some("id:asc".into()),
+        ..Default::default()
+    };
+    let mut pages = wow.realms().search_pages(&params).page_size(3).max_pages(2);
+    let mut previous_id = 0;
+    for expected in 1..=2 {
+        let page = checked("realm search", pages.next_page().await).expect("missing realm page");
+        assert_eq!(page.page, expected);
+        assert_eq!(page.results.len(), 3);
+        for hit in page.results {
+            assert!(hit.data.timezone == timezone);
+            assert!(
+                hit.data.id > previous_id,
+                "expected distinct realms ordered by ID"
+            );
+            previous_id = hit.data.id;
+        }
+    }
+    assert_eq!(pages.pages_fetched(), 2);
+    assert!(pages.is_finished());
+    assert!(checked("realm search limit", pages.next_page().await).is_none());
 
     let connected = checked(
         "connected realm index",

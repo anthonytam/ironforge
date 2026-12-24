@@ -51,7 +51,8 @@ Reuse the same client for other resources. For example, call
 `wow.achievements().index().await?` to list achievements.
 
 The [runnable example](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/basic_usage.rs) shows how to discover realm
-slugs from the realm index. See [more examples](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/README.md) and
+slugs from the realm index. The [pagination example](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/search_pagination.rs)
+uses the 0.4.0 development version to read two pages. See [more examples](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/README.md) and
 [supported resources](https://github.com/Nullpoint-Inc/ironforge/blob/main/docs/coverage.md).
 
 ## Development and contributing

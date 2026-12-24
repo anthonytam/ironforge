@@ -35,6 +35,17 @@ impl<'a> MountApi<'a> {
 
     /// Search mounts one page at a time, starting at the requested page.
     /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    ///
+    /// ```no_run
+    /// # use ironforge::world_of_warcraft::mount::types::MountSearchParameters;
+    /// # async fn example(wow: &ironforge::WorldOfWarcraftClient, params: &MountSearchParameters) -> ironforge::Result<()> {
+    /// let mut pages = wow.mounts().search_pages(params).max_pages(2);
+    /// while let Some(page) = pages.next_page().await? {
+    ///     println!("Page {} of {}", page.page, page.page_count);
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn search_pages(
         &self,
         params: &MountSearchParameters,

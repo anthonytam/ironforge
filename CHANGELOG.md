@@ -2,6 +2,9 @@
 
 ## 0.4.0 (unreleased)
 
+- Added [lazy pagination](examples/README.md#search-pagination) to all eight typed
+  searches and custom queries. Set a page size and limit, then fetch pages on
+  demand with `next_page()`. Existing single-page searches remain available.
 - Added resource-specific response aliases for item, creature, mount, spell,
   journal encounter and Azerite essence searches, matching realm and media searches.
 - **Breaking for direct model users**. The standalone `SpellSearchResponse`

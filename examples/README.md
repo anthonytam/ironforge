@@ -1,4 +1,4 @@
-# Running the Ironforge example
+# Running the Ironforge examples
 
 The [basic example](basic_usage.rs) fetches the US achievement index, then
 looks up a realm by the slug returned in the realm index. It only reads public
@@ -16,6 +16,70 @@ cargo run --locked --example basic_usage
 
 A missing or blank variable stops the example before authentication and
 prints the name of the variable to set. Never commit credentials.
+
+## Search pagination
+
+The [pagination example](search_pagination.rs) lists two pages of US realms
+in the America/New_York timezone. It uses the same credentials as the basic
+example. Run it from a checkout of Ironforge 0.4.0 or newer.
+
+```sh
+cargo run --locked --example search_pagination
+```
+
+Use `search(&params).await?` when you want one page. For multiple pages,
+use `search_pages(&params)` on items, spells, creatures, mounts, realms,
+media or Azerite essences. Journal encounters use `encounter_search_pages`.
+
+```rust
+use ironforge::{Namespace, SearchQuery, WorldOfWarcraftClient};
+use ironforge::world_of_warcraft::item::types::ItemSearchResponseItem;
+
+async fn list_items(wow: &WorldOfWarcraftClient) -> ironforge::Result<()> {
+    let query = SearchQuery::new()
+        .field("level", "[100,200]")
+        .order_by("id:asc");
+    let mut pages = wow
+        .search_pages::<ItemSearchResponseItem>("item", Namespace::Static, &query)
+        .page_size(50)
+        .max_pages(3);
+
+    while let Some(page) = pages.next_page().await? {
+        for hit in page.results {
+            println!("{}", hit.data.id);
+        }
+    }
+    Ok(())
+}
+```
+
+### Choosing the search window
+
+- Set `_page` in typed parameters or call `SearchQuery::page` to start beyond
+  page 1. The page limit counts pages returned from that starting point.
+- Set the size and limit before the first fetch. The paginator's size overrides
+  the query's `_pageSize`. Blizzard defaults to 100 entries and supports 1–1,000.
+- A page can contain fewer results than requested. The paginator follows
+  `page_count` and stops on an empty page, the last page or the configured limit.
+  A zero limit makes no requests.
+- Broad searches can expose only the first 1,000 matches. Check
+  `result_count_capped == Some(true)` and narrow your filters when needed.
+  Missing count fields mean the total is unknown.
+- Use a stable sort such as `id:asc` where supported. Results can change
+  between requests, so a full traversal can still skip or repeat entries.
+
+### Stopping and retrying
+
+Each `next_page()` call requests at most one logical page through the same
+authenticated, rate-limited client. Break the loop to pause or drop the
+paginator to stop. There is no background fetching. Dropping an in-flight
+future leaves the cursor unchanged, though a request may already have reached
+Blizzard.
+
+After a request error, the next call tries the same page. Use the client's
+[retry policy](#retrying-api-requests) for bounded retries. Surface persistent
+errors to the caller. An unexpected page number returns
+`Error::InvalidResponseError` without advancing.
 
 ## Following Blizzard links
 
