@@ -2,6 +2,8 @@
 
 ## 0.4.0 (unreleased)
 
+- Added `SearchQuery` helpers for Rust ranges, matching or excluding several
+  values, and sorting by multiple fields with `ascending` and `descending`.
 - All eight search parameter structs support `..Default::default()`. Custom
   queries now work directly on each resource for one page or multiple pages,
   with the result type and namespace selected automatically.

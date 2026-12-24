@@ -41,8 +41,10 @@ use ironforge::{SearchQuery, WorldOfWarcraftClient};
 
 async fn list_items(wow: &WorldOfWarcraftClient) -> ironforge::Result<()> {
     let query = SearchQuery::new()
-        .field("level", "[100,200]")
-        .order_by("id:asc");
+        .range("level", 100..=200)
+        .any_of("quality.type", ["EPIC", "LEGENDARY"])
+        .descending("level")
+        .ascending("id");
     let mut pages = wow
         .items()
         .search_pages_with(&query)
