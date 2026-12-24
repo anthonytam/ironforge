@@ -107,6 +107,11 @@ async fn public_game_data() {
     let achievements = checked("achievement index", wow.achievements().index().await);
     assert!(!achievements.achievements.is_empty());
 
+    let item = checked("item detail", wow.items().get(19019).await);
+    assert_eq!(item.id, 19019);
+    let heirloom = checked("heirloom detail", wow.heirlooms().get(1).await);
+    assert_eq!(heirloom.id, 1);
+
     let items = checked(
         "item search",
         wow.items()

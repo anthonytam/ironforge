@@ -1,5 +1,12 @@
 # Migrating Ironforge
 
+## Retail models in 0.4.0
+
+`Color.a` now uses `f64` to preserve fractional opacity. In `PreviewItem`,
+`context`, `requirements` and `level` are optional. Omitted bonus lists, stats
+and spells decode as empty vectors. Heirloom upgrades read the API’s
+`binding` field into `binding_type`.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

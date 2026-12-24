@@ -2,6 +2,8 @@
 
 ## 0.4.0 (unreleased)
 
+- Fixed item previews and heirloom upgrades, including fractional color alpha.
+  See the [retail model changes](MIGRATION.md#retail-models-in-040).
 - Added `SearchQuery` helpers for Rust ranges, matching or excluding several
   values, and sorting by multiple fields with `ascending` and `descending`.
 - All eight search parameter structs support `..Default::default()`. Custom

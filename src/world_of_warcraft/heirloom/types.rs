@@ -59,6 +59,7 @@ pub struct HeirloomUpgradeItem {
     pub item_class: HeirloomUpgradeItemClass,
     pub item_subclass: HeirloomUpgradeItemClass,
     pub inventory_type: TypeNode,
+    #[serde(rename = "binding")]
     pub binding_type: TypeNode,
     pub weapon: Option<HeirloomWeapon>,
     pub stats: Vec<HeirloomStat>,
@@ -117,7 +118,6 @@ pub struct HeirloomStat {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct HeirloomStatDisplay {
-    #[serde(rename = "type")]
     pub display_string: String,
     pub color: Color,
 }
