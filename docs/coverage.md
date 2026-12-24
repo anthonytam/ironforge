@@ -2,7 +2,10 @@
 
 Ironforge supports the US, EU, KR, TW and CN regions. The groups below cover
 retail Game Data and public Profile methods using application credentials.
-Account profiles and collections require [user authorization](../examples/README.md#wow-account-access) with `wow.profile`. The protected character response preserves the JSON object pending live verification.
+Account profiles and collections require [user authorization](../examples/README.md#wow-account-access) with `wow.profile`. Protected character data includes position, bind position, currency,
+statistics and house links. Additional top-level fields remain available in
+`extra`. The account decor route can return HTTP 404 even when the account
+index includes a link. The client propagates that error.
 Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 
 ## Game data

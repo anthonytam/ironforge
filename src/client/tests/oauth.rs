@@ -108,7 +108,15 @@ async fn concurrent_accounts_are_isolated_from_each_other_and_the_app_cache() {
         "/profile/user/wow/protected-character/7-5000000000",
         "first",
     )
-    .respond_with(ResponseTemplate::new(200).set_body_json(json!({"example":[42]})))
+    .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+        "_links":{"self":{"href":"https://example.invalid/self"},"user":{"href":"https://example.invalid/user"}},
+        "id":5000000000u64,"name":"Example","wow_account":3,
+        "character":{"id":5000000000u64,"name":"Example","realm":{"id":7},"key":{"href":"https://example.invalid/character"}},
+        "position":{"map":{"id":1},"x":-0.25,"y":0,"z":42.5,"facing":0.75},
+        "bind_position":{"map":{"id":2},"zone":{"id":3,"name":"Example"},"x":1,"y":2,"z":3},
+        "money":5000000000u64,"protected_stats":{"total_gold_gained":9000000000u64},
+        "houses":[{"href":"https://example.invalid/house"}],"example":[42]
+    })))
     .expect(1)
     .mount(&server)
     .await;
@@ -124,7 +132,17 @@ async fn concurrent_accounts_are_isolated_from_each_other_and_the_app_cache() {
         .protected_character(character.realm.id, character.id)
         .await
         .unwrap();
-    assert_eq!(protected.fields["example"][0], 42);
+    assert_eq!(protected.character.id, character.id);
+    assert_eq!(protected.money, Some(5000000000));
+    assert_eq!(protected.position.unwrap().x, -0.25);
+    assert_eq!(protected.bind_position.unwrap().zone.unwrap().id, 3);
+    assert_eq!(
+        protected.protected_stats.unwrap().total_gold_gained,
+        Some(9000000000)
+    );
+    assert_eq!(protected.houses.len(), 1);
+    assert!(protected.links.user.is_some());
+    assert_eq!(protected.extra["example"][0], 42);
     assert_eq!(wow.client.access_token().await.unwrap(), app_token);
 }
 
@@ -173,7 +191,7 @@ async fn account_collection_routes_are_user_scoped() {
         ),
         (
             "/pets",
-            json!({"pets":[{"id":5,"species":item,"level":1,"quality":{"type":"RARE","name":"Rare"},"stats":{"breed_id":1,"health":100,"power":2,"speed":4}}]}),
+            json!({"unlocked_battle_pet_slots":3,"pets":[{"id":5,"species":item,"level":1,"quality":{"type":"RARE","name":"Rare"},"stats":{"breed_id":1,"health":100,"power":2,"speed":4}}]}),
         ),
         ("/toys", json!({"toys":[{"toy":item}]})),
         ("/transmogs", json!({"appearance_sets":[item],"slots":[]})),
@@ -207,7 +225,9 @@ async fn account_collection_routes_are_user_scoped() {
             .level,
         2
     );
-    assert_eq!(account.pets().await.unwrap().pets[0].stats.health, 100);
+    let pets = account.pets().await.unwrap();
+    assert_eq!(pets.unlocked_battle_pet_slots, Some(3));
+    assert_eq!(pets.pets[0].stats.health, 100);
     assert_eq!(account.toys().await.unwrap().toys[0].toy.id, 4);
     assert_eq!(account.transmogs().await.unwrap().appearance_sets[0].id, 4);
 }
