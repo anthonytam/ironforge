@@ -67,6 +67,11 @@ items use `media.key.href`, structured name descriptions, `sockets` and linked
 class and race requirements. Item references can omit names, and set membership
 and effect information may be absent.
 
+The collections index still exposes `collections.transmog`. Individual collection
+summaries can omit `character`. Transmogs expose `appearance_sets` and `slots`.
+Use `toy` and `heirloom` references and `upgrade.level`. Pet IDs use `u64` and
+pet stats can omit species, quality and level.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

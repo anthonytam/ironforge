@@ -268,3 +268,25 @@ async fn media_endpoints_return_documents_instead_of_embedded_references() {
     assert_eq!(crest.border_media(5).await.unwrap().assets[0].key, "icon");
     assert_eq!(crest.emblem_media(5).await.unwrap().assets[0].key, "icon");
 }
+
+#[tokio::test]
+async fn character_transmogs_use_plural_path_and_slot_groups() {
+    let (server, wow) = setup().await;
+    let key = json!({"href":"https://example.invalid"});
+    respond(
+        &server,
+        "/profile/wow/character/realm/example/collections/transmogs",
+        "profile-us",
+        json!({"appearance_sets":[{"key":key,"id":1,"name":"Example"}],
+            "slots":[{"slot":{"type":"HEAD","name":"Head"},"appearances":[{"key":key,"id":2}]}]}),
+    )
+    .await;
+    let result = wow
+        .character_collections()
+        .transmog_collection_summary("realm", "example")
+        .await
+        .unwrap();
+    assert!(result.character.is_none());
+    assert_eq!(result.appearance_sets[0].id, 1);
+    assert_eq!(result.slots[0].appearances[0].id, 2);
+}

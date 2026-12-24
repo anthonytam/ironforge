@@ -1,12 +1,13 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference, TypeNode};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterCollectionsIndexResponse {
     #[serde(rename = "_links")]
     pub links: Links,
     pub character: CharacterCollectionsCharacter,
+    #[serde(flatten)]
     pub collections: CharacterCollectionsLinks,
 }
 
@@ -14,7 +15,7 @@ pub struct CharacterCollectionsIndexResponse {
 pub struct CharacterMountsCollectionSummaryResponse {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub character: CharacterCollectionsCharacter,
+    pub character: Option<CharacterCollectionsCharacter>,
     pub mounts: Vec<CharacterMount>,
 }
 
@@ -22,7 +23,7 @@ pub struct CharacterMountsCollectionSummaryResponse {
 pub struct CharacterPetsCollectionSummaryResponse {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub character: CharacterCollectionsCharacter,
+    pub character: Option<CharacterCollectionsCharacter>,
     pub pets: Vec<CharacterPet>,
 }
 
@@ -30,7 +31,7 @@ pub struct CharacterPetsCollectionSummaryResponse {
 pub struct CharacterToysCollectionSummaryResponse {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub character: CharacterCollectionsCharacter,
+    pub character: Option<CharacterCollectionsCharacter>,
     pub toys: Vec<CharacterToy>,
 }
 
@@ -38,7 +39,7 @@ pub struct CharacterToysCollectionSummaryResponse {
 pub struct CharacterHeirloomsCollectionSummaryResponse {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub character: CharacterCollectionsCharacter,
+    pub character: Option<CharacterCollectionsCharacter>,
     pub heirlooms: Vec<CharacterHeirloom>,
 }
 
@@ -46,8 +47,9 @@ pub struct CharacterHeirloomsCollectionSummaryResponse {
 pub struct CharacterTransmogCollectionSummaryResponse {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub character: CharacterCollectionsCharacter,
-    pub collected_appearances: Vec<CharacterTransmogAppearance>,
+    pub character: Option<CharacterCollectionsCharacter>,
+    pub appearance_sets: Vec<ResourceReference>,
+    pub slots: Vec<TransmogSlot>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -72,7 +74,9 @@ pub struct CharacterCollectionsLinks {
     pub pets: Href,
     pub toys: Href,
     pub heirlooms: Href,
+    #[serde(rename = "transmogs")]
     pub transmog: Href,
+    pub decors: Option<Href>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -95,7 +99,7 @@ pub struct CharacterPet {
     pub quality: CharacterPetQuality,
     pub stats: CharacterPetStats,
     pub creature_display: Option<CharacterPetCreatureDisplay>,
-    pub id: u32,
+    pub id: u64,
     pub is_favorite: Option<bool>,
 }
 
@@ -115,10 +119,10 @@ pub struct CharacterPetQuality {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterPetStats {
-    pub species_id: u32,
+    pub species_id: Option<u32>,
     pub breed_id: u32,
-    pub pet_quality_id: u32,
-    pub level: u32,
+    pub pet_quality_id: Option<u32>,
+    pub level: Option<u32>,
     pub health: u32,
     pub power: u32,
     pub speed: u32,
@@ -132,7 +136,7 @@ pub struct CharacterPetCreatureDisplay {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterToy {
-    pub item: CharacterToyItem,
+    pub toy: CharacterToyItem,
     pub has_favorite_appearance: Option<bool>,
 }
 
@@ -145,9 +149,13 @@ pub struct CharacterToyItem {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterHeirloom {
-    pub item: CharacterHeirloomItem,
-    pub upgrade_bonuses: Vec<CharacterHeirloomUpgradeBonus>,
-    pub upgrade_bonus_levels: Vec<u32>,
+    pub heirloom: CharacterHeirloomItem,
+    pub upgrade: HeirloomUpgrade,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct HeirloomUpgrade {
+    pub level: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -180,5 +188,17 @@ pub struct CharacterTransmogAppearance {
 pub struct CharacterTransmogItem {
     pub key: Href,
     pub name: String,
+    pub id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct TransmogSlot {
+    pub slot: TypeNode,
+    pub appearances: Vec<AppearanceReference>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct AppearanceReference {
+    pub key: Href,
     pub id: u32,
 }
