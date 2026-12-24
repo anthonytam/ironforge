@@ -1,6 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::{
+    talent::types::{TalentTree, Tooltip},
+    types::common::{Href, Links, ResourceReference},
+};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterSpecializationsSummaryResponse {
@@ -9,7 +12,7 @@ pub struct CharacterSpecializationsSummaryResponse {
     pub character: CharacterSpecializationsCharacter,
     pub specializations: Vec<CharacterSpecialization>,
     pub active_specialization: CharacterActiveSpecialization,
-    pub character_specializations: Href,
+    pub active_hero_talent_tree: Option<ResourceReference>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -31,7 +34,9 @@ pub struct CharacterSpecializationsRealm {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterSpecialization {
     pub specialization: CharacterSpecializationInfo,
-    pub talents: Vec<CharacterTalent>,
+    #[serde(default)]
+    pub loadouts: Vec<CharacterLoadout>,
+    #[serde(default)]
     pub pvp_talent_slots: Vec<CharacterPvpTalentSlot>,
 }
 
@@ -109,4 +114,28 @@ pub struct CharacterActiveSpecialization {
     pub key: Href,
     pub name: String,
     pub id: u32,
+}
+
+/// A saved talent allocation for one specialization.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CharacterLoadout {
+    pub is_active: bool,
+    pub talent_loadout_code: String,
+    #[serde(default)]
+    pub selected_class_talents: Vec<SelectedTalent>,
+    #[serde(default)]
+    pub selected_spec_talents: Vec<SelectedTalent>,
+    #[serde(default)]
+    pub selected_hero_talents: Vec<SelectedTalent>,
+    pub selected_class_talent_tree: Option<TalentTree>,
+    pub selected_spec_talent_tree: Option<TalentTree>,
+    pub selected_hero_talent_tree: Option<ResourceReference>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct SelectedTalent {
+    pub id: u32,
+    pub rank: u32,
+    pub default_points: Option<u32>,
+    pub tooltip: Option<Tooltip>,
 }

@@ -59,7 +59,7 @@ Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 - Character Quests
 - Character Reputations
 - Character Soulbinds
-- Character Specializations
-- Character Statistics
+- Character Specializations (loadouts and selected class, specialization and hero talents)
+- Character Statistics (attributes, combat ratings and weapon statistics)
 - Character Titles
 - Guild

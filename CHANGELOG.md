@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Model character specialization loadouts, hero talents and combat statistics.
 - Handle sparse character dungeon, Keystone, PvP, profession, quest and reputation progress.
 - Use the plural character transmogs path and correct character collection summaries.
 - Read character profile links, titles, equipped item references and socket lists.
