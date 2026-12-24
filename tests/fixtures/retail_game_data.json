@@ -1,8 +1,93 @@
 {
+  "/data/wow/achievement-category/17": {
+    "namespace": "static-us",
+    "body": {
+      "achievements": []
+    }
+  },
+  "/data/wow/achievement-category/index": {
+    "namespace": "static-us",
+    "body": {
+      "categories": []
+    }
+  },
+  "/data/wow/achievement/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "category": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "name": "Example",
+      "description": "Example",
+      "points": 17,
+      "is_account_wide": false,
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "display_order": 17
+    }
+  },
+  "/data/wow/achievement/index": {
+    "namespace": "static-us",
+    "body": {
+      "achievements": []
+    }
+  },
   "/data/wow/auctions/commodities": {
     "namespace": "dynamic-us",
     "body": {
       "auctions": []
+    }
+  },
+  "/data/wow/azerite-essence/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "allowed_specializations": [],
+      "powers": [],
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/azerite-essence/index": {
+    "namespace": "static-us",
+    "body": {
+      "azerite_essences": []
+    }
+  },
+  "/data/wow/connected-realm/17": {
+    "namespace": "dynamic-us",
+    "body": {
+      "id": 17,
+      "has_queue": false,
+      "status": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "population": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "realms": [],
+      "mythic_leaderboards": {
+        "href": "https://example.invalid/ref"
+      },
+      "auctions": {
+        "href": "https://example.invalid/ref"
+      }
     }
   },
   "/data/wow/connected-realm/17/auctions": {
@@ -11,10 +96,177 @@
       "auctions": []
     }
   },
+  "/data/wow/connected-realm/17/mythic-leaderboard/29/period/41": {
+    "namespace": "dynamic-us",
+    "body": {
+      "map": {
+        "name": "Example",
+        "id": 17
+      },
+      "period": 17,
+      "period_start_timestamp": 17,
+      "period_end_timestamp": 17,
+      "connected_realm": {
+        "href": "Example"
+      },
+      "leading_groups": [],
+      "keystone_affixes": [],
+      "map_challenge_mode_id": 17,
+      "name": "Example"
+    }
+  },
+  "/data/wow/connected-realm/17/mythic-leaderboard/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "current_leaderboards": []
+    }
+  },
   "/data/wow/connected-realm/index": {
     "namespace": "dynamic-us",
     "body": {
       "connected_realms": []
+    }
+  },
+  "/data/wow/covenant/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "description": "Example",
+      "class_abilities": [],
+      "soulbinds": [],
+      "renown_rewards": []
+    }
+  },
+  "/data/wow/covenant/conduit/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "item": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "socket_type": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "ranks": []
+    }
+  },
+  "/data/wow/covenant/conduit/index": {
+    "namespace": "static-us",
+    "body": {
+      "conduits": []
+    }
+  },
+  "/data/wow/covenant/index": {
+    "namespace": "static-us",
+    "body": {
+      "covenants": []
+    }
+  },
+  "/data/wow/covenant/soulbind/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "covenant": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "creature": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "follower": {
+        "name": "Example",
+        "id": 17
+      },
+      "talent_tree": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/covenant/soulbind/index": {
+    "namespace": "static-us",
+    "body": {
+      "soulbinds": []
+    }
+  },
+  "/data/wow/creature-family/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "specialization": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/creature-family/index": {
+    "namespace": "static-us",
+    "body": {
+      "creature_families": []
+    }
+  },
+  "/data/wow/creature-type/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example"
+    }
+  },
+  "/data/wow/creature-type/index": {
+    "namespace": "static-us",
+    "body": {
+      "creature_types": []
+    }
+  },
+  "/data/wow/creature/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "type": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "family": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "creature_displays": [],
+      "is_tameable": false
     }
   },
   "/data/wow/decor/17": {
@@ -71,6 +323,48 @@
     "namespace": "static-us",
     "body": {
       "fixtures": []
+    }
+  },
+  "/data/wow/guild-crest/index": {
+    "namespace": "static-us",
+    "body": {
+      "emblems": [],
+      "borders": [],
+      "colors": {
+        "backgrounds": [],
+        "borders": [],
+        "emblems": []
+      }
+    }
+  },
+  "/data/wow/heirloom/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "item": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "source": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "source_description": "Example",
+      "upgrades": [],
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/heirloom/index": {
+    "namespace": "static-us",
+    "body": {
+      "heirlooms": []
     }
   },
   "/data/wow/item-appearance/17": {
@@ -217,10 +511,133 @@
       "purchase_quantity": 17
     }
   },
+  "/data/wow/journal-encounter/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "creatures": [],
+      "items": [],
+      "sections": [],
+      "instance": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "category": {
+        "type": "Example"
+      }
+    }
+  },
+  "/data/wow/journal-encounter/index": {
+    "namespace": "static-us",
+    "body": {
+      "encounters": []
+    }
+  },
+  "/data/wow/journal-expansion/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "dungeons": []
+    }
+  },
+  "/data/wow/journal-expansion/index": {
+    "namespace": "static-us",
+    "body": {
+      "tiers": []
+    }
+  },
+  "/data/wow/journal-instance/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "map": {
+        "name": "Example",
+        "id": 17
+      },
+      "description": "Example",
+      "encounters": [],
+      "expansion": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "modes": [],
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "minimum_level": 17,
+      "category": {
+        "type": "Example"
+      }
+    }
+  },
+  "/data/wow/journal-instance/index": {
+    "namespace": "static-us",
+    "body": {
+      "instances": []
+    }
+  },
+  "/data/wow/keystone-affix/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/keystone-affix/index": {
+    "namespace": "static-us",
+    "body": {
+      "affixes": []
+    }
+  },
+  "/data/wow/leaderboard/hall-of-fame/sample-raid/alliance": {
+    "namespace": "dynamic-us",
+    "body": {
+      "slug": "sample-realm",
+      "criteria_type": "Example",
+      "entries": [],
+      "journal_instance": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/media/achievement/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
   "/data/wow/media/azerite-essence/17": {
     "namespace": "static-us",
     "body": {
       "id": 17,
+      "assets": []
+    }
+  },
+  "/data/wow/media/covenant/17": {
+    "namespace": "static-us",
+    "body": {
       "assets": []
     }
   },
@@ -229,6 +646,13 @@
     "body": {
       "id": 17,
       "assets": []
+    }
+  },
+  "/data/wow/media/creature-family/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
     }
   },
   "/data/wow/media/guild-crest/border/17": {
@@ -243,6 +667,150 @@
     "body": {
       "assets": [],
       "id": 17
+    }
+  },
+  "/data/wow/media/item/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/journal-instance/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": []
+    }
+  },
+  "/data/wow/media/keystone-affix/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/pet-ability/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/pet/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/playable-class/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/playable-specialization/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/profession/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/pvp-tier/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/recipe/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/spell/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/tech-talent/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": []
+    }
+  },
+  "/data/wow/modified-crafting/category/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example"
+    }
+  },
+  "/data/wow/modified-crafting/category/index": {
+    "namespace": "static-us",
+    "body": {
+      "categories": []
+    }
+  },
+  "/data/wow/modified-crafting/index": {
+    "namespace": "static-us",
+    "body": {
+      "categories": {
+        "href": "https://example.invalid/ref"
+      },
+      "slot_types": {
+        "href": "https://example.invalid/ref"
+      }
+    }
+  },
+  "/data/wow/modified-crafting/reagent-slot-type/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "description": "Example",
+      "compatible_categories": []
+    }
+  },
+  "/data/wow/modified-crafting/reagent-slot-type/index": {
+    "namespace": "static-us",
+    "body": {
+      "slot_types": []
+    }
+  },
+  "/data/wow/mount/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "creature_displays": [],
+      "description": "Example",
+      "source": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "faction": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "requirements": {}
+    }
+  },
+  "/data/wow/mount/index": {
+    "namespace": "static-us",
+    "body": {
+      "mounts": []
     }
   },
   "/data/wow/mythic-keystone/dungeon/17": {
@@ -352,6 +920,327 @@
       "maps": []
     }
   },
+  "/data/wow/pet-ability/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "battle_pet_type": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "rounds": 17,
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/pet-ability/index": {
+    "namespace": "static-us",
+    "body": {
+      "abilities": []
+    }
+  },
+  "/data/wow/pet/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "battle_pet_type": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "description": "Example",
+      "is_capturable": false,
+      "is_tradable": false,
+      "is_battlepet": false,
+      "is_alliance_only": false,
+      "is_horde_only": false,
+      "abilities": [],
+      "source": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "icon": "Example",
+      "is_random_creature_display": false,
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/pet/index": {
+    "namespace": "static-us",
+    "body": {
+      "pets": []
+    }
+  },
+  "/data/wow/playable-class/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "gender_name": {
+        "male": "Example",
+        "female": "Example"
+      },
+      "power_type": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "specializations": [],
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "pvp_talent_slots": {
+        "href": "https://example.invalid/ref"
+      },
+      "playable_races": []
+    }
+  },
+  "/data/wow/playable-class/17/pvp-talent-slots": {
+    "namespace": "static-us",
+    "body": {
+      "talent_slots": []
+    }
+  },
+  "/data/wow/playable-class/index": {
+    "namespace": "static-us",
+    "body": {
+      "classes": []
+    }
+  },
+  "/data/wow/playable-race/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "gender_name": {
+        "male": "Example",
+        "female": "Example"
+      },
+      "faction": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "is_selectable": false,
+      "is_allied_race": false,
+      "playable_classes": []
+    }
+  },
+  "/data/wow/playable-race/index": {
+    "namespace": "static-us",
+    "body": {
+      "races": []
+    }
+  },
+  "/data/wow/playable-specialization/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "gender_description": {
+        "male": "Example",
+        "female": "Example"
+      },
+      "playable_class": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/playable-specialization/index": {
+    "namespace": "static-us",
+    "body": {
+      "character_specializations": [],
+      "pet_specializations": []
+    }
+  },
+  "/data/wow/power-type/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example"
+    }
+  },
+  "/data/wow/power-type/index": {
+    "namespace": "static-us",
+    "body": {
+      "power_types": []
+    }
+  },
+  "/data/wow/profession/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "description": "Example",
+      "skill_tiers": [],
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/profession/17/skill-tier/29": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "minimum_skill_level": 17,
+      "maximum_skill_level": 17,
+      "categories": []
+    }
+  },
+  "/data/wow/profession/index": {
+    "namespace": "static-us",
+    "body": {
+      "professions": []
+    }
+  },
+  "/data/wow/pvp-season/17": {
+    "namespace": "dynamic-us",
+    "body": {
+      "id": 17,
+      "leaderboards": {
+        "href": "Example"
+      },
+      "rewards": {
+        "href": "Example"
+      },
+      "season_start_timestamp": 17
+    }
+  },
+  "/data/wow/pvp-season/17/pvp-leaderboard/3v3": {
+    "namespace": "dynamic-us",
+    "body": {
+      "bracket": {
+        "id": 17,
+        "type": "Example"
+      },
+      "entries": [],
+      "name": "Example",
+      "season": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/pvp-season/17/pvp-leaderboard/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "leaderboards": [],
+      "season": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/pvp-season/17/pvp-reward/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "rewards": [],
+      "season": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/pvp-season/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "current_season": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "seasons": []
+    }
+  },
+  "/data/wow/pvp-talent/17": {
+    "namespace": "static-us",
+    "body": {
+      "compatible_slots": [],
+      "description": "Example",
+      "id": 17,
+      "playable_specialization": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "spell": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "unlock_player_level": 17
+    }
+  },
+  "/data/wow/pvp-talent/index": {
+    "namespace": "static-us",
+    "body": {
+      "pvp_talents": []
+    }
+  },
+  "/data/wow/pvp-tier/17": {
+    "namespace": "static-us",
+    "body": {
+      "name": "Example",
+      "id": 17,
+      "bracket": {
+        "id": 17,
+        "type": "Example"
+      },
+      "max_rating": 17,
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "min_rating": 17,
+      "rating_type": 17
+    }
+  },
+  "/data/wow/pvp-tier/index": {
+    "namespace": "static-us",
+    "body": {
+      "tiers": []
+    }
+  },
   "/data/wow/quest/17": {
     "namespace": "static-us",
     "body": {
@@ -417,6 +1306,100 @@
       "types": []
     }
   },
+  "/data/wow/realm/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "realms": []
+    }
+  },
+  "/data/wow/realm/sample-realm": {
+    "namespace": "dynamic-us",
+    "body": {
+      "id": 17,
+      "region": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "connected_realm": {
+        "href": "https://example.invalid/ref"
+      },
+      "name": "Example",
+      "category": "Example",
+      "locale": "Example",
+      "timezone": "Example",
+      "type": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "is_tournament": false,
+      "slug": "sample-realm"
+    }
+  },
+  "/data/wow/recipe/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "reagents": []
+    }
+  },
+  "/data/wow/region/17": {
+    "namespace": "dynamic-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "tag": "Example",
+      "patch_string": "Example"
+    }
+  },
+  "/data/wow/region/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "regions": []
+    }
+  },
+  "/data/wow/reputation-faction/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "reputation_tiers": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/reputation-faction/index": {
+    "namespace": "static-us",
+    "body": {
+      "factions": [],
+      "root_factions": []
+    }
+  },
+  "/data/wow/reputation-tiers/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "tiers": []
+    }
+  },
+  "/data/wow/reputation-tiers/index": {
+    "namespace": "static-us",
+    "body": {
+      "reputation_tiers": []
+    }
+  },
   "/data/wow/room/17": {
     "namespace": "static-us",
     "body": {
@@ -472,6 +1455,20 @@
   "/data/wow/search/spell": {
     "namespace": "static-us"
   },
+  "/data/wow/spell/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "description": "Example",
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
   "/data/wow/talent-tree/17": {
     "namespace": "static-us",
     "body": {
@@ -516,6 +1513,128 @@
       "class_talent_trees": [],
       "spec_talent_trees": [],
       "hero_talent_trees": []
+    }
+  },
+  "/data/wow/talent/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "playable_class": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "rank_descriptions": [],
+      "spell": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/talent/index": {
+    "namespace": "static-us",
+    "body": {
+      "talents": []
+    }
+  },
+  "/data/wow/tech-talent-tree/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "max_tiers": 17,
+      "talents": []
+    }
+  },
+  "/data/wow/tech-talent-tree/index": {
+    "namespace": "static-us",
+    "body": {
+      "talent_trees": []
+    }
+  },
+  "/data/wow/tech-talent/17": {
+    "namespace": "static-us",
+    "body": {
+      "name": "Example",
+      "id": 17,
+      "display_order": 17,
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "talent_tree": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "tier": 17
+    }
+  },
+  "/data/wow/tech-talent/index": {
+    "namespace": "static-us",
+    "body": {
+      "talents": []
+    }
+  },
+  "/data/wow/title/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "gender_name": {
+        "male": "Example",
+        "female": "Example"
+      }
+    }
+  },
+  "/data/wow/title/index": {
+    "namespace": "static-us",
+    "body": {
+      "titles": []
+    }
+  },
+  "/data/wow/token/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "last_updated_timestamp": 17,
+      "price": 17
+    }
+  },
+  "/data/wow/toy/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "item": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "source": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "should_exclude_if_uncollected": false,
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/toy/index": {
+    "namespace": "static-us",
+    "body": {
+      "toys": []
     }
   }
 }

@@ -290,3 +290,26 @@ async fn character_transmogs_use_plural_path_and_slot_groups() {
     assert_eq!(result.appearance_sets[0].id, 1);
     assert_eq!(result.slots[0].appearances[0].id, 2);
 }
+
+// Both public views share one documented path. Count the route only once.
+#[tokio::test]
+async fn guild_crest_index_supports_both_views() {
+    let (server, wow) = setup().await;
+    let link = json!({"href":"https://example.invalid/crest"});
+    let component = json!({"id":7,"media":{"id":42,"key":link}});
+    let body = json!({
+        "_links":{"self":link},
+        "emblems":[component],
+        "borders":[component],
+        "colors":{"backgrounds":[],"borders":[],"emblems":[]}
+    });
+    get("/data/wow/guild-crest/index")
+        .and(header("Battlenet-Namespace", "static-us"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(body))
+        .expect(2)
+        .mount(&server)
+        .await;
+    let crest = wow.guild_crest();
+    assert_eq!(crest.index().await.unwrap().emblems[0].media.id, 42);
+    assert_eq!(crest.components_index().await.unwrap().borders[0].id, 7);
+}
