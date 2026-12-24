@@ -1,8 +1,8 @@
 # Retail World of Warcraft API coverage
 
-Ironforge supports the US, EU, KR, TW and CN regions. The lists below cover
-resource groups with at least one implemented method. Some groups are
-partial. For example, character housing and account profiles are unavailable.
+Ironforge supports the US, EU, KR, TW and CN regions. The groups below cover
+retail Game Data and public Profile methods using application credentials.
+Account endpoints require user authorization with `wow.profile` and are unavailable.
 Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 
 ## Game data
@@ -50,9 +50,10 @@ Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 
 - Character Achievements
 - Character Appearance
-- Character Collections
+- Character Collections (including decor and quantities)
 - Character Encounters
 - Character Equipment
+- Character House (returns the JSON object pending verification of the response fields)
 - Character Hunter Pets
 - Character Media
 - Character Mythic Keystone Profile

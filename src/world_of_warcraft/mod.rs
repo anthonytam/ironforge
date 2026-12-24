@@ -34,6 +34,7 @@ pub mod character_appearance;
 pub mod character_collections;
 pub mod character_encounters;
 pub mod character_equipment;
+pub mod character_house;
 pub mod character_hunter_pets;
 pub mod character_media;
 pub mod character_mythic_keystone_profile;

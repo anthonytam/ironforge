@@ -87,7 +87,7 @@ statistics endpoint for category-based counters.
 
 ## Search responses in 0.4.0
 
-All eight typed searches return resource-specific aliases for
+All typed searches return resource-specific aliases for
 `SearchResponse<T>`. Existing calls to `wow.spells().search(&params)` still
 return the same page type. You can now name it `spell::types::SpellSearchResponse`.
 
