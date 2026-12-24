@@ -241,3 +241,30 @@ async fn item_indexes_lead_to_classes_subclasses_and_sets() {
     assert_eq!(set.id, 3);
     assert_eq!(set.is_effect_active, None);
 }
+
+#[tokio::test]
+async fn media_endpoints_return_documents_instead_of_embedded_references() {
+    let (server, wow) = setup().await;
+    let asset = json!({"key":"icon","value":"https://example.invalid/icon"});
+    for resource in [
+        "creature-display",
+        "azerite-essence",
+        "guild-crest/border",
+        "guild-crest/emblem",
+    ] {
+        respond(
+            &server,
+            &format!("/data/wow/media/{resource}/5"),
+            "static-us",
+            json!({"id":5,"assets":[asset]}),
+        )
+        .await;
+    }
+    let display = wow.creatures().display_media(5).await.unwrap();
+    assert_eq!(display.assets[0].file_data_id, None);
+    let essence = wow.azerite_essences().media(5).await.unwrap();
+    assert_eq!(essence.assets[0].value, asset["value"]);
+    let crest = wow.guild_crest();
+    assert_eq!(crest.border_media(5).await.unwrap().assets[0].key, "icon");
+    assert_eq!(crest.emblem_media(5).await.unwrap().assets[0].key, "icon");
+}

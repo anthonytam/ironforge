@@ -9,7 +9,7 @@ use super::{
 };
 use crate::{
     api_client::{ApiRequestHelper, BlizzardAPIClientError},
-    world_of_warcraft::creature::types::{Creature, CreatureDisplay, CreatureFamilyMedia},
+    world_of_warcraft::creature::types::{Creature, CreatureDisplayMedia, CreatureFamilyMedia},
 };
 
 resource!(CreatureApi, creatures);
@@ -32,7 +32,10 @@ impl<'a> CreatureApi<'a> {
             .await
     }
 
-    pub async fn display_media(&self, id: u32) -> Result<CreatureDisplay, BlizzardAPIClientError> {
+    pub async fn display_media(
+        &self,
+        id: u32,
+    ) -> Result<CreatureDisplayMedia, BlizzardAPIClientError> {
         self.wow
             .client
             .request_and_deserialize(
@@ -165,7 +168,7 @@ impl WorldOfWarcraftClient {
     pub async fn get_creature_display_media(
         &self,
         id: u32,
-    ) -> Result<CreatureDisplay, BlizzardAPIClientError> {
+    ) -> Result<CreatureDisplayMedia, BlizzardAPIClientError> {
         self.creatures().display_media(id).await
     }
 

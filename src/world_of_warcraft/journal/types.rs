@@ -226,14 +226,15 @@ pub struct JournalInstanceCategory {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalInstanceMediaResponse {
+    #[serde(rename = "_links")]
+    pub links: Links,
     pub assets: Vec<JournalInstanceMediaAsset>,
-    pub id: u32,
+    pub id: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalInstanceMediaAsset {
-    #[serde(rename = "file_data_id")]
-    pub file_data_id: u32,
+    pub file_data_id: Option<u32>,
     pub key: String,
     pub value: String,
 }

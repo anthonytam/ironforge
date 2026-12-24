@@ -5,7 +5,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 use super::{
     WorldOfWarcraftClient,
     azerite_essence::types::{
-        AzeriteEssenceDetail, AzeriteEssenceIndex, AzeriteEssenceMedia,
+        AzeriteEssenceDetail, AzeriteEssenceIndex, AzeriteEssenceMediaResponse,
         AzeriteEssenceSearchParameters, AzeriteEssenceSearchResponse,
     },
 };
@@ -39,7 +39,7 @@ impl<'a> AzeriteEssenceApi<'a> {
     pub async fn media(
         &self,
         essence_media_id: u32,
-    ) -> Result<AzeriteEssenceMedia, BlizzardAPIClientError> {
+    ) -> Result<AzeriteEssenceMediaResponse, BlizzardAPIClientError> {
         self.wow
             .client
             .request_and_deserialize(
@@ -133,7 +133,7 @@ impl WorldOfWarcraftClient {
     pub async fn get_azerite_essence_media(
         &self,
         essence_media_id: u32,
-    ) -> Result<AzeriteEssenceMedia, BlizzardAPIClientError> {
+    ) -> Result<AzeriteEssenceMediaResponse, BlizzardAPIClientError> {
         self.azerite_essences().media(essence_media_id).await
     }
 

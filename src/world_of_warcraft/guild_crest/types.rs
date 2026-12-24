@@ -31,7 +31,6 @@ pub struct GuildCrestBorderMedia {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildCrestBorderAsset {
-    #[serde(rename = "_links")]
     pub key: String,
     pub value: String,
 }
@@ -46,7 +45,6 @@ pub struct GuildCrestEmblemMedia {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildCrestEmblemAsset {
-    #[serde(rename = "_links")]
     pub key: String,
     pub value: String,
 }

@@ -84,3 +84,6 @@ pub struct AzeriteEssenceSearchSpecialization {
     pub id: u32,
     pub name: std::collections::HashMap<String, String>,
 }
+
+/// Media document returned by the dedicated endpoint.
+pub type AzeriteEssenceMediaResponse = crate::world_of_warcraft::types::common::MediaDocument;

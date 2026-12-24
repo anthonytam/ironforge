@@ -65,3 +65,20 @@ pub struct MediaReference {
     pub key: Href,
     pub id: u32,
 }
+
+/// A media document with its own identity, distinct from a link to it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MediaDocument {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    pub id: u32,
+    pub assets: Vec<MediaDocumentAsset>,
+}
+
+/// Some media, including creature displays, omit the file data ID.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MediaDocumentAsset {
+    pub key: String,
+    pub value: String,
+    pub file_data_id: Option<u32>,
+}
