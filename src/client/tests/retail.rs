@@ -85,3 +85,67 @@ async fn quests_distinguish_guaranteed_items_from_choices() {
         2
     );
 }
+
+#[tokio::test]
+async fn keystone_resources_use_dynamic_data_and_accept_active_seasons() {
+    let (server, wow) = setup().await;
+    let link = json!({"href":"https://example.invalid"});
+    let entry = json!({"key":link,"id":1,"name":"Example"});
+    for (suffix, body) in [
+        ("index", json!({"dungeons":link,"seasons":link})),
+        ("dungeon/index", json!({"dungeons":[entry]})),
+        (
+            "dungeon/1",
+            json!({"id":1,"name":"Example","map":{"id":1,"name":"Example"},
+            "zone":{"slug":"example"},"dungeon":entry,"keystone_upgrades":[],"is_tracked":false}),
+        ),
+        (
+            "period/index",
+            json!({"current_period":entry,"periods":[entry]}),
+        ),
+        (
+            "period/1",
+            json!({"id":1,"start_timestamp":1,"end_timestamp":2}),
+        ),
+        (
+            "season/index",
+            json!({"current_season":entry,"seasons":[entry]}),
+        ),
+        (
+            "season/1",
+            json!({"id":1,"start_timestamp":3,"periods":[entry]}),
+        ),
+        (
+            "season/2",
+            json!({"id":2,"start_timestamp":1,"end_timestamp":3,"periods":[]}),
+        ),
+    ] {
+        respond(
+            &server,
+            &format!("/data/wow/mythic-keystone/{suffix}"),
+            "dynamic-us",
+            body,
+        )
+        .await;
+    }
+    let api = wow.mythic_keystone_dungeons();
+    api.mythic_keystone_index().await.unwrap();
+    let index = api.index().await.unwrap();
+    let dungeon = api.get(index.dungeons[0].id).await.unwrap();
+    assert_eq!(dungeon.zone.slug, "example");
+    assert!(dungeon.media.is_none());
+    let periods = api.mythic_keystone_period_index().await.unwrap();
+    let period = api
+        .mythic_keystone_period(periods.current_period.id)
+        .await
+        .unwrap();
+    assert_eq!(period.end_timestamp, 2);
+    let seasons = api.mythic_keystone_season_index().await.unwrap();
+    let active = api
+        .mythic_keystone_season(seasons.current_season.id)
+        .await
+        .unwrap();
+    assert_eq!(active.end_timestamp, None);
+    let past = api.mythic_keystone_season(2).await.unwrap();
+    assert_eq!(past.end_timestamp, Some(3));
+}

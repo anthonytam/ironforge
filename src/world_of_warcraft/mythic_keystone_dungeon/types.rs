@@ -26,7 +26,8 @@ pub struct MythicKeystoneDungeon {
     pub zone: MythicKeystoneDungeonZone,
     pub dungeon: MythicKeystoneDungeonReference,
     pub keystone_upgrades: Vec<MythicKeystoneUpgrade>,
-    pub media: MythicKeystoneDungeonMedia,
+    pub media: Option<MythicKeystoneDungeonMedia>,
+    pub is_tracked: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -37,8 +38,9 @@ pub struct MythicKeystoneDungeonMap {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicKeystoneDungeonZone {
-    pub name: String,
-    pub id: u32,
+    pub slug: String,
+    pub name: Option<String>,
+    pub id: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -109,7 +111,8 @@ pub struct MythicKeystoneSeasonSummary {
 pub struct MythicKeystoneSeason {
     #[serde(rename = "_links")]
     pub links: Links,
-    pub end_timestamp: u64,
+    /// Absent while the season is active.
+    pub end_timestamp: Option<u64>,
     pub id: u32,
     pub periods: Vec<MythicKeystonePeriodSummary>,
     pub season_name: Option<String>,
