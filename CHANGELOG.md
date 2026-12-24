@@ -1,60 +1,55 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## [0.4.0](https://github.com/Nullpoint-Inc/ironforge/releases/tag/v0.4.0) — 2026-12-24
 
-- Decode reputation headers and renown factions without standard tiers, unrestricted mounts and toys without a collection flag.
-- Preserve nested achievement criteria, quest conditions and rewards, item previews, crafting details and localized encounter factions.
-- Add typed guild encounter completions, character house links, equipment requirements and optional progression and collection fields. See [migration notes](MIGRATION.md#retail-models-in-040) for changes to required fields.
+Ironforge now covers all 205 distinct routes in Blizzard’s retail World of
+Warcraft Game Data and Profile catalogs. This release adds paginated search,
+housing resources and user-authorized account access.
 
-- Preserve auction snapshots when Blizzard returns an unfamiliar duration by mapping it to `AuctionTimeLeft::UNKNOWN`.
-- Preserve retail response links, category hierarchies, localized search details, specialization data, equipment sets, character slugs and guild crests.
-- Decode populated guild activity, crest media, PvP links, paragon progress and soulbind sockets.
-- Accept PvP leaderboard entries without numeric IDs.
-- Decode protected character positions, currency, statistics, account house links and unlocked battle pet slots.
-- Added account collections for decor, heirlooms, mounts, pets, toys and transmogs.
-- Added isolated user account profiles and protected character requests.
-- Added server-side Battle.net authorization code exchange and scoped user tokens.
-- Added character decor collections and numbered house lookups.
-- Added neighborhood maps and lookup by map and neighborhood ID.
-- Added housing decor, fixture, fixture hook and room catalogs with paginated search.
-- Added item appearance detail, set and slot discovery, search and pagination.
-- Added typed connected realm search with status and member time zone filters.
-- Model character specialization loadouts, hero talents and combat statistics.
-- Handle sparse character dungeon, Keystone, PvP, profession, quest and reputation progress.
-- Use the plural character transmogs path and correct character collection summaries.
-- Read character profile links, titles, equipped item references and socket lists.
-- Separate guild summaries from rosters and decode sparse guild and character
-  achievement progress.
-- Model Mythic raid Hall of Fame entries, Keystone leaderboard runs, PvP
-  characters, reward factions and tier details.
-- Decode signed reputation thresholds, classless tech talent trees and unnamed
-  Mythic Keystone affixes.
-- Corrected covenant, soulbind, conduit and journal details and supported
-  unnamed modified crafting categories.
-- Fixed creature type references and media documents for Azerite essences,
-  creature displays, guild crests, covenants and journal instances.
-- Corrected embedded media links on spell, pet, pet ability, playable class,
-  profession and recipe details and fixed the playable class index.
-- Added `items().class_index()` and `items().set_index()` and corrected item
-  class, subclass and set detail responses.
-- Correct the talent tree nodes URL and preserve hero trees and rank choices.
-- Use the dynamic namespace for Mythic Keystone data and handle ongoing seasons.
-- Fixed quest area, category and type routes, index links and structured rewards.
-- Fixed item previews and heirloom upgrades, including fractional color alpha.
-  See the [retail model changes](MIGRATION.md#retail-models-in-040).
-- Added `SearchQuery` helpers for Rust ranges, matching or excluding several
-  values, and sorting by multiple fields with `ascending` and `descending`.
-- All eight search parameter structs support `..Default::default()`. Custom
-  queries now work directly on each resource for one page or multiple pages,
-  with the result type and namespace selected automatically.
-- Added [lazy pagination](examples/README.md#search-pagination) to all eight typed
-  searches and custom queries. Set a page size and limit, then fetch pages on
-  demand with `next_page()`. Existing single-page searches remain available.
-- Added resource-specific response aliases for item, creature, mount, spell,
-  journal encounter and Azerite essence searches, matching realm and media searches.
-- **Breaking for direct model users**. The standalone `SpellSearchResponse`
-  now names the page returned by spell search. The duplicate `SpellSearchResult`
-  is a deprecated alias. See the [migration guide](MIGRATION.md#search-responses-in-040).
+### Breaking changes
+
+- Several retail and profile models now use optional fields, typed references
+  and structured rewards. Update field access, struct literals and patterns
+  using the [0.4.0 migration guide](MIGRATION.md#upgrading-from-031-to-040).
+- Handle `AuctionTimeLeft::UNKNOWN` in exhaustive matches. An unfamiliar
+  duration now preserves the rest of the auction snapshot.
+- `SpellSearchResponse` now names the page returned by spell search. Each
+  result retains its `key.href`. Use `SpellSearchResponseItem` in place of
+  the deprecated `SpellSearchResult` alias.
+
+### New features
+
+- Fetch results on demand with [lazy pagination](examples/README.md#search-pagination)
+  across all 14 searches. Existing single-page methods remain available.
+  Use `SearchQuery` for ranges, inclusion and exclusion filters, and sorting
+  by multiple fields.
+- Search connected realms and item appearances. Discover item classes, sets,
+  appearance sets and slots.
+- Browse housing decor, fixtures, fixture hooks, rooms and neighborhoods.
+  Look up character decor quantities and numbered houses.
+- Use [Battle.net user authorization](examples/README.md#wow-account-access)
+  for account summaries, protected characters and collections of decor,
+  heirlooms, mounts, pets, toys and transmogs.
+
+### Corrections
+
+- Fix quest index and detail routes, talent tree node URLs, the character
+  transmogs path and the namespace for Mythic Keystone data.
+- Preserve nested achievement criteria, quest conditions and rewards, item
+  previews, heirloom upgrades, crafting details and localized search fields.
+- Correct media references, journal entries, covenant and soulbind data,
+  reputation thresholds, renown tiers and sparse collectible records.
+- Decode character loadouts, hero talents, combat statistics, equipment sets
+  and sockets. Separate guild summaries from rosters and retain guild
+  achievement and encounter events.
+- Handle ongoing seasons, Keystone runs, Hall of Fame entries and PvP
+  leaderboard characters without numeric IDs.
+
+### Housing limitations
+
+Numbered houses return the full JSON object while the response fields await
+live verification. Account decor can return HTTP 404 even when the account
+index provides a link. Ironforge propagates that error.
 
 ## [0.3.1](https://github.com/Nullpoint-Inc/ironforge/releases/tag/v0.3.1) — 2026-12-23
 
