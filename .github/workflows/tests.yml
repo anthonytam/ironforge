@@ -114,14 +114,32 @@ jobs:
           shared-key: ironforge-stable
           cache-bin: false
           save-if: false
-      - name: Build the live test without secrets
+      - name: Build public test binaries without secrets
         shell: bash
         run: |
-          binary=$(cargo +stable test --locked --test live_blizzard --no-run --message-format=json |
-            jq -er 'select(.reason == "compiler-artifact" and .target.name == "live_blizzard" and .executable != null) | .executable')
-          echo "LIVE_TEST=$binary" >> "$GITHUB_ENV"
-      - name: Check public Blizzard game data
+          cargo +stable test --locked --lib --test live_blizzard --no-run --message-format=json |
+            jq -r 'select(.reason == "compiler-artifact" and .executable != null and .profile.test)
+              | if .target.name == "ironforge" then "AUDIT_TEST=" + .executable
+                elif .target.name == "live_blizzard" then "LIVE_TEST=" + .executable
+                else empty end' >> "$GITHUB_ENV"
+      - name: Compare the retail catalog
+        run: '"$LIVE_TEST" --ignored --exact catalog::retail_catalog'
+      - name: Check public Blizzard responses and audit field coverage
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
-        run: '"$LIVE_TEST" --ignored'
+          IRONFORGE_FIELD_AUDIT_DIR: ${{ runner.temp }}/retail-fields
+        run: |
+          "$LIVE_TEST" --ignored --exact public_game_data
+          "$AUDIT_TEST" --ignored field_audit::retail:: --test-threads=1
+      - name: Summarize field coverage
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/field-report.sh "$RUNNER_TEMP/retail-fields"
+      - name: Save field findings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: retail-field-findings
+          path: ${{ runner.temp }}/field-findings.tsv
+          retention-days: 14
+          if-no-files-found: ignore
