@@ -17,6 +17,17 @@ impl<'a> MediaSearchApi<'a> {
 
     /// Search media one page at a time, starting at the requested page.
     /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    ///
+    /// ```no_run
+    /// # use ironforge::world_of_warcraft::media_search::types::MediaSearchParameters;
+    /// # async fn example(wow: &ironforge::WorldOfWarcraftClient, params: &MediaSearchParameters) -> ironforge::Result<()> {
+    /// let mut pages = wow.media().search_pages(params).max_pages(2);
+    /// while let Some(page) = pages.next_page().await? {
+    ///     println!("Page {} of {}", page.page, page.page_count);
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn search_pages(
         &self,
         params: &MediaSearchParameters,

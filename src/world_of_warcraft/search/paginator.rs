@@ -7,6 +7,21 @@ use std::marker::PhantomData;
 ///
 /// Configure the paginator before reading the first page. Drop it to stop
 /// fetching. Pages are never prefetched or retained by the paginator.
+/// The server's page count bounds traversal even when the total number of
+/// results is unknown. A capped search can omit matches beyond that window.
+///
+/// ```no_run
+/// # async fn example(wow: &ironforge::WorldOfWarcraftClient) -> ironforge::Result<()> {
+/// let mut pages = wow.realms().search_pages(&Default::default()).page_size(10).max_pages(2);
+/// while let Some(page) = pages.next_page().await? {
+///     for hit in page.results {
+///         println!("{}", hit.data.slug);
+///     }
+/// }
+/// assert!(pages.is_finished());
+/// # Ok(())
+/// # }
+/// ```
 #[must_use = "call next_page() to fetch search results"]
 pub struct SearchPaginator<'a, T> {
     client: &'a WorldOfWarcraftClient,
@@ -25,6 +40,19 @@ pub struct SearchPaginator<'a, T> {
 impl WorldOfWarcraftClient {
     /// Paginate a custom search. `T` is one entry in the page's `results` array.
     /// An explicit `_page` sets the starting page. The query is copied once.
+    /// Supply a namespace family without a region suffix.
+    ///
+    /// ```no_run
+    /// use ironforge::{Namespace, SearchQuery, world_of_warcraft::item::types::ItemSearchResponseItem};
+    /// # async fn example(wow: &ironforge::WorldOfWarcraftClient) -> ironforge::Result<()> {
+    /// let query = SearchQuery::new().field("level", "[100,200]").order_by("id:asc");
+    /// let mut pages = wow.search_pages::<ItemSearchResponseItem>("item", Namespace::Static, &query);
+    /// if let Some(page) = pages.next_page().await? {
+    ///     println!("{} items on the first page", page.results.len());
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn search_pages<T: DeserializeOwned>(
         &self,
         document: &str,
