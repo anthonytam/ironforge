@@ -14,6 +14,24 @@ use `..` in patterns that only need a subset. Newly modeled optional fields
 decode to `None` when absent. Missing lists such as `equipped_item_sets`
 and journal search `sections` decode to empty vectors.
 
+Allow for missing names on mounts, pets, pet abilities and their index entries,
+as well as pet creature references. Mount faction and requirements, mount and
+pet sources and descriptions, and `Toy.should_exclude_if_uncollected` now use
+`Option`. An absent flag is distinct from `Some(false)`. Missing pet abilities
+decode as an empty list.
+
+Achievement and criteria descriptions, quest titles and descriptions, quest
+area labels and quest reference names can be absent. Follow `child_criteria`
+and `requirements.quests` recursively. Read the quest's wire field `type`
+through `quest_type`. The existing `QuestReputationReward` name aliases the
+shared `QuestReward` used for currency and skill rewards.
+
+Handle missing `ItemRequirements.level`, equipped item level and context,
+heirloom source description and upgrade item context. Missing heirloom bonus
+lists decode as empty vectors. Match item set `legacy` on `ItemSetLegacy::Flag`
+or `ItemSetLegacy::Text` when present. Combat ratings may provide `rating`,
+`rating_normalized`, or both.
+
 Use `covenant_progress.chosen_covenant` after unwrapping the optional
 progress object on the character profile. The auction response exposes
 the optional `commodities` link. Realm search returns localized category
@@ -60,7 +78,11 @@ have IDs, while quantity, body text, encounter descriptions, instance areas
 and modified crafting category names can be absent.
 
 Reputation faction indexes expose `root_factions` alongside `reputation_factions`.
-Follow `reputation_tiers.key.href` for tiers with signed thresholds. Tech talent
+Check `reputation_tiers` before following its `key.href`. A header may list
+child `factions` and a renown faction may supply `renown_tiers` instead.
+Faction names may be absent. Standard tiers retain signed thresholds.
+
+Tech talent
 details use `links.self_link.href`, and trees may lack a playable class. Affix
 names, descriptions and icons are optional.
 
@@ -83,8 +105,9 @@ is now `Option<u32>`. Use `key.href` to identify brackets without IDs.
   carry an optional `trait_info` or a `conduit_socket`. Read the conduit and
   rank from the socket's optional `socket` field.
 - Guild activity exposes `activity.activity_type`. For achievement events,
-  read the character and achievement from `character_achievement`. Other
-  event payloads remain available in `other`.
+  read the character and achievement from `character_achievement`. Encounter
+  completions have moved from `other` to `encounter_completed`, with an
+  encounter reference and mode. Unknown payloads remain in `other`.
 
 
 Guild summaries expose `member_count` and a `roster` link. Fetch members with

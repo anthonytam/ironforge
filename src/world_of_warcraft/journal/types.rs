@@ -1,4 +1,6 @@
-use crate::world_of_warcraft::types::common::{Href, Links, LocalizedType, ResourceReference};
+use crate::world_of_warcraft::types::common::{
+    Href, Links, LocalizedType, ResourceReference, TypeNode,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -37,6 +39,8 @@ pub struct JournalEncounterResponse {
     pub category: JournalEncounterCategory,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub modes: Vec<JournalInstanceModeInfo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub faction: Option<TypeNode>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -125,6 +129,8 @@ pub struct JournalEncounterSearchData {
     pub modes: Vec<LocalizedType>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sections: Vec<JournalSearchSection>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub faction: Option<LocalizedType>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -156,6 +162,8 @@ pub struct JournalExpansionResponse {
     pub dungeons: Vec<JournalExpansionDungeon>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub raids: Vec<ResourceReference>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub world_bosses: Vec<ResourceReference>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -224,6 +232,8 @@ pub struct JournalInstanceMode {
     pub mode: JournalInstanceModeInfo,
     pub players: u32,
     pub is_tracked: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_timewalking: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

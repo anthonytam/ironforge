@@ -1,6 +1,5 @@
+use crate::world_of_warcraft::types::common::{Color, Href, LeaderboardFaction, Links};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, LeaderboardFaction, Links};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicKeystoneLeaderboardIndex {
@@ -49,6 +48,8 @@ pub struct MythicKeystoneGroup {
     pub completed_timestamp: u64,
     pub keystone_level: u32,
     pub members: Vec<MythicKeystoneGroupMember>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mythic_rating: Option<MythicRating>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -91,4 +92,12 @@ pub struct MythicKeystoneAffixReference {
 pub struct LeaderboardAffix {
     pub keystone_affix: MythicKeystoneAffixReference,
     pub starting_level: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_level: Option<u32>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct MythicRating {
+    pub rating: f64,
+    pub color: Color,
 }

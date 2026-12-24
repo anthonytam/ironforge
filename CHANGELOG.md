@@ -2,6 +2,10 @@
 
 ## 0.4.0 (unreleased)
 
+- Decode reputation headers and renown factions without standard tiers, unrestricted mounts and toys without a collection flag.
+- Preserve nested achievement criteria, quest conditions and rewards, item previews, crafting details and localized encounter factions.
+- Add typed guild encounter completions, character house links, equipment requirements and optional progression and collection fields. See [migration notes](MIGRATION.md#retail-models-in-040) for changes to required fields.
+
 - Preserve auction snapshots when Blizzard returns an unfamiliar duration by mapping it to `AuctionTimeLeft::UNKNOWN`.
 - Preserve retail response links, category hierarchies, localized search details, specialization data, equipment sets, character slugs and guild crests.
 - Decode populated guild activity, crest media, PvP links, paragon progress and soulbind sockets.

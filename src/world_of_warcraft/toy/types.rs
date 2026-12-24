@@ -23,8 +23,11 @@ pub struct Toy {
     pub id: u32,
     pub item: ToyItem,
     pub source: TypeNode,
-    pub should_exclude_if_uncollected: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub should_exclude_if_uncollected: Option<bool>,
     pub media: ToyMedia,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_description: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

@@ -23,6 +23,8 @@ pub struct ConnectedRealm {
     pub realms: Vec<Realm>,
     pub mythic_leaderboards: Href,
     pub auctions: Href,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub realm_locked_status: Option<RealmLockedStatus>,
 }
 
 /// Optional filters for the dynamic connected realm search.
@@ -66,4 +68,10 @@ pub struct ConnectedRealmMember {
 pub struct ConnectedRealmRegion {
     pub id: u32,
     pub name: std::collections::HashMap<String, String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RealmLockedStatus {
+    pub is_locked_for_new_characters: bool,
+    pub is_locked_for_pct: bool,
 }

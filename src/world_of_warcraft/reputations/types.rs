@@ -1,4 +1,4 @@
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference, TypeNode};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -41,6 +41,8 @@ pub struct ReputationTier {
 pub struct ReputationTiersItem {
     pub key: Key,
     pub id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -74,7 +76,8 @@ pub struct ReputationFactionIndex {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ReputationFactionSummary {
     pub key: Href,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub id: u32,
 }
 
@@ -83,9 +86,25 @@ pub struct ReputationFaction {
     #[serde(rename = "_links")]
     pub links: Links,
     pub id: u32,
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub description: Option<String>,
-    pub reputation_tiers: ReputationTiersItem,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reputation_tiers: Option<ReputationTiersItem>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_header: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub header_shows_bar: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub can_paragon: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_renown: Option<bool>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub factions: Vec<ReputationFactionSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub player_faction: Option<TypeNode>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub renown_tiers: Vec<RenownTier>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -110,4 +129,13 @@ pub struct ReputationTiers {
     pub id: u32,
     pub tiers: Vec<Tier>,
     pub faction: Option<FactionSummary>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct RenownTier {
+    pub level: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rewards: Vec<ResourceReference>,
 }

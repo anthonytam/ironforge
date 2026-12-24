@@ -22,6 +22,8 @@ pub struct PvpTalentResponse {
     pub spell: SpellSummary,
     #[serde(rename = "unlock_player_level")]
     pub unlock_player_level: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub overrides_spell: Option<OverriddenSpell>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -43,6 +45,8 @@ pub struct TalentResponse {
     pub spell: SpellSummary,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub playable_specialization: Option<SpecializationSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub overrides_spell: Option<OverriddenSpell>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -258,4 +262,12 @@ pub struct TalentTree {
     pub key: Key,
     pub name: String,
     pub id: Option<u32>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct OverriddenSpell {
+    pub key: Key,
+    pub id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }

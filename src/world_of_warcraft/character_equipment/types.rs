@@ -1,6 +1,7 @@
+use crate::world_of_warcraft::types::common::{
+    Href, Links, MediaReference, ResourceReference, TypeNode,
+};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links, MediaReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterEquipmentSummaryResponse {
@@ -35,7 +36,8 @@ pub struct CharacterEquippedItem {
     pub item: CharacterItem,
     pub slot: CharacterItemSlot,
     pub quantity: u32,
-    pub context: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context: Option<u32>,
     pub bonus_list: Option<Vec<u32>>,
     pub quality: CharacterItemQuality,
     pub name: String,
@@ -52,7 +54,8 @@ pub struct CharacterEquippedItem {
     pub spells: Option<Vec<CharacterItemSpell>>,
     pub sell_price: Option<CharacterItemSellPrice>,
     pub requirements: Option<CharacterItemRequirements>,
-    pub level: CharacterItemLevel,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub level: Option<CharacterItemLevel>,
     pub transmog: Option<CharacterItemTransmog>,
     pub durability: Option<CharacterItemDurability>,
     pub unique_equipped: Option<String>,
@@ -70,6 +73,20 @@ pub struct CharacterEquippedItem {
     pub limit_category: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub modified_crafting_stat: Vec<CharacterCraftingStat>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub artifact_xp: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub charges: Option<CharacterItemLevel>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub legacy: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shield_block: Option<CharacterItemArmor>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub socket_bonus: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timewalker_level: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub upgrades: Option<ItemUpgrades>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -229,6 +246,16 @@ pub struct CharacterItemRequirements {
     pub level: Option<CharacterItemLevelRequirement>,
     pub playable_classes: Option<CharacterItemClassRequirement>,
     pub playable_races: Option<CharacterItemRaceRequirement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ability: Option<ItemAbilityRequirement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skill: Option<ItemSkillRequirement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub faction: Option<ItemFactionRequirement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reputation: Option<ItemReputationRequirement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub playable_specializations: Option<ItemLinkRequirement>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -301,6 +328,8 @@ pub struct CharacterItemSet {
     pub items: Vec<CharacterItemSetItem>,
     pub effects: Vec<CharacterItemSetEffect>,
     pub display_string: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub legacy: Option<ItemSetLegacy>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -411,4 +440,52 @@ pub struct CharacterCraftingStat {
     pub name: String,
     #[serde(rename = "type")]
     pub stat_type: String,
+}
+
+/// Blizzard uses both a flag and localized legacy text on item sets.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ItemSetLegacy {
+    Flag(bool),
+    Text(String),
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemUpgrades {
+    pub display_string: String,
+    pub max_value: u32,
+    pub value: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemLinkRequirement {
+    pub display_string: String,
+    pub links: Vec<ResourceReference>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemAbilityRequirement {
+    pub display_string: String,
+    pub spell: ResourceReference,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemSkillRequirement {
+    pub display_string: String,
+    pub profession: ResourceReference,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub level: Option<u32>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemFactionRequirement {
+    pub display_string: String,
+    pub value: TypeNode,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemReputationRequirement {
+    pub display_string: String,
+    pub faction: ResourceReference,
+    pub min_reputation_level: i32,
 }

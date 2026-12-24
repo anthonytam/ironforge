@@ -20,6 +20,8 @@ pub struct PvpSeasonResponse {
     pub season_name: Option<String>,
     #[serde(rename = "season_start_timestamp")]
     pub season_start_timestamp: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub season_end_timestamp: Option<u64>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
