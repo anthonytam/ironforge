@@ -129,6 +129,10 @@ async fn public_game_data() {
             .iter()
             .any(|hit| hit.data.quality.is_some() && hit.data.inventory_type.is_some())
     );
+    let spell = checked("spell detail", wow.spells().get(196607).await);
+    assert_eq!(spell.id, 196607);
+    assert!(!spell.media.key.href.is_empty());
+
     let spells: SpellSearchResponse = checked(
         "spell search",
         wow.spells()

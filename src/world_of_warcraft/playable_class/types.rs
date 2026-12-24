@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, MediaReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PlayableClassResponse {
@@ -11,7 +11,7 @@ pub struct PlayableClassResponse {
     pub gender_name: PlayableClassGenderName,
     pub power_type: PlayableClassPowerType,
     pub specializations: Vec<PlayableClassSpecialization>,
-    pub media: Href,
+    pub media: MediaReference,
     pub pvp_talent_slots: Href,
     pub playable_races: Vec<PlayableClassRace>,
 }
@@ -20,6 +20,7 @@ pub struct PlayableClassResponse {
 pub struct PlayableClassIndexResponse {
     #[serde(rename = "_links")]
     pub links: Links,
+    #[serde(rename = "classes")]
     pub character_classes: Vec<PlayableClassSummary>,
 }
 
