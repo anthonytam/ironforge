@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, MediaReference};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterEquipmentSummaryResponse {
@@ -37,8 +37,8 @@ pub struct CharacterEquippedItem {
     pub name: String,
     pub modified_appearance_id: Option<u32>,
     pub azerite_details: Option<CharacterItemAzeriteDetails>,
-    pub name_description: Option<String>,
-    pub media: Href,
+    pub name_description: Option<CharacterItemNameDescription>,
+    pub media: MediaReference,
     pub item_class: CharacterItemClass,
     pub item_subclass: CharacterItemSubclass,
     pub inventory_type: CharacterInventoryType,
@@ -53,7 +53,8 @@ pub struct CharacterEquippedItem {
     pub durability: Option<CharacterItemDurability>,
     pub unique_equipped: Option<String>,
     pub set: Option<CharacterItemSet>,
-    pub socket: Option<CharacterItemSocket>,
+    #[serde(default)]
+    pub sockets: Vec<CharacterItemSocket>,
     pub enchantments: Option<Vec<CharacterItemEnchantment>>,
     pub weapon: Option<CharacterItemWeapon>,
     pub preview_item: Option<Href>,
@@ -62,7 +63,7 @@ pub struct CharacterEquippedItem {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterItem {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
 }
 
@@ -226,8 +227,8 @@ pub struct CharacterItemLevelRequirement {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterItemClassRequirement {
-    pub value: u32,
     pub display_string: String,
+    #[serde(rename = "links")]
     pub playable_classes: Vec<CharacterItemClassInfo>,
 }
 
@@ -240,8 +241,8 @@ pub struct CharacterItemClassInfo {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterItemRaceRequirement {
-    pub value: u32,
     pub display_string: String,
+    #[serde(rename = "links")]
     pub playable_races: Vec<CharacterItemRaceInfo>,
 }
 
@@ -296,22 +297,22 @@ pub struct CharacterItemSetInfo {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterItemSetItem {
     pub item: CharacterItem,
-    pub is_equipped: bool,
+    pub is_equipped: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterItemSetEffect {
     pub display_string: String,
     pub required_count: u32,
-    pub active_description: String,
+    pub active_description: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterItemSocket {
     pub socket_type: CharacterItemSocketType,
-    pub item: CharacterItem,
-    pub display_string: String,
-    pub media: Href,
+    pub item: Option<CharacterItem>,
+    pub display_string: Option<String>,
+    pub media: Option<MediaReference>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -378,4 +379,10 @@ pub struct CharacterItemSpellTooltip {
     pub cooldown: Option<String>,
     pub range: Option<String>,
     pub power_cost: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CharacterItemNameDescription {
+    pub display_string: String,
+    pub color: CharacterItemColor,
 }

@@ -61,6 +61,12 @@ Achievement completion timestamps and criteria amounts may be absent. Guild
 recent activity reads `recent_events`. Character achievement statistics support
 fractional quantities and categories without IDs.
 
+The existing `character_*` fields now read the corresponding profile links.
+Hunter pet and soulbind links and title display strings are optional. Equipped
+items use `media.key.href`, structured name descriptions, `sockets` and linked
+class and race requirements. Item references can omit names, and set membership
+and effect information may be absent.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Read character profile links, titles, equipped item references and socket lists.
 - Separate guild summaries from rosters and decode sparse guild and character
   achievement progress.
 - Model Mythic raid Hall of Fame entries, Keystone leaderboard runs, PvP
