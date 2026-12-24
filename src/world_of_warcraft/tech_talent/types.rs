@@ -1,3 +1,4 @@
+use crate::world_of_warcraft::types::common::Links;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -12,14 +13,16 @@ pub struct TechTalentMediaResponse {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TechTalentResponse {
-    pub key: Key,
+    #[serde(rename = "_links")]
+    pub links: Links,
+    pub description: Option<String>,
     pub name: String,
     pub id: u32,
     #[serde(rename = "display_order")]
     pub display_order: u32,
     pub media: Media,
     #[serde(rename = "talent_tree")]
-    pub talent_tree: Media,
+    pub talent_tree: TalentTree,
     pub tier: u32,
 }
 
@@ -35,7 +38,7 @@ pub struct TechTalentTreeResponse {
     #[serde(rename = "max_tiers")]
     pub max_tiers: u32,
     #[serde(rename = "playable_class")]
-    pub playable_class: ClassSummary,
+    pub playable_class: Option<ClassSummary>,
     pub talents: Vec<TalentSummary>,
 }
 
