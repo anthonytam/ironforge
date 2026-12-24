@@ -27,6 +27,7 @@ pub type Transmog = types::CharacterAppearanceItemTransmog;
 resource!(CharacterAppearanceApi, character_appearance);
 
 impl CharacterAppearanceApi<'_> {
+    /// Read the character's visible equipment and customization choices.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -57,6 +58,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

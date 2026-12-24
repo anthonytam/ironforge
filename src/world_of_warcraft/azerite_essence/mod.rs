@@ -13,6 +13,7 @@ use super::{
 resource!(AzeriteEssenceApi, azerite_essences);
 
 impl<'a> AzeriteEssenceApi<'a> {
+    /// List Azerite essences.
     pub async fn index(&self) -> Result<AzeriteEssenceIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -23,6 +24,7 @@ impl<'a> AzeriteEssenceApi<'a> {
             .await
     }
 
+    /// Fetch Azerite essence details by ID.
     pub async fn get(
         &self,
         essence_id: u32,
@@ -36,6 +38,7 @@ impl<'a> AzeriteEssenceApi<'a> {
             .await
     }
 
+    /// Fetch media assets for the specified Azerite essence ID.
     pub async fn media(
         &self,
         essence_media_id: u32,
@@ -49,6 +52,7 @@ impl<'a> AzeriteEssenceApi<'a> {
             .await
     }
 
+    /// Search Azerite essences and return one page of matches.
     pub async fn search(
         &self,
         params: &AzeriteEssenceSearchParameters,
@@ -147,6 +151,3 @@ impl WorldOfWarcraftClient {
         self.azerite_essences().search(params).await
     }
 }
-
-#[cfg(test)]
-mod tests;

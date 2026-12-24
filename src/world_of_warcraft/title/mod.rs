@@ -7,6 +7,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(TitleApi, titles);
 
 impl TitleApi<'_> {
+    /// List titles.
     pub async fn index(&self) -> Result<TitleIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -17,6 +18,7 @@ impl TitleApi<'_> {
             .await
     }
 
+    /// Fetch title details by ID.
     pub async fn get(&self, id: u32) -> Result<Title, BlizzardAPIClientError> {
         self.wow
             .client

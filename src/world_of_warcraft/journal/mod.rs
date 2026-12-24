@@ -7,6 +7,7 @@ use super::{WorldOfWarcraftClient, journal::types::*};
 resource!(JournalApi, journal);
 
 impl<'a> JournalApi<'a> {
+    /// Read encounter mechanics, creatures and loot.
     pub async fn encounter(
         &self,
         journal_encounter_id: u32,
@@ -20,6 +21,7 @@ impl<'a> JournalApi<'a> {
             .await
     }
 
+    /// List encounters in the adventure journal.
     pub async fn encounter_index(
         &self,
     ) -> Result<JournalEncounterIndexResponse, BlizzardAPIClientError> {
@@ -32,6 +34,7 @@ impl<'a> JournalApi<'a> {
             .await
     }
 
+    /// Search encounters and return one page of localized matches.
     pub async fn encounter_search(
         &self,
         options: &JournalEncounterSearchParameters,
@@ -93,6 +96,7 @@ impl<'a> JournalApi<'a> {
         )
     }
 
+    /// List an expansion's dungeons and raids.
     pub async fn expansion(
         &self,
         journal_expansion_id: u32,
@@ -106,6 +110,7 @@ impl<'a> JournalApi<'a> {
             .await
     }
 
+    /// List expansions represented in the journal.
     pub async fn expansion_index(
         &self,
     ) -> Result<JournalExpansionIndexResponse, BlizzardAPIClientError> {
@@ -118,6 +123,7 @@ impl<'a> JournalApi<'a> {
             .await
     }
 
+    /// Read an instance's encounters, location and difficulty modes.
     pub async fn instance(
         &self,
         journal_instance_id: u32,
@@ -131,6 +137,7 @@ impl<'a> JournalApi<'a> {
             .await
     }
 
+    /// List journal instances, including dungeons and raids.
     pub async fn instance_index(
         &self,
     ) -> Result<JournalInstanceIndexResponse, BlizzardAPIClientError> {
@@ -143,6 +150,7 @@ impl<'a> JournalApi<'a> {
             .await
     }
 
+    /// Fetch artwork for a journal instance.
     pub async fn instance_media(
         &self,
         journal_instance_id: u32,

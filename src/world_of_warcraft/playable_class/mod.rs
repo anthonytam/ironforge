@@ -11,6 +11,7 @@ use super::WorldOfWarcraftClient;
 resource!(PlayableClassApi, playable_classes);
 
 impl PlayableClassApi<'_> {
+    /// Read a class's power types, specializations and playable races.
     pub async fn get(
         &self,
         class_id: u32,
@@ -24,6 +25,7 @@ impl PlayableClassApi<'_> {
             .await
     }
 
+    /// List playable classes.
     pub async fn index(&self) -> Result<PlayableClassIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -34,6 +36,7 @@ impl PlayableClassApi<'_> {
             .await
     }
 
+    /// Fetch the class icon assets.
     pub async fn media(
         &self,
         class_id: u32,
@@ -47,6 +50,7 @@ impl PlayableClassApi<'_> {
             .await
     }
 
+    /// Read the class's PvP talent slots and unlock requirements.
     pub async fn pvp_talent_slots(
         &self,
         class_id: u32,

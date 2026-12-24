@@ -10,6 +10,7 @@ use super::{
 resource!(SpellApi, spells);
 
 impl<'a> SpellApi<'a> {
+    /// Fetch spell details by ID.
     pub async fn get(&self, spell_id: u32) -> Result<SpellResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -20,6 +21,7 @@ impl<'a> SpellApi<'a> {
             .await
     }
 
+    /// Fetch media assets for the specified spell ID.
     pub async fn media(&self, spell_id: u32) -> Result<SpellMediaResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -30,6 +32,7 @@ impl<'a> SpellApi<'a> {
             .await
     }
 
+    /// Search spells and return one page of matches.
     pub async fn search(
         &self,
         params: &SpellSearchParameters,

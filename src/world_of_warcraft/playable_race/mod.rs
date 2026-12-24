@@ -17,6 +17,7 @@ pub type RaceSummary = types::PlayableRaceSummary;
 resource!(PlayableRaceApi, playable_races);
 
 impl PlayableRaceApi<'_> {
+    /// Fetch playable race details by ID.
     pub async fn get(
         &self,
         race_id: u32,
@@ -29,6 +30,7 @@ impl PlayableRaceApi<'_> {
             )
             .await
     }
+    /// List playable races.
     pub async fn index(&self) -> Result<types::PlayableRaceIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client

@@ -10,6 +10,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterEncountersApi, character_encounters);
 
 impl CharacterEncountersApi<'_> {
+    /// Discover links to dungeon and raid progress.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -24,6 +25,7 @@ impl CharacterEncountersApi<'_> {
             .await
     }
 
+    /// Read the character's dungeon progress by expansion and difficulty.
     pub async fn dungeons(
         &self,
         realm_slug: &str,
@@ -38,6 +40,7 @@ impl CharacterEncountersApi<'_> {
             .await
     }
 
+    /// Read the character's raid encounters by expansion and difficulty.
     pub async fn raids(
         &self,
         realm_slug: &str,
@@ -94,6 +97,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

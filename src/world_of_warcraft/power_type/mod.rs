@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(PowerTypeApi, power_types);
 
 impl PowerTypeApi<'_> {
+    /// Fetch power type details by ID.
     pub async fn get(
         &self,
         power_type_id: u32,
@@ -21,6 +22,7 @@ impl PowerTypeApi<'_> {
             .await
     }
 
+    /// List power types.
     pub async fn index(&self) -> Result<PowerTypeIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client

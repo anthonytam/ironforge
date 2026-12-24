@@ -27,6 +27,8 @@ impl ConnectedRealmApi<'_> {
         query
     }
 
+    /// List connected realm links. Follow a link with
+    /// [WorldOfWarcraftClient::get_href_data] to discover its numeric ID.
     pub async fn index(&self) -> Result<ConnectedRealmsIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -37,6 +39,7 @@ impl ConnectedRealmApi<'_> {
             .await
     }
 
+    /// Fetch the member realms and population for a connected realm ID.
     pub async fn get(&self, id: u32) -> Result<ConnectedRealm, BlizzardAPIClientError> {
         self.wow
             .client
@@ -69,6 +72,3 @@ impl WorldOfWarcraftClient {
         self.connected_realms().get(id).await
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(PvpTierApi, pvp_tiers);
 
 impl PvpTierApi<'_> {
+    /// Fetch pvp_tier details by ID.
     pub async fn get(&self, pvp_tier_id: u32) -> Result<PvpTierResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -18,6 +19,7 @@ impl PvpTierApi<'_> {
             .await
     }
 
+    /// List pvp_tiers.
     pub async fn index(&self) -> Result<PvpTierIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -28,6 +30,7 @@ impl PvpTierApi<'_> {
             .await
     }
 
+    /// Fetch media assets for the specified pvp_tier ID.
     pub async fn media(
         &self,
         pvp_tier_id: u32,

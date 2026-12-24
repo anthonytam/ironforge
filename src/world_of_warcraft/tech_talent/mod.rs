@@ -11,6 +11,7 @@ use super::WorldOfWarcraftClient;
 resource!(TechTalentApi, tech_talents);
 
 impl TechTalentApi<'_> {
+    /// Fetch a tech talent and any prerequisite or spell tooltip.
     pub async fn get(
         &self,
         tech_talent_id: u32,
@@ -24,6 +25,7 @@ impl TechTalentApi<'_> {
             .await
     }
 
+    /// List tech talents.
     pub async fn index(&self) -> Result<TechTalentIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -34,6 +36,7 @@ impl TechTalentApi<'_> {
             .await
     }
 
+    /// Fetch tech talent media assets.
     pub async fn media(
         &self,
         tech_talent_id: u32,
@@ -47,6 +50,7 @@ impl TechTalentApi<'_> {
             .await
     }
 
+    /// Fetch a tech talent tree. A tree can be independent of a playable class.
     pub async fn tree(
         &self,
         tech_talent_tree_id: u32,
@@ -60,6 +64,7 @@ impl TechTalentApi<'_> {
             .await
     }
 
+    /// List tech talent trees.
     pub async fn tree_index(&self) -> Result<TechTalentTreeIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client

@@ -8,6 +8,8 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterProfileApi, character_profile);
 
 impl CharacterProfileApi<'_> {
+    /// Read identity, level, equipment level and links to available profile resources.
+    /// Use the realm slug from the realm index.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -22,6 +24,7 @@ impl CharacterProfileApi<'_> {
             .await
     }
 
+    /// Check character identity and validity before refreshing a stored profile.
     pub async fn status(
         &self,
         realm_slug: &str,
@@ -65,6 +68,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

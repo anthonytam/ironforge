@@ -52,10 +52,12 @@ impl BlizzardAPIClient {
         crate::WorldOfWarcraftClient::get(self.clone())
     }
 
+    /// Return the effective locale, including any regional default.
     pub fn locale(&self) -> Locale {
         self.locale
     }
 
+    /// Return the configured API region.
     pub fn region(&self) -> Region {
         self.region
     }
@@ -65,6 +67,7 @@ impl BlizzardAPIClient {
         BlizzardAPIClientBuilder::new()
     }
 
+    /// Create a client with explicit region and locale. See [Self::builder] for transport options.
     pub fn new(
         client_id: String,
         client_secret: String,

@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterProfessionsApi, character_professions);
 
 impl CharacterProfessionsApi<'_> {
+    /// Read primary and secondary professions and their skill tiers.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -38,6 +39,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

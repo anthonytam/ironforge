@@ -11,6 +11,7 @@ use super::WorldOfWarcraftClient;
 resource!(ProfessionApi, professions);
 
 impl ProfessionApi<'_> {
+    /// Fetch a profession and its skill tier links.
     pub async fn get(
         &self,
         profession_id: u32,
@@ -24,6 +25,7 @@ impl ProfessionApi<'_> {
             .await
     }
 
+    /// List professions.
     pub async fn index(&self) -> Result<ProfessionIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -34,6 +36,7 @@ impl ProfessionApi<'_> {
             .await
     }
 
+    /// Fetch profession icon assets.
     pub async fn media(
         &self,
         profession_id: u32,
@@ -47,6 +50,7 @@ impl ProfessionApi<'_> {
             .await
     }
 
+    /// Read a skill tier within its parent profession.
     pub async fn skill_tier(
         &self,
         profession_id: u32,
@@ -61,6 +65,7 @@ impl ProfessionApi<'_> {
             .await
     }
 
+    /// Read a recipe's reagents and crafted items.
     pub async fn recipe(&self, recipe_id: u32) -> Result<RecipeResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -71,6 +76,7 @@ impl ProfessionApi<'_> {
             .await
     }
 
+    /// Fetch recipe icon assets.
     pub async fn recipe_media(
         &self,
         recipe_id: u32,

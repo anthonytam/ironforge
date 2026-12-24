@@ -329,3 +329,33 @@ fn auction_and_catalog_links_survive_sparse_responses() {
         from_value(json!({"_links":{"self":link()},"power_types":[]})).unwrap();
     assert_eq!(index.links.unwrap().self_link.href, link()["href"]);
 }
+
+#[test]
+fn auction_duration_labels_round_trip_and_new_labels_keep_the_snapshot_usable() {
+    use ironforge::world_of_warcraft::auction_house::types::{AuctionTimeLeft, Auctions};
+    for (label, expected) in [
+        ("SHORT", AuctionTimeLeft::SHORT),
+        ("MEDIUM", AuctionTimeLeft::MEDIUM),
+        ("LONG", AuctionTimeLeft::LONG),
+        ("VERY_LONG", AuctionTimeLeft::VERY_LONG),
+    ] {
+        assert_eq!(
+            from_value::<AuctionTimeLeft>(json!(label)).unwrap(),
+            expected
+        );
+        assert_eq!(serde_json::to_value(expected).unwrap(), label);
+    }
+
+    let mut data: Value = serde_json::from_str(include_str!("fixtures/auctions.json")).unwrap();
+    let mut other = data["auctions"][0].clone();
+    other["time_left"] = json!("FUTURE_DURATION");
+    data["auctions"].as_array_mut().unwrap().push(other);
+    let snapshot: Auctions = from_value(data).unwrap();
+    assert_eq!(snapshot.auctions[0].time_left, AuctionTimeLeft::VERY_LONG);
+    assert_eq!(snapshot.auctions[1].time_left, AuctionTimeLeft::UNKNOWN);
+    assert_eq!(
+        serde_json::to_value(AuctionTimeLeft::UNKNOWN).unwrap(),
+        "UNKNOWN"
+    );
+    assert!(from_value::<AuctionTimeLeft>(Value::Null).is_err());
+}

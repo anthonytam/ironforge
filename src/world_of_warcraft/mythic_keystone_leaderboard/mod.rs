@@ -7,6 +7,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(MythicKeystoneLeaderboardApi, mythic_keystone_leaderboards);
 
 impl MythicKeystoneLeaderboardApi<'_> {
+    /// Discover dungeon leaderboards for a connected realm.
     pub async fn index(
         &self,
         connected_realm_id: u32,
@@ -20,6 +21,7 @@ impl MythicKeystoneLeaderboardApi<'_> {
             .await
     }
 
+    /// Fetch ranked runs for one connected realm, dungeon and Keystone period.
     pub async fn get(
         &self,
         connected_realm_id: u32,

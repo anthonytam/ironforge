@@ -15,6 +15,7 @@ use crate::{
 resource!(CreatureApi, creatures);
 
 impl<'a> CreatureApi<'a> {
+    /// Fetch creature details by creature ID.
     pub async fn get(&self, id: u32) -> Result<Creature, BlizzardAPIClientError> {
         self.wow
             .client
@@ -22,6 +23,7 @@ impl<'a> CreatureApi<'a> {
             .await
     }
 
+    /// List the available creature families.
     pub async fn family_index(&self) -> Result<CreatureFamilyIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -32,6 +34,7 @@ impl<'a> CreatureApi<'a> {
             .await
     }
 
+    /// Fetch model assets by creature display ID. A creature may have several displays.
     pub async fn display_media(
         &self,
         id: u32,
@@ -45,6 +48,7 @@ impl<'a> CreatureApi<'a> {
             .await
     }
 
+    /// Fetch a creature family by family ID.
     pub async fn family(&self, id: u32) -> Result<CreatureFamily, BlizzardAPIClientError> {
         self.wow
             .client
@@ -55,6 +59,7 @@ impl<'a> CreatureApi<'a> {
             .await
     }
 
+    /// Fetch the icon for a creature family.
     pub async fn family_media(
         &self,
         id: u32,
@@ -68,6 +73,7 @@ impl<'a> CreatureApi<'a> {
             .await
     }
 
+    /// List the available creature types.
     pub async fn type_index(&self) -> Result<CreatureTypesIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -78,6 +84,7 @@ impl<'a> CreatureApi<'a> {
             .await
     }
 
+    /// Fetch a creature type by type ID.
     pub async fn creature_type(&self, id: u32) -> Result<CreatureType, BlizzardAPIClientError> {
         self.wow
             .client
@@ -88,6 +95,7 @@ impl<'a> CreatureApi<'a> {
             .await
     }
 
+    /// Search creatures and return one page of localized matches.
     pub async fn search(
         &self,
         params: &CreatureSearchParameters,
@@ -214,6 +222,3 @@ impl WorldOfWarcraftClient {
         self.creatures().search(params).await
     }
 }
-
-#[cfg(test)]
-mod tests;

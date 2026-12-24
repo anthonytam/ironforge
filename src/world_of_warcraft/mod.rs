@@ -1,3 +1,15 @@
+//! Retail World of Warcraft resources.
+//!
+//! Start with [BlizzardAPIClient::world_of_warcraft]. Resource views borrow
+//! the client, so repeated calls share connections and rate limits.
+//! Realm methods take a slug such as `area-52`. Connected realm resources
+//! use numeric IDs shared by one or more realms.
+//!
+//! Public profiles use application credentials. Private account endpoints
+//! require [WorldOfWarcraftClient::account] with a [crate::UserToken].
+//! Use [SearchQuery] for custom filters and [SearchPaginator] to request
+//! one page at a time.
+
 use crate::api_client::{ApiRequestHelper, BlizzardAPIClient, BlizzardAPIClientError};
 use serde::Deserialize;
 use time::{OffsetDateTime, format_description::well_known::Rfc2822};
@@ -8,6 +20,7 @@ use types::common::Href;
 // directly on the resource structs and need no entry in a forwarding table.
 macro_rules! resource {
     ($name:ident, $accessor:ident) => {
+        #[doc = concat!("Borrowed access to the `", stringify!($accessor), "` endpoints.")]
         #[derive(Clone, Copy)]
         pub struct $name<'a> {
             wow: &'a WorldOfWarcraftClient,
@@ -87,12 +100,15 @@ pub mod wow_token;
 
 /// Typed WoW resources sharing an authenticated [BlizzardAPIClient].
 /// Obtain this view with [BlizzardAPIClient::world_of_warcraft].
+/// Use [Self::account] with a user grant for private profiles.
 #[derive(Clone)]
 pub struct WorldOfWarcraftClient {
+    /// Shared transport, application token cache and request budget.
     pub client: BlizzardAPIClient,
 }
 
 impl WorldOfWarcraftClient {
+    /// Wrap an existing client without making a request.
     pub fn get(client: BlizzardAPIClient) -> WorldOfWarcraftClient {
         info!("Creating World of Warcraft client");
         WorldOfWarcraftClient { client }
@@ -129,6 +145,3 @@ impl WorldOfWarcraftClient {
         self.client.request_href_and_deserialize(href.clone()).await
     }
 }
-
-#[cfg(test)]
-mod test_utils;

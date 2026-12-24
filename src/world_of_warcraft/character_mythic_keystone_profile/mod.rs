@@ -13,6 +13,7 @@ resource!(
 );
 
 impl CharacterMythicKeystoneProfileApi<'_> {
+    /// Discover seasons available for this character and the current Keystone rating.
     pub async fn index(
         &self,
         realm_slug: &str,
@@ -29,6 +30,7 @@ impl CharacterMythicKeystoneProfileApi<'_> {
             .await
     }
 
+    /// Read the character's runs for a season returned by [Self::index].
     pub async fn mythic_keystone_season_details(
         &self,
         realm_slug: &str,
@@ -75,6 +77,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

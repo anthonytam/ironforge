@@ -9,6 +9,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 resource!(MythicKeystoneAffixApi, mythic_keystone_affixes);
 
 impl MythicKeystoneAffixApi<'_> {
+    /// List Mythic Keystone affixes.
     pub async fn index(&self) -> Result<MythicKeystoneAffixIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -19,6 +20,7 @@ impl MythicKeystoneAffixApi<'_> {
             .await
     }
 
+    /// Fetch Mythic Keystone affix details by ID.
     pub async fn get(&self, affix_id: u32) -> Result<MythicKeystoneAffix, BlizzardAPIClientError> {
         self.wow
             .client
@@ -29,6 +31,7 @@ impl MythicKeystoneAffixApi<'_> {
             .await
     }
 
+    /// Fetch media assets for the specified Mythic Keystone affix ID.
     pub async fn media(
         &self,
         affix_id: u32,

@@ -16,7 +16,7 @@
 //! searches and [ApiResponse] for metadata on Blizzard links. See
 //! [Error::http] for status and retry delays.
 //!
-//! # Migration from 0.2
+//! # Migration between releases
 //!
 //! See the [migration guide](https://github.com/Nullpoint-Inc/ironforge/blob/main/MIGRATION.md).
 

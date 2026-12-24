@@ -12,6 +12,7 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterCollectionsApi, character_collections);
 
 impl CharacterCollectionsApi<'_> {
+    /// Discover links to this character's collection summaries.
     pub async fn index(
         &self,
         realm_slug: &str,
@@ -26,6 +27,7 @@ impl CharacterCollectionsApi<'_> {
             .await
     }
 
+    /// List collected mounts and their favorite and usability flags.
     pub async fn mounts_collection_summary(
         &self,
         realm_slug: &str,
@@ -40,6 +42,7 @@ impl CharacterCollectionsApi<'_> {
             .await
     }
 
+    /// Read the battle pet collection and unlocked slots.
     pub async fn pets_collection_summary(
         &self,
         realm_slug: &str,
@@ -54,6 +57,7 @@ impl CharacterCollectionsApi<'_> {
             .await
     }
 
+    /// List collected toys and favorite flags.
     pub async fn toys_collection_summary(
         &self,
         realm_slug: &str,
@@ -68,6 +72,7 @@ impl CharacterCollectionsApi<'_> {
             .await
     }
 
+    /// List collected heirlooms and upgrade levels.
     pub async fn heirlooms_collection_summary(
         &self,
         realm_slug: &str,
@@ -84,6 +89,7 @@ impl CharacterCollectionsApi<'_> {
             .await
     }
 
+    /// Read appearance sets and unlocked appearances by slot.
     pub async fn transmog_collection_summary(
         &self,
         realm_slug: &str,
@@ -196,6 +202,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

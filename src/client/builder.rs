@@ -35,6 +35,7 @@ impl Default for BlizzardAPIClientBuilder {
 }
 
 impl BlizzardAPIClientBuilder {
+    /// Start with US regional defaults and a 30-second request timeout.
     pub fn new() -> Self {
         Self::default()
     }
@@ -51,36 +52,43 @@ impl BlizzardAPIClientBuilder {
         self
     }
 
+    /// Set the Battle.net application client ID.
     pub fn client_id(mut self, client_id: impl Into<String>) -> Self {
         self.client_id = Some(client_id.into());
         self
     }
 
+    /// Set the application secret. Keep it on the server.
     pub fn client_secret(mut self, client_secret: impl Into<String>) -> Self {
         self.client_secret = Some(client_secret.into());
         self
     }
 
+    /// Select the API region and its default locale.
     pub fn region(mut self, region: Region) -> Self {
         self.region = Some(region);
         self
     }
 
+    /// Override the regional default for localized API responses.
     pub fn locale(mut self, locale: Locale) -> Self {
         self.locale = Some(locale);
         self
     }
 
+    /// Set the timeout for a single HTTP request, including the response body.
     pub fn timeout(mut self, timeout: Duration) -> Self {
         self.timeout = Some(timeout);
         self
     }
 
+    /// Override the default Ironforge user agent sent with each request.
     pub fn user_agent(mut self, user_agent: impl Into<String>) -> Self {
         self.user_agent = Some(user_agent.into());
         self
     }
 
+    /// Set the maximum idle connections retained per host. Defaults to ten.
     pub fn connection_pool_size(mut self, pool_size: usize) -> Self {
         self.connection_pool_size = Some(pool_size);
         self
@@ -148,40 +156,7 @@ impl BlizzardAPIClientBuilder {
 }
 #[cfg(test)]
 mod tests {
-    use dotenvy::dotenv;
-    use std::env;
-    use tokio;
-
-    use crate::world_of_warcraft::WorldOfWarcraftClient;
-
     use super::*;
-
-    #[tokio::test]
-    #[ignore = "live Blizzard API, requires credentials"]
-    async fn fetch_achievements() {
-        dotenv().ok();
-
-        let blizzard_client = BlizzardAPIClient::builder()
-            .client_id(env::var("BLIZZARD_CLIENT_ID").expect("BLIZZARD_CLIENT_ID is not set."))
-            .client_secret(
-                env::var("BLIZZARD_CLIENT_SECRET").expect("BLIZZARD_CLIENT_SECRET is not set."),
-            )
-            .region(Region::US)
-            .locale(Locale::en_US)
-            .timeout(Duration::from_secs(60))
-            .user_agent(concat!("ironforge-test/", env!("CARGO_PKG_VERSION")))
-            .connection_pool_size(20)
-            .build()
-            .expect("Failed to create BlizzardAPIClient");
-
-        let wow_client = WorldOfWarcraftClient::get(blizzard_client);
-        let index = wow_client
-            .achievements()
-            .index()
-            .await
-            .expect("achievement index");
-        assert!(!index.achievements.is_empty());
-    }
 
     #[test]
     fn test_builder_defaults() {

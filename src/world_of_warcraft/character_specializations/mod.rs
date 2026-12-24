@@ -8,6 +8,8 @@ use super::WorldOfWarcraftClient;
 resource!(CharacterSpecializationsApi, character_specializations);
 
 impl CharacterSpecializationsApi<'_> {
+    /// Read specializations, loadouts and chosen class, specialization and hero
+    /// talents.
     pub async fn summary(
         &self,
         realm_slug: &str,
@@ -38,6 +40,3 @@ impl WorldOfWarcraftClient {
             .await
     }
 }
-
-#[cfg(test)]
-mod tests;

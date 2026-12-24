@@ -8,6 +8,7 @@ use super::WorldOfWarcraftClient;
 resource!(MediaSearchApi, media);
 
 impl<'a> MediaSearchApi<'a> {
+    /// Search media assets and return one page of matches.
     pub async fn search(
         &self,
         params: &MediaSearchParameters,

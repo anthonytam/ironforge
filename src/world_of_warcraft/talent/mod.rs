@@ -11,6 +11,7 @@ use super::WorldOfWarcraftClient;
 resource!(TalentApi, talents);
 
 impl TalentApi<'_> {
+    /// Fetch a PvP talent by ID.
     pub async fn pvp_talent(
         &self,
         pvp_talent_id: u32,
@@ -24,6 +25,7 @@ impl TalentApi<'_> {
             .await
     }
 
+    /// List PvP talents.
     pub async fn pvp_talent_index(&self) -> Result<PvpTalentIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -34,6 +36,7 @@ impl TalentApi<'_> {
             .await
     }
 
+    /// Fetch a talent and its playable specialization when present.
     pub async fn get(&self, talent_id: u32) -> Result<TalentResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -44,6 +47,7 @@ impl TalentApi<'_> {
             .await
     }
 
+    /// List talents.
     pub async fn index(&self) -> Result<TalentIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -54,6 +58,7 @@ impl TalentApi<'_> {
             .await
     }
 
+    /// Read the talent tree for a tree ID and specialization ID.
     pub async fn tree(
         &self,
         talent_tree_id: u32,
@@ -68,6 +73,7 @@ impl TalentApi<'_> {
             .await
     }
 
+    /// List available talent tree references.
     pub async fn tree_index(&self) -> Result<TalentTreeIndexResponse, BlizzardAPIClientError> {
         self.wow
             .client
@@ -78,6 +84,7 @@ impl TalentApi<'_> {
             .await
     }
 
+    /// Read nodes for a tree without selecting a specialization.
     pub async fn tree_nodes(
         &self,
         talent_tree_id: u32,
