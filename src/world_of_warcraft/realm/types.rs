@@ -1,6 +1,6 @@
+use crate::world_of_warcraft::types::common::{Href, Links, LocalizedType, TypeNode};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links, TypeNode};
+use std::collections::HashMap;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct RealmIndex {
@@ -57,11 +57,27 @@ pub struct RealmSearchResponseItem {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct RealmSearchData {
     pub id: u32,
-    pub name: std::collections::HashMap<String, String>,
+    pub name: HashMap<String, String>,
     pub slug: String,
     pub timezone: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<HashMap<String, String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_tournament: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub locale: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region: Option<RealmSearchRegion>,
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub realm_type: Option<LocalizedType>,
 }
 
 /// One page of realm search results.
 pub type RealmSearchResponse =
     crate::world_of_warcraft::types::common::SearchResponse<RealmSearchResponseItem>;
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct RealmSearchRegion {
+    pub id: u32,
+    pub name: HashMap<String, String>,
+}

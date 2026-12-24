@@ -1,6 +1,8 @@
+use crate::world_of_warcraft::guild_crest::types::GuildCrestBackground;
+use crate::world_of_warcraft::types::common::{
+    Href, LeaderboardFaction, Links, MediaReference, ResourceReference,
+};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildResponse {
@@ -16,6 +18,12 @@ pub struct GuildResponse {
     pub achievements: GuildAchievements,
     pub created_timestamp: u64,
     pub activity: Option<GuildActivity>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub crest: Option<GuildCrest>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_search: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -47,6 +55,12 @@ pub struct GuildCharacter {
     pub level: u32,
     pub playable_class: GuildPlayableClass,
     pub playable_race: GuildPlayableRace,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub faction: Option<LeaderboardFaction>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub key: Option<Href>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -100,6 +114,10 @@ pub struct GuildAchievementGuild {
     pub name: String,
     pub id: u32,
     pub realm: GuildRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub faction: Option<GuildFaction>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -152,6 +170,8 @@ pub struct GuildActivityCharacter {
     pub name: String,
     pub id: u32,
     pub realm: GuildCharacterRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -182,7 +202,7 @@ pub struct GuildActivityInfo {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GuildCharacterAchievement {
     pub character: GuildActivityCharacter,
-    pub achievement: crate::world_of_warcraft::types::common::ResourceReference,
+    pub achievement: ResourceReference,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -198,4 +218,25 @@ pub struct GuildRosterMember {
     pub character: GuildCharacter,
     pub rank: u32,
     pub joined_timestamp: Option<u64>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct GuildCrest {
+    pub background: GuildCrestBase,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub border: Option<GuildCrestDecoration>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub emblem: Option<GuildCrestDecoration>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct GuildCrestBase {
+    pub color: GuildCrestBackground,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct GuildCrestDecoration {
+    pub id: u32,
+    pub media: MediaReference,
+    pub color: GuildCrestBackground,
 }

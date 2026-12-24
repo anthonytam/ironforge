@@ -71,11 +71,17 @@ fn searches_accept_localized_results_and_optional_counts() {
     let realms: RealmSearchResponse = from_value(json!({
         "page":1,"pageSize":1,"maxPageSize":100,"pageCount":2,
         "results":[{"key":{"href":"https://example.invalid/realm"},"data":{
-            "id":7,"name":{"en_US":"Example"},"slug":"example","timezone":"America/New_York"
+            "id":7,"name":{"en_US":"Example"},"slug":"example","timezone":"America/New_York",
+            "region":{"id":2,"name":{"fr_FR":"Région"}},"category":{"en_US":"Example"},
+            "type":{"type":"NORMAL","name":{"en_US":"Normal"}},"locale":"en_US","is_tournament":false
         }}]
     }))
     .unwrap();
     assert_eq!(realms.results[0].data.name["en_US"], "Example");
+    let data = &realms.results[0].data;
+    assert_eq!(data.region.as_ref().unwrap().name["fr_FR"], "Région");
+    assert_eq!(data.realm_type.as_ref().unwrap().type_value, "NORMAL");
+    assert_eq!(data.is_tournament, Some(false));
     assert_eq!(realms.result_count, None);
     assert_eq!(realms.result_count_capped, None);
     let legacy: SearchResponse<u32> = from_value(json!({
@@ -93,12 +99,23 @@ fn encounter_search_accepts_instances_without_names() {
     let encounters: JournalEncounterSearchResponse = from_value(json!({
         "page":1,"pageSize":1,"maxPageSize":100,"pageCount":1,"resultCountCapped":true,
         "results":[{"key":{"href":"https://example.invalid/encounter"},"data":{
-            "id":2,"name":{"en_US":"Example"},"instance":{"id":3}
+            "id":2,"name":{"en_US":"Example"},"instance":{"id":3},
+            "category":{"type":"BOSS"},"modes":[{"type":"NORMAL","name":{"en_US":"Normal"}}],
+            "items":[{"id":5,"item":{"id":6}}],"creatures":[{"id":7,"creature_display":{"id":8}}],
+            "sections":[{"id":9,"sections":[{"id":10,"title":{"fr_FR":"Exemple"}}]}]
         }}]
     }))
     .unwrap();
     assert_eq!(encounters.result_count_capped, Some(true));
-    assert_eq!(encounters.results[0].data.instance.name, None);
+    let data = &encounters.results[0].data;
+    assert_eq!(data.instance.name, None);
+    assert_eq!(
+        data.sections[0].sections[0].title.as_ref().unwrap()["fr_FR"],
+        "Exemple"
+    );
+    assert_eq!(data.items[0].item.id, 6);
+    assert_eq!(data.creatures[0].creature_display.as_ref().unwrap().id, 8);
+    assert_eq!(data.modes[0].name["en_US"], "Normal");
 }
 
 #[test]
@@ -117,12 +134,13 @@ fn media_and_mount_searches_accept_sparse_entries() {
 fn item_search_uses_localized_categories() {
     use ironforge::world_of_warcraft::item::types::ItemSearchData;
     let mut data = json!({
-        "id":1,"level":10,"is_equippable":true,"is_stackable":false,
+        "id":1,"level":10,"appearances":[{"id":4}],"is_equippable":true,"is_stackable":false,
         "max_count":1,"purchase_price":50,"sell_price":1,"purchase_quantity":1,"required_level":1,
         "quality":{"type":"RARE","name":{"en_US":"Rare","de_DE":"Selten"}},
         "inventory_type":{"type":"HEAD","name":{"en_US":"Head"}}
     });
     let item: ItemSearchData = from_value(data.clone()).unwrap();
+    assert_eq!(item.appearances[0].id, 4);
     let quality = item.quality.unwrap();
     assert_eq!(quality.type_value, "RARE");
     assert_eq!(quality.name["de_DE"], "Selten");

@@ -56,6 +56,12 @@ pub struct CharacterProfileResponse {
     pub character_statistics: Href,
     #[serde(rename = "titles")]
     pub character_titles: Href,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub covenant_progress: Option<CharacterCovenantProgress>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_remix: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_search: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -116,6 +122,8 @@ pub struct CharacterGuild {
     pub id: u32,
     pub realm: CharacterRealm,
     pub faction: CharacterFaction,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -138,4 +146,12 @@ pub struct CharacterCovenantInfo {
     pub key: Href,
     pub name: String,
     pub id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CharacterCovenantProgress {
+    pub chosen_covenant: CharacterCovenantInfo,
+    pub renown_level: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub soulbinds: Option<Href>,
 }

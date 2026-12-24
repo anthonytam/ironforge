@@ -1,13 +1,18 @@
+use crate::world_of_warcraft::types::common::Links;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpTalentIndexResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     #[serde(rename = "pvp_talents")]
     pub pvp_talents: Vec<TalentSummary>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpTalentResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     #[serde(rename = "compatible_slots")]
     pub compatible_slots: Vec<u32>,
     pub description: String,
@@ -21,21 +26,29 @@ pub struct PvpTalentResponse {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TalentIndexResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub talents: Vec<TalentSummary>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TalentResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub id: u32,
     #[serde(rename = "playable_class")]
     pub playable_class: ClassSummary,
     #[serde(rename = "rank_descriptions")]
     pub rank_descriptions: Vec<RankDescription>,
     pub spell: SpellSummary,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub playable_specialization: Option<SpecializationSummary>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TalentTreeIndexResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     #[serde(rename = "class_talent_trees")]
     pub class_talent_trees: Vec<TalentTree>,
     #[serde(rename = "spec_talent_trees")]
@@ -46,6 +59,8 @@ pub struct TalentTreeIndexResponse {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TalentTreeNodesResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub id: u32,
     #[serde(rename = "spec_talent_trees")]
     pub spec_talent_trees: Vec<SpecTalentTree>,
@@ -56,7 +71,7 @@ pub struct TalentTreeNodesResponse {
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TalentTreeResponse {
     #[serde(rename = "_links")]
-    pub links: crate::world_of_warcraft::types::common::Links,
+    pub links: Links,
     pub name: String,
     pub id: u32,
     #[serde(rename = "class_talent_nodes")]

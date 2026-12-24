@@ -69,6 +69,8 @@ pub struct PetBattlePetType {
     #[serde(rename = "type")]
     pub battle_pet_type: String,
     pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

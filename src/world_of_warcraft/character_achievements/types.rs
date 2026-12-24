@@ -72,6 +72,8 @@ pub struct CharacterAchievementCharacter {
     pub name: String,
     pub id: u32,
     pub realm: CharacterAchievementRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -106,4 +108,6 @@ pub struct CharacterAchievementStatistic {
     pub quantity: f64,
     pub last_updated_timestamp: u64,
     pub money: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
 }

@@ -3,6 +3,8 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpTierIndexResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub tiers: Vec<TierSummary>,
 }
 
@@ -24,6 +26,8 @@ pub struct PvpTierResponse {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpTierMediaResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub assets: Vec<MediaAsset>,
     pub id: u32,
 }

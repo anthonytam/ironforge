@@ -1,6 +1,6 @@
+use crate::world_of_warcraft::types::common::{Href, Links, LocalizedType, ResourceReference};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference};
+use std::collections::HashMap;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalEncounterIndexResponse {
@@ -35,6 +35,8 @@ pub struct JournalEncounterResponse {
     pub sections: Vec<JournalEncounterSection>,
     pub instance: JournalEncounterInstance,
     pub category: JournalEncounterCategory,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modes: Vec<JournalInstanceModeInfo>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -110,15 +112,25 @@ pub struct JournalEncounterSearchResponseItem {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalEncounterSearchData {
     pub id: u32,
-    pub name: std::collections::HashMap<String, String>,
-    pub description: Option<std::collections::HashMap<String, String>>,
+    pub name: HashMap<String, String>,
+    pub description: Option<HashMap<String, String>>,
     pub instance: JournalSearchInstance,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<JournalEncounterCategory>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub creatures: Vec<JournalSearchCreature>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub items: Vec<JournalSearchItem>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modes: Vec<LocalizedType>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sections: Vec<JournalSearchSection>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct JournalSearchInstance {
     pub id: u32,
-    pub name: Option<std::collections::HashMap<String, String>>,
+    pub name: Option<HashMap<String, String>>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -142,6 +154,8 @@ pub struct JournalExpansionResponse {
     pub id: u32,
     pub name: String,
     pub dungeons: Vec<JournalExpansionDungeon>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub raids: Vec<ResourceReference>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -173,6 +187,10 @@ pub struct JournalInstanceResponse {
     pub media: JournalInstanceMedia,
     pub minimum_level: u32,
     pub category: JournalInstanceCategory,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub location: Option<JournalInstanceMap>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub order_index: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -241,4 +259,42 @@ pub struct JournalInstanceMediaAsset {
     pub file_data_id: Option<u32>,
     pub key: String,
     pub value: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct JournalSearchCreature {
+    pub id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<HashMap<String, String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub creature_display: Option<JournalSearchDisplay>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct JournalSearchDisplay {
+    pub id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct JournalSearchItem {
+    pub id: u32,
+    pub item: JournalSearchItemInfo,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct JournalSearchItemInfo {
+    pub id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<HashMap<String, String>>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct JournalSearchSection {
+    pub id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<HashMap<String, String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub creature_display: Option<JournalSearchDisplay>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sections: Vec<JournalSearchSection>,
 }

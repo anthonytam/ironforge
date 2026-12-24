@@ -99,6 +99,8 @@ pub struct ReputationTiersIndex {
 pub struct ReputationTiersSummary {
     pub key: Href,
     pub id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

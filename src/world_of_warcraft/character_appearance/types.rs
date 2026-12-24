@@ -23,6 +23,8 @@ pub struct CharacterAppearanceCharacter {
     pub name: String,
     pub id: u32,
     pub realm: CharacterAppearanceRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -139,6 +141,14 @@ pub struct CharacterAppearanceItem {
     pub media: Option<Href>,
     pub item_class: Option<CharacterAppearanceItemClass>,
     pub preview_item: Option<Href>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub item_appearance_modifier_id: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub secondary_id: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub secondary_item_appearance_modifier_id: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub secondary_subclass: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -429,4 +439,6 @@ pub struct CharacterAppearanceCustomizationChoice {
     pub name: Option<String>,
     #[serde(rename = "id", alias = "choice_id")]
     pub choice_id: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_order: Option<i32>,
 }

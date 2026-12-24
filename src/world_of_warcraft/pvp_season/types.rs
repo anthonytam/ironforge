@@ -1,13 +1,18 @@
+use crate::world_of_warcraft::types::common::Links;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpSeasonIndexResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub current_season: Season,
     pub seasons: Vec<Season>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpSeasonResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub id: u32,
     pub leaderboards: LeaderboardLink,
     pub rewards: RewardLink,
@@ -19,12 +24,16 @@ pub struct PvpSeasonResponse {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpLeaderboardIndexResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub leaderboards: Vec<LeaderboardSummary>,
     pub season: Season,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpLeaderboardResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub bracket: Bracket,
     pub entries: Vec<Entry>,
     pub name: String,
@@ -33,6 +42,8 @@ pub struct PvpLeaderboardResponse {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct PvpRewardsIndexResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub rewards: Vec<Reward>,
     pub season: Season,
 }
@@ -50,6 +61,8 @@ pub struct Character {
     pub name: String,
     pub id: u32,
     pub realm: Realm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

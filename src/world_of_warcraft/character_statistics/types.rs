@@ -46,6 +46,10 @@ pub struct CharacterStatisticsSummaryResponse {
     pub off_hand_dps: Option<f64>,
     pub mana_regen: Option<f64>,
     pub mana_regen_combat: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub movement_speed: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stagger: Option<f64>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -67,6 +71,8 @@ pub struct CharacterStatisticsCharacter {
     pub name: String,
     pub id: u32,
     pub realm: CharacterStatisticsRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

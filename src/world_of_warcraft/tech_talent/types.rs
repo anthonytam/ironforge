@@ -1,13 +1,18 @@
+use crate::world_of_warcraft::talent::types::SpellTooltip;
 use crate::world_of_warcraft::types::common::Links;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TechTalentIndexResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub talents: Vec<TalentSummary>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TechTalentMediaResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub assets: Vec<MediaAsset>,
 }
 
@@ -24,16 +29,24 @@ pub struct TechTalentResponse {
     #[serde(rename = "talent_tree")]
     pub talent_tree: TalentTree,
     pub tier: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prerequisite_talent: Option<TalentSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_tooltip: Option<SpellTooltip>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TechTalentTreeIndexResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     #[serde(rename = "talent_trees")]
     pub talent_trees: Vec<TalentTree>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TechTalentTreeResponse {
+    #[serde(rename = "_links", skip_serializing_if = "Option::is_none")]
+    pub links: Option<Links>,
     pub id: u32,
     #[serde(rename = "max_tiers")]
     pub max_tiers: u32,

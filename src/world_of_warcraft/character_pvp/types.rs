@@ -1,6 +1,5 @@
+use crate::world_of_warcraft::types::common::{Href, Links, TypeNode};
 use serde::{Deserialize, Serialize};
-
-use crate::world_of_warcraft::types::common::{Href, Links};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterPvpSummaryResponse {
@@ -11,6 +10,8 @@ pub struct CharacterPvpSummaryResponse {
     pub honorable_kills: u64,
     #[serde(default)]
     pub brackets: Vec<Href>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pvp_map_statistics: Vec<CharacterPvpMapStatistics>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -24,6 +25,8 @@ pub struct CharacterPvpBracketStatisticsResponse {
     pub rating: u32,
     pub season_match_statistics: CharacterPvpSeasonMatchStatistics,
     pub weekly_match_statistics: CharacterPvpWeeklyMatchStatistics,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub faction: Option<TypeNode>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -32,6 +35,8 @@ pub struct CharacterPvpCharacter {
     pub name: String,
     pub id: u32,
     pub realm: CharacterPvpRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -74,4 +79,16 @@ pub struct CharacterPvpWeeklyMatchStatistics {
     pub played: u32,
     pub won: u32,
     pub lost: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CharacterPvpMapStatistics {
+    pub match_statistics: CharacterPvpSeasonMatchStatistics,
+    pub world_map: CharacterPvpMap,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CharacterPvpMap {
+    pub id: u32,
+    pub name: String,
 }

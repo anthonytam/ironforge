@@ -25,6 +25,8 @@ pub struct CharacterPetsCollectionSummaryResponse {
     pub links: Links,
     pub character: Option<CharacterCollectionsCharacter>,
     pub pets: Vec<CharacterPet>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unlocked_battle_pet_slots: Option<u32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -58,6 +60,8 @@ pub struct CharacterCollectionsCharacter {
     pub name: String,
     pub id: u32,
     pub realm: CharacterCollectionsRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -83,6 +87,8 @@ pub struct CharacterCollectionsLinks {
 pub struct CharacterMount {
     pub mount: CharacterMountInfo,
     pub is_favorite: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_useable: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -101,6 +107,10 @@ pub struct CharacterPet {
     pub creature_display: Option<CharacterPetCreatureDisplay>,
     pub id: u64,
     pub is_favorite: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub active_slot: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_active: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -138,6 +148,8 @@ pub struct CharacterPetCreatureDisplay {
 pub struct CharacterToy {
     pub toy: CharacterToyItem,
     pub has_favorite_appearance: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_favorite: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

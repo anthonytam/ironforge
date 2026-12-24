@@ -290,6 +290,8 @@ pub struct ItemSearchData {
     pub quality: Option<ItemSearchCategory>,
     pub required_level: u32,
     pub sell_price: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub appearances: Vec<ItemSearchAppearance>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -315,4 +317,9 @@ pub struct ItemSearchCategory {
     #[serde(rename = "type")]
     pub type_value: String,
     pub name: std::collections::HashMap<String, String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ItemSearchAppearance {
+    pub id: u32,
 }

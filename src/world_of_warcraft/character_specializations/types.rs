@@ -21,6 +21,8 @@ pub struct CharacterSpecializationsCharacter {
     pub name: String,
     pub id: u32,
     pub realm: CharacterSpecializationsRealm,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -100,6 +102,12 @@ pub struct CharacterPvpTalentSpellTooltip {
     pub spell: CharacterPvpTalentSpellInfo,
     pub description: String,
     pub cast_time: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cooldown: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub power_cost: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub range: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
