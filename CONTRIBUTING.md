@@ -10,7 +10,11 @@ headers before sharing examples or logs.
    Use the shared client for authentication and requests.
 2. Put response models in the resource's `types.rs`. Reuse shared types
    from [common.rs](src/world_of_warcraft/types/common.rs) where appropriate.
-3. Add a test with synthetic data. Cover optional fields that Blizzard can omit.
+3. Add a request case to [the retail tests](src/client/tests/contracts) and a
+   matching synthetic response under `tests/fixtures/retail_*.json`. Use the
+   documented namespace and distinct sample values for each path parameter.
+   Update the inventory count when adding a route. Add separate assertions
+   for significant fields and optional data that Blizzard can omit.
 4. Update the [coverage list](docs/coverage.md) if the supported resources change.
    Describe any changes to public methods or models in your pull request.
 
@@ -43,6 +47,13 @@ Run `cargo +stable fmt --all` to format, then review and stage your changes.
 Run `cargo +stable clippy --locked --all-targets -- -D warnings` to check lints.
 
 ## Testing
+
+Run `cargo test --locked --lib client::tests::contracts` to check the retail
+request inventory. Each case invokes a public method and expects one GET with
+the exact path, query parameters, namespace and bearer credential. An application
+token is shared within a resource group. Account calls use a separate user grant.
+The harness inserts synthetic self links and empty search pages. Keep real
+account data, character names and API responses out of fixtures.
 
 Run `cargo test --locked` for the default suite. It uses synthetic auction fixtures
 and a loopback HTTP server. No Blizzard account is required. Use

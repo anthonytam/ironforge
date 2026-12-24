@@ -1,0 +1,521 @@
+{
+  "/data/wow/auctions/commodities": {
+    "namespace": "dynamic-us",
+    "body": {
+      "auctions": []
+    }
+  },
+  "/data/wow/connected-realm/17/auctions": {
+    "namespace": "dynamic-us",
+    "body": {
+      "auctions": []
+    }
+  },
+  "/data/wow/connected-realm/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "connected_realms": []
+    }
+  },
+  "/data/wow/decor/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "items": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "dye_slots": [],
+      "source": []
+    }
+  },
+  "/data/wow/decor/index": {
+    "namespace": "static-us",
+    "body": {
+      "decor_items": []
+    }
+  },
+  "/data/wow/fixture-hook/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "type_name": "Example",
+      "parent_fixture": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/fixture-hook/index": {
+    "namespace": "static-us",
+    "body": {
+      "fixture_hooks": []
+    }
+  },
+  "/data/wow/fixture/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "hooks": []
+    }
+  },
+  "/data/wow/fixture/index": {
+    "namespace": "static-us",
+    "body": {
+      "fixtures": []
+    }
+  },
+  "/data/wow/item-appearance/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "slot": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "item_class": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "item_subclass": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "item_display_info_id": 17,
+      "items": [],
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      }
+    }
+  },
+  "/data/wow/item-appearance/set/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "set_name": "Example",
+      "appearances": []
+    }
+  },
+  "/data/wow/item-appearance/set/index": {
+    "namespace": "static-us",
+    "body": {
+      "appearance_sets": []
+    }
+  },
+  "/data/wow/item-appearance/slot/HEAD": {
+    "namespace": "static-us",
+    "body": {
+      "appearances": []
+    }
+  },
+  "/data/wow/item-appearance/slot/index": {
+    "namespace": "static-us",
+    "body": {
+      "slots": []
+    }
+  },
+  "/data/wow/item-class/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "item_subclasses": []
+    }
+  },
+  "/data/wow/item-class/17/item-subclass/29": {
+    "namespace": "static-us",
+    "body": {
+      "item_class": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "id": 17,
+      "display_name": "Example"
+    }
+  },
+  "/data/wow/item-class/index": {
+    "namespace": "static-us",
+    "body": {
+      "item_classes": []
+    }
+  },
+  "/data/wow/item-set/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "items": [],
+      "effects": []
+    }
+  },
+  "/data/wow/item-set/index": {
+    "namespace": "static-us",
+    "body": {
+      "item_sets": []
+    }
+  },
+  "/data/wow/item/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "quality": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "level": 17,
+      "required_level": 17,
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "item_class": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "item_subclass": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "inventory_type": {
+        "type": "Example",
+        "name": "Example"
+      },
+      "purchase_price": 17,
+      "sell_price": 17,
+      "max_count": 17,
+      "is_equippable": false,
+      "is_stackable": false,
+      "purchase_quantity": 17
+    }
+  },
+  "/data/wow/media/azerite-essence/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "assets": []
+    }
+  },
+  "/data/wow/media/creature-display/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "assets": []
+    }
+  },
+  "/data/wow/media/guild-crest/border/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/media/guild-crest/emblem/17": {
+    "namespace": "static-us",
+    "body": {
+      "assets": [],
+      "id": 17
+    }
+  },
+  "/data/wow/mythic-keystone/dungeon/17": {
+    "namespace": "dynamic-us",
+    "body": {
+      "id": 17,
+      "name": "Example",
+      "map": {
+        "name": "Example",
+        "id": 17
+      },
+      "zone": {
+        "slug": "sample-realm"
+      },
+      "dungeon": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "keystone_upgrades": [],
+      "is_tracked": false
+    }
+  },
+  "/data/wow/mythic-keystone/dungeon/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "dungeons": []
+    }
+  },
+  "/data/wow/mythic-keystone/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "dungeons": {
+        "href": "https://example.invalid/ref"
+      },
+      "seasons": {
+        "href": "https://example.invalid/ref"
+      }
+    }
+  },
+  "/data/wow/mythic-keystone/period/17": {
+    "namespace": "dynamic-us",
+    "body": {
+      "end_timestamp": 17,
+      "id": 17,
+      "start_timestamp": 17
+    }
+  },
+  "/data/wow/mythic-keystone/period/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "current_period": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "periods": []
+    }
+  },
+  "/data/wow/mythic-keystone/season/17": {
+    "namespace": "dynamic-us",
+    "body": {
+      "id": 17,
+      "periods": [],
+      "start_timestamp": 17
+    }
+  },
+  "/data/wow/mythic-keystone/season/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "current_season": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "id": 17
+      },
+      "seasons": []
+    }
+  },
+  "/data/wow/neighborhood-map/17": {
+    "namespace": "dynamic-us",
+    "body": {
+      "id": 17,
+      "name": "Example"
+    }
+  },
+  "/data/wow/neighborhood-map/17/neighborhood/29": {
+    "namespace": "dynamic-us",
+    "body": {
+      "id": 17,
+      "neighborhood_map": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "neighborhood_name": "Example"
+    }
+  },
+  "/data/wow/neighborhood-map/index": {
+    "namespace": "dynamic-us",
+    "body": {
+      "maps": []
+    }
+  },
+  "/data/wow/quest/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "title": "Example",
+      "description": "Example",
+      "requirements": {}
+    }
+  },
+  "/data/wow/quest/area/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "area": "Example",
+      "quests": []
+    }
+  },
+  "/data/wow/quest/area/index": {
+    "namespace": "static-us",
+    "body": {
+      "areas": []
+    }
+  },
+  "/data/wow/quest/category/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "category": "Example",
+      "quests": []
+    }
+  },
+  "/data/wow/quest/category/index": {
+    "namespace": "static-us",
+    "body": {
+      "categories": []
+    }
+  },
+  "/data/wow/quest/index": {
+    "namespace": "static-us",
+    "body": {
+      "categories": {
+        "href": "https://example.invalid/ref"
+      },
+      "areas": {
+        "href": "https://example.invalid/ref"
+      },
+      "types": {
+        "href": "https://example.invalid/ref"
+      }
+    }
+  },
+  "/data/wow/quest/type/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "type": "Example",
+      "quests": []
+    }
+  },
+  "/data/wow/quest/type/index": {
+    "namespace": "static-us",
+    "body": {
+      "types": []
+    }
+  },
+  "/data/wow/room/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "name": "Example"
+    }
+  },
+  "/data/wow/room/index": {
+    "namespace": "static-us",
+    "body": {
+      "rooms": []
+    }
+  },
+  "/data/wow/search/azerite-essence": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/connected-realm": {
+    "namespace": "dynamic-us"
+  },
+  "/data/wow/search/creature": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/decor": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/fixture": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/fixture-hook": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/item": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/item-appearance": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/journal-encounter": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/media": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/mount": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/realm": {
+    "namespace": "dynamic-us"
+  },
+  "/data/wow/search/room": {
+    "namespace": "static-us"
+  },
+  "/data/wow/search/spell": {
+    "namespace": "static-us"
+  },
+  "/data/wow/talent-tree/17": {
+    "namespace": "static-us",
+    "body": {
+      "id": 17,
+      "spec_talent_trees": [],
+      "talent_nodes": []
+    }
+  },
+  "/data/wow/talent-tree/17/playable-specialization/29": {
+    "namespace": "static-us",
+    "body": {
+      "name": "Example",
+      "id": 17,
+      "class_talent_nodes": [],
+      "media": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        }
+      },
+      "playable_class": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "playable_specialization": {
+        "key": {
+          "href": "https://example.invalid/ref"
+        },
+        "name": "Example",
+        "id": 17
+      },
+      "restriction_lines": [],
+      "spec_talent_nodes": [],
+      "hero_talent_trees": []
+    }
+  },
+  "/data/wow/talent-tree/index": {
+    "namespace": "static-us",
+    "body": {
+      "class_talent_trees": [],
+      "spec_talent_trees": [],
+      "hero_talent_trees": []
+    }
+  }
+}
