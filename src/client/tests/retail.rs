@@ -3,7 +3,7 @@ use super::{get, setup};
 use serde_json::{Value, json};
 use wiremock::{MockServer, ResponseTemplate, matchers::header};
 
-async fn respond(server: &MockServer, path: &str, namespace: &str, mut body: Value) {
+pub(super) async fn respond(server: &MockServer, path: &str, namespace: &str, mut body: Value) {
     body["_links"] = json!({"self":{"href":format!("https://example.invalid{path}")}});
     get(path)
         .and(header("Battlenet-Namespace", namespace))

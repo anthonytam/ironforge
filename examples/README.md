@@ -28,7 +28,7 @@ cargo run --locked --example search_pagination
 ```
 
 Use `search(&params).await?` when you want one page. For multiple pages,
-use `search_pages(&params)` on items, spells, creatures, mounts, realms,
+use `search_pages(&params)` on items, item appearances, spells, creatures, mounts, realms,
 connected realms, media or Azerite essences. Journal encounters use `encounter_search_pages`.
 
 For custom filters, use `search_with` or `search_pages_with` on the resource.

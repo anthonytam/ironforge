@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Added item appearance detail, set and slot discovery, search and pagination.
 - Added typed connected realm search with status and member time zone filters.
 - Model character specialization loadouts, hero talents and combat statistics.
 - Handle sparse character dungeon, Keystone, PvP, profession, quest and reputation progress.

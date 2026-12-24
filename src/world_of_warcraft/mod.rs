@@ -53,6 +53,7 @@ pub mod guild;
 pub mod guild_crest;
 pub mod heirloom;
 pub mod item;
+pub mod item_appearance;
 pub mod journal;
 pub mod media_search;
 pub mod modified_crafting;
