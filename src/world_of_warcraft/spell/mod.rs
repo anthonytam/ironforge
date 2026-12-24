@@ -4,10 +4,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 use super::{
     WorldOfWarcraftClient,
-    spell::types::{
-        SpellMediaResponse, SpellResponse, SpellSearchParameters, SpellSearchResponseItem,
-    },
-    types::common::SearchResponse,
+    spell::types::{SpellMediaResponse, SpellResponse, SpellSearchParameters, SpellSearchResponse},
 };
 
 resource!(SpellApi, spells);
@@ -36,7 +33,7 @@ impl SpellApi<'_> {
     pub async fn search(
         &self,
         params: &SpellSearchParameters,
-    ) -> Result<SearchResponse<SpellSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<SpellSearchResponse, BlizzardAPIClientError> {
         let mut query = super::SearchQuery::new();
         if let Some(page) = params._page {
             query = query.page(page);
@@ -74,7 +71,7 @@ impl WorldOfWarcraftClient {
     pub async fn search_spells(
         &self,
         params: &SpellSearchParameters,
-    ) -> Result<SearchResponse<SpellSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<SpellSearchResponse, BlizzardAPIClientError> {
         self.spells().search(params).await
     }
 }

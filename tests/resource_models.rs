@@ -89,10 +89,8 @@ fn searches_accept_localized_results_and_optional_counts() {
 
 #[test]
 fn encounter_search_accepts_instances_without_names() {
-    use ironforge::world_of_warcraft::{
-        journal::types::JournalEncounterSearchResponseItem, types::common::SearchResponse,
-    };
-    let encounters: SearchResponse<JournalEncounterSearchResponseItem> = from_value(json!({
+    use ironforge::world_of_warcraft::journal::types::JournalEncounterSearchResponse;
+    let encounters: JournalEncounterSearchResponse = from_value(json!({
         "page":1,"pageSize":1,"maxPageSize":100,"pageCount":1,"resultCountCapped":true,
         "results":[{"key":{"href":"https://example.invalid/encounter"},"data":{
             "id":2,"name":{"en_US":"Example"},"instance":{"id":3}
@@ -149,4 +147,25 @@ fn essence_search_and_detail_have_distinct_specializations() {
     }))
     .unwrap();
     assert_eq!(data.allowed_specializations[0].name["en_US"], detail.name);
+}
+
+#[test]
+fn spell_search_uses_per_result_links_without_a_page_link() {
+    use ironforge::world_of_warcraft::spell::types::SpellSearchResponse;
+    let page: SpellSearchResponse = from_value(json!({
+        "page":1,"pageSize":1,"maxPageSize":1000,"pageCount":1,
+        "results":[{
+            "key":{"href":"https://example.invalid/spell/7"},
+            "data":{"id":7,"name":{"en_US":"Example"},"media":{"id":21}}
+        }]
+    }))
+    .unwrap();
+    assert_eq!(page.page_size, 1);
+    assert_eq!(page.result_count, None);
+    assert_eq!(page.result_count_capped, None);
+    let hit = &page.results[0];
+    assert_eq!(hit.key.href, "https://example.invalid/spell/7");
+    assert_eq!(hit.data.id, 7);
+    assert_eq!(hit.data.media.id, 21);
+    assert_eq!(hit.data.name.as_ref().unwrap()["en_US"], "Example");
 }

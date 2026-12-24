@@ -62,5 +62,6 @@ pub struct RealmSearchData {
     pub timezone: String,
 }
 
+/// One page of realm search results.
 pub type RealmSearchResponse =
     crate::world_of_warcraft::types::common::SearchResponse<RealmSearchResponseItem>;

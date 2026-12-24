@@ -80,7 +80,7 @@ cargo audit --deny yanked --deny unmaintained
 Export `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET` in your shell, then run
 `cargo test --locked --test live_blizzard -- --ignored`. This checks OAuth and public
 US realm, connected realm, achievement and specialization data, plus typed
-item and Azerite essence searches. It reads the process environment
+item, spell and Azerite essence searches. It reads the process environment
 only. A missing credential or failed API call fails the test.
 
 The separate resource tests in the library also support a local, ignored `.env`.

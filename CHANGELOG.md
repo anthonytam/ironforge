@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- Added resource-specific response aliases for item, creature, mount, spell,
+  journal encounter and Azerite essence searches, matching realm and media searches.
+- **Breaking for direct model users**. The standalone `SpellSearchResponse`
+  now names the page returned by spell search. The duplicate `SpellSearchResult`
+  is a deprecated alias. See the [migration guide](MIGRATION.md#search-responses-in-040).
+
 ## [0.3.1](https://github.com/Nullpoint-Inc/ironforge/releases/tag/v0.3.1) — 2026-12-23
 
 - Renamed the Cargo package to `ironforge-bnet` for crates.io. Rust imports

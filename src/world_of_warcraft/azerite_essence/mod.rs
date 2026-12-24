@@ -6,9 +6,8 @@ use super::{
     WorldOfWarcraftClient,
     azerite_essence::types::{
         AzeriteEssenceDetail, AzeriteEssenceIndex, AzeriteEssenceMedia,
-        AzeriteEssenceSearchParameters, AzeriteEssenceSearchResponseItem,
+        AzeriteEssenceSearchParameters, AzeriteEssenceSearchResponse,
     },
-    types::common::SearchResponse,
 };
 
 resource!(AzeriteEssenceApi, azerite_essences);
@@ -53,7 +52,7 @@ impl AzeriteEssenceApi<'_> {
     pub async fn search(
         &self,
         params: &AzeriteEssenceSearchParameters,
-    ) -> Result<SearchResponse<AzeriteEssenceSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<AzeriteEssenceSearchResponse, BlizzardAPIClientError> {
         let mut query = super::SearchQuery::new();
         if let Some(page) = params._page {
             query = query.page(page);
@@ -107,7 +106,7 @@ impl WorldOfWarcraftClient {
     pub async fn search_azerite_essences(
         &self,
         params: &AzeriteEssenceSearchParameters,
-    ) -> Result<SearchResponse<AzeriteEssenceSearchResponseItem>, BlizzardAPIClientError> {
+    ) -> Result<AzeriteEssenceSearchResponse, BlizzardAPIClientError> {
         self.azerite_essences().search(params).await
     }
 }

@@ -633,7 +633,7 @@ checksum = "469fb0b9cefa57e3ef31275ee7cacb78f2fdca44e4765491884a2b119d4eb130"
 
 [[package]]
 name = "ironforge-bnet"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "dotenvy",
  "fastrand",

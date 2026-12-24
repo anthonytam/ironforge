@@ -103,6 +103,10 @@ pub struct CreatureSearchParameters {
     pub orderby: Option<String>,
 }
 
+/// One page of creature search results.
+pub type CreatureSearchResponse =
+    crate::world_of_warcraft::types::common::SearchResponse<CreatureSearchResponseItem>;
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CreatureSearchResponseItem {
     pub key: Href,

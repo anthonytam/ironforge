@@ -48,6 +48,10 @@ pub struct MountSearchParameters {
     pub orderby: Option<String>,
 }
 
+/// One page of mount search results.
+pub type MountSearchResponse =
+    crate::world_of_warcraft::types::common::SearchResponse<MountSearchResponseItem>;
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MountSearchResponseItem {
     pub key: Href,

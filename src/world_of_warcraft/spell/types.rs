@@ -28,6 +28,10 @@ pub struct SpellSearchParameters {
     pub orderby: Option<String>,
 }
 
+/// One page of spell search results.
+pub type SpellSearchResponse =
+    crate::world_of_warcraft::types::common::SearchResponse<SpellSearchResponseItem>;
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SpellSearchResponseItem {
     pub key: Href,
@@ -53,19 +57,8 @@ pub struct SpellMediaAsset {
     pub file_data_id: u32,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct SpellSearchResponse {
-    #[serde(rename = "_links")]
-    pub links: Links,
-    pub page: u32,
-    pub page_size: u32,
-    pub max_page_size: u32,
-    pub page_count: u32,
-    pub results: Vec<SpellSearchResult>,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct SpellSearchResult {
-    pub key: Href,
-    pub data: SpellSearchData,
-}
+#[deprecated(
+    since = "0.4.0",
+    note = "Use SpellSearchResponseItem instead. This alias will be removed in v1.0.0."
+)]
+pub type SpellSearchResult = SpellSearchResponseItem;
