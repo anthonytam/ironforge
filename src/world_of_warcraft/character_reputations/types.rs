@@ -55,5 +55,5 @@ pub struct CharacterReputationParagon {
     pub raw: u32,
     pub value: u32,
     pub max: u32,
-    pub threshold: u32,
+    pub threshold: Option<u32>,
 }

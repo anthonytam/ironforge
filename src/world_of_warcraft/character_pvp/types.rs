@@ -10,7 +10,7 @@ pub struct CharacterPvpSummaryResponse {
     pub honor_level: u32,
     pub honorable_kills: u64,
     #[serde(default)]
-    pub brackets: Vec<CharacterPvpBracket>,
+    pub brackets: Vec<Href>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -58,7 +58,7 @@ pub struct CharacterPvpSeason {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterPvpTier {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
 }
 

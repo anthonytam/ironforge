@@ -1,12 +1,15 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links};
+use crate::world_of_warcraft::types::common::{Href, Links, ResourceReference, TypeNode};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterSoulbindsResponse {
     #[serde(rename = "_links")]
     pub links: Links,
     pub character: CharacterSoulbindsCharacter,
+    pub chosen_covenant: Option<ResourceReference>,
+    pub renown_level: Option<u32>,
+    #[serde(default)]
     pub soulbinds: Vec<CharacterSoulbind>,
 }
 
@@ -29,7 +32,9 @@ pub struct CharacterSoulbindsRealm {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterSoulbind {
     pub soulbind: CharacterSoulbindInfo,
+    #[serde(default)]
     pub traits: Vec<CharacterSoulbindTrait>,
+    #[serde(default)]
     pub is_active: bool,
 }
 
@@ -43,7 +48,7 @@ pub struct CharacterSoulbindInfo {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterSoulbindTrait {
     #[serde(rename = "trait")]
-    pub trait_info: CharacterSoulbindTraitInfo,
+    pub trait_info: Option<CharacterSoulbindTraitInfo>,
     pub tier: u32,
     pub display_order: u32,
     pub conduit_socket: Option<CharacterSoulbindConduitSocket>,
@@ -58,13 +63,13 @@ pub struct CharacterSoulbindTraitInfo {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterSoulbindConduitSocket {
-    pub socket: CharacterSoulbindConduitSocketInfo,
-    pub rank: u32,
+    #[serde(rename = "type")]
+    pub socket_type: TypeNode,
+    pub socket: Option<CharacterSoulbindConduitSocketInfo>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CharacterSoulbindConduitSocketInfo {
-    pub key: Href,
-    pub name: String,
-    pub id: u32,
+    pub conduit: ResourceReference,
+    pub rank: u32,
 }

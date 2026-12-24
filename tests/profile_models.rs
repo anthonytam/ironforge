@@ -273,18 +273,52 @@ fn populated_profiles_keep_bracket_stats_soulbind_traits_and_activity() {
     ))
     .unwrap();
     assert_eq!(pvp.bracket.bracket_type, "ARENA_3v3");
+    assert!(pvp.tier.name.is_none());
     assert_eq!(pvp.rating, 1700);
+    let summary: ironforge::world_of_warcraft::character_pvp::types::CharacterPvpSummaryResponse =
+        from_value(response(
+            "/profile/wow/character/sample-realm/hero/pvp-summary",
+        ))
+        .unwrap();
+    assert!(!summary.brackets[0].href.is_empty());
     assert_eq!(pvp.weekly_match_statistics.won, 7);
     let binds: CharacterSoulbindsResponse = from_value(response(
         "/profile/wow/character/sample-realm/hero/soulbinds",
     ))
     .unwrap();
     assert!(binds.soulbinds[0].is_active);
-    assert_eq!(binds.soulbinds[0].traits[0].trait_info.id, 17);
+    assert!(!binds.soulbinds[1].is_active);
+    assert!(binds.soulbinds[1].traits.is_empty());
+    let conduit = &binds.soulbinds[0].traits[1];
+    assert!(conduit.trait_info.is_none());
+    let socket = conduit
+        .conduit_socket
+        .as_ref()
+        .unwrap()
+        .socket
+        .as_ref()
+        .unwrap();
+    assert_eq!((socket.rank, socket.conduit.id), (2, 17));
+    assert_eq!(
+        binds.soulbinds[0].traits[0].trait_info.as_ref().unwrap().id,
+        17
+    );
     let activity: GuildActivityResponse = from_value(response(
         "/data/wow/guild/sample-realm/sample-guild/activity",
     ))
     .unwrap();
+    assert_eq!(
+        activity.activities[0].activity.activity_type,
+        "CHARACTER_ACHIEVEMENT"
+    );
     assert_eq!(activity.activities[0].timestamp, 1_700_000_000_000);
-    assert_eq!(activity.activities[0].activity.id, 17);
+    assert_eq!(
+        activity.activities[0]
+            .character_achievement
+            .as_ref()
+            .unwrap()
+            .achievement
+            .id,
+        17
+    );
 }

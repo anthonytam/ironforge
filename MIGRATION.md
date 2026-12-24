@@ -57,6 +57,19 @@ is now `Option<u32>`. Use `key.href` to identify brackets without IDs.
 
 ## Profile models in 0.4.0
 
+- Character appearance crest emblems and borders use `MediaReference`. Read
+  their URLs through `media.key.href`. A color can omit `rgba`.
+- Character PvP summaries expose `brackets` as links. Bracket details still
+  carry a typed bracket, and `tier.name` is optional.
+- Paragon progress can omit `threshold`.
+- Inactive soulbinds can omit traits and the active flag. Trait rows can
+  carry an optional `trait_info` or a `conduit_socket`. Read the conduit and
+  rank from the socket's optional `socket` field.
+- Guild activity exposes `activity.activity_type`. For achievement events,
+  read the character and achievement from `character_achievement`. Other
+  event payloads remain available in `other`.
+
+
 Guild summaries expose `member_count` and a `roster` link. Fetch members with
 `guilds().roster(...)`. Compact roster references can omit names and join times.
 Achievement completion timestamps and criteria amounts may be absent. Guild
