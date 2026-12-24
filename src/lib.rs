@@ -34,6 +34,14 @@ pub mod namespace;
 pub mod region;
 #[cfg(feature = "wow-retail")]
 pub mod world_of_warcraft;
+#[cfg(feature = "wow-classic")]
+pub mod world_of_warcraft_classic;
+#[cfg(feature = "wow-classic")]
+pub use world_of_warcraft_classic::{ClassicVersion, WorldOfWarcraftClassicClient};
+#[cfg(feature = "wow-forever")]
+pub mod world_of_warcraft_forever;
+#[cfg(feature = "wow-forever")]
+pub use world_of_warcraft_forever::WorldOfWarcraftForeverClient;
 #[cfg(feature = "wow-common")]
 pub mod wow_common;
 pub use namespace::Namespace;
