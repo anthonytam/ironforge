@@ -12,7 +12,7 @@ use super::{
 
 resource!(AzeriteEssenceApi, azerite_essences);
 
-impl AzeriteEssenceApi<'_> {
+impl<'a> AzeriteEssenceApi<'a> {
     pub async fn index(&self) -> Result<AzeriteEssenceIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -54,6 +54,15 @@ impl AzeriteEssenceApi<'_> {
         params: &AzeriteEssenceSearchParameters,
     ) -> Result<AzeriteEssenceSearchResponse, BlizzardAPIClientError> {
         self.search_request(params).fetch(self.wow).await
+    }
+
+    /// Search Azerite essences one page at a time, starting at the requested page.
+    /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    pub fn search_pages(
+        &self,
+        params: &AzeriteEssenceSearchParameters,
+    ) -> crate::SearchPaginator<'a, types::AzeriteEssenceSearchResponseItem> {
+        self.search_request(params).pages(self.wow)
     }
 
     fn search_request(

@@ -450,7 +450,7 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
     };
     let (server, wow) = setup().await;
     macro_rules! check {
-        ($api:ident, $method:ident, $doc:literal, $ns:literal, $key:literal, $value:literal, $params:ident { $($fields:tt)* }) => {{
+        ($api:ident, $method:ident, $pages:ident, $doc:literal, $ns:literal, $key:literal, $value:literal, $params:ident { $($fields:tt)* }) => {{
             get(concat!("/data/wow/search/", $doc))
                 .and(header("Battlenet-Namespace", $ns))
                 .and(query_param("_page", "2"))
@@ -459,15 +459,19 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
                 .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                     "page":2, "pageSize":0, "maxPageSize":100, "pageCount":1, "results":[]
                 })))
-                .expect(1)
+                .expect(2)
                 .mount(&server).await;
             let params = $params { _page: Some(2), orderby: Some("id:desc".into()), $($fields)* };
             wow.$api().$method(&params).await.unwrap();
+            let mut pages = { let owned = params; wow.$api().$pages(&owned) };
+            assert!(pages.next_page().await.unwrap().is_none());
+            assert!(pages.is_finished());
         }};
     }
     check!(
         items,
         search,
+        search_pages,
         "item",
         "static-us",
         "name.fr_FR",
@@ -480,6 +484,7 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
     check!(
         creatures,
         search,
+        search_pages,
         "creature",
         "static-us",
         "name.en_US",
@@ -492,6 +497,7 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
     check!(
         mounts,
         search,
+        search_pages,
         "mount",
         "static-us",
         "name.en_US",
@@ -504,6 +510,7 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
     check!(
         spells,
         search,
+        search_pages,
         "spell",
         "static-us",
         "name.en_US",
@@ -516,6 +523,7 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
     check!(
         realms,
         search,
+        search_pages,
         "realm",
         "dynamic-us",
         "timezone",
@@ -527,6 +535,7 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
     check!(
         media,
         search,
+        search_pages,
         "media",
         "static-us",
         "tags",
@@ -538,6 +547,7 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
     check!(
         azerite_essences,
         search,
+        search_pages,
         "azerite-essence",
         "static-us",
         "allowed_specializations.id",
@@ -549,6 +559,7 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
     check!(
         journal,
         encounter_search,
+        encounter_search_pages,
         "journal-encounter",
         "static-us",
         "instance.name.de_DE",

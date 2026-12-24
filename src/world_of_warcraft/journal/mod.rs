@@ -6,7 +6,7 @@ use super::{WorldOfWarcraftClient, journal::types::*};
 
 resource!(JournalApi, journal);
 
-impl JournalApi<'_> {
+impl<'a> JournalApi<'a> {
     pub async fn encounter(
         &self,
         journal_encounter_id: u32,
@@ -37,6 +37,15 @@ impl JournalApi<'_> {
         options: &JournalEncounterSearchParameters,
     ) -> Result<JournalEncounterSearchResponse, BlizzardAPIClientError> {
         self.encounter_search_request(options).fetch(self.wow).await
+    }
+
+    /// Search journal encounters one page at a time, starting at the requested page.
+    /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    pub fn encounter_search_pages(
+        &self,
+        options: &JournalEncounterSearchParameters,
+    ) -> crate::SearchPaginator<'a, types::JournalEncounterSearchResponseItem> {
+        self.encounter_search_request(options).pages(self.wow)
     }
 
     fn encounter_search_request(

@@ -7,12 +7,21 @@ use super::WorldOfWarcraftClient;
 
 resource!(MediaSearchApi, media);
 
-impl MediaSearchApi<'_> {
+impl<'a> MediaSearchApi<'a> {
     pub async fn search(
         &self,
         params: &MediaSearchParameters,
     ) -> Result<MediaSearchResponse, BlizzardAPIClientError> {
         self.search_request(params).fetch(self.wow).await
+    }
+
+    /// Search media one page at a time, starting at the requested page.
+    /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    pub fn search_pages(
+        &self,
+        params: &MediaSearchParameters,
+    ) -> crate::SearchPaginator<'a, types::MediaSearchResponseItem> {
+        self.search_request(params).pages(self.wow)
     }
 
     fn search_request(&self, params: &MediaSearchParameters) -> super::search::SearchRequest {

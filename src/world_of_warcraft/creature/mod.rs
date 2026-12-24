@@ -14,7 +14,7 @@ use crate::{
 
 resource!(CreatureApi, creatures);
 
-impl CreatureApi<'_> {
+impl<'a> CreatureApi<'a> {
     pub async fn get(&self, id: u32) -> Result<Creature, BlizzardAPIClientError> {
         self.wow
             .client
@@ -90,6 +90,15 @@ impl CreatureApi<'_> {
         params: &CreatureSearchParameters,
     ) -> Result<CreatureSearchResponse, BlizzardAPIClientError> {
         self.search_request(params).fetch(self.wow).await
+    }
+
+    /// Search creatures one page at a time, starting at the requested page.
+    /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    pub fn search_pages(
+        &self,
+        params: &CreatureSearchParameters,
+    ) -> crate::SearchPaginator<'a, types::CreatureSearchResponseItem> {
+        self.search_request(params).pages(self.wow)
     }
 
     fn search_request(&self, params: &CreatureSearchParameters) -> super::search::SearchRequest {

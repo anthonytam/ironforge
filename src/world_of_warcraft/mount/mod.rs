@@ -8,7 +8,7 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(MountApi, mounts);
 
-impl MountApi<'_> {
+impl<'a> MountApi<'a> {
     pub async fn index(&self) -> Result<MountIndex, BlizzardAPIClientError> {
         self.wow
             .client
@@ -31,6 +31,15 @@ impl MountApi<'_> {
         params: &MountSearchParameters,
     ) -> Result<MountSearchResponse, BlizzardAPIClientError> {
         self.search_request(params).fetch(self.wow).await
+    }
+
+    /// Search mounts one page at a time, starting at the requested page.
+    /// Only the client is borrowed. See [`SearchPaginator`](crate::SearchPaginator).
+    pub fn search_pages(
+        &self,
+        params: &MountSearchParameters,
+    ) -> crate::SearchPaginator<'a, types::MountSearchResponseItem> {
+        self.search_request(params).pages(self.wow)
     }
 
     fn search_request(&self, params: &MountSearchParameters) -> super::search::SearchRequest {
