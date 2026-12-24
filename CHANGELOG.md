@@ -2,6 +2,8 @@
 
 ## 0.4.0 (unreleased)
 
+- Decode signed reputation thresholds, classless tech talent trees and unnamed
+  Mythic Keystone affixes.
 - Corrected covenant, soulbind, conduit and journal details and supported
   unnamed modified crafting categories.
 - Fixed creature type references and media documents for Azerite essences,

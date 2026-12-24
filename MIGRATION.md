@@ -42,6 +42,11 @@ Journal categories identify their `category_type`. Encounter items and sections
 have IDs, while quantity, body text, encounter descriptions, instance areas
 and modified crafting category names can be absent.
 
+Reputation faction indexes expose `root_factions` alongside `reputation_factions`.
+Follow `reputation_tiers.key.href` for tiers with signed thresholds. Tech talent
+details use `links.self_link.href`, and trees may lack a playable class. Affix
+names, descriptions and icons are optional.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for

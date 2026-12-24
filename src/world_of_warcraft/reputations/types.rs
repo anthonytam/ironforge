@@ -47,9 +47,9 @@ pub struct ReputationTiersItem {
 pub struct Tier {
     pub id: u32,
     #[serde(rename = "max_value")]
-    pub max_value: u32,
+    pub max_value: i32,
     #[serde(rename = "min_value")]
-    pub min_value: u32,
+    pub min_value: i32,
     pub name: String,
 }
 
@@ -66,7 +66,9 @@ pub struct FactionSummary {
 pub struct ReputationFactionIndex {
     #[serde(rename = "_links")]
     pub links: Links,
+    #[serde(rename = "factions")]
     pub reputation_factions: Vec<ReputationFactionSummary>,
+    pub root_factions: Vec<ReputationFactionSummary>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -83,7 +85,7 @@ pub struct ReputationFaction {
     pub id: u32,
     pub name: String,
     pub description: Option<String>,
-    pub reputation_tiers: Href,
+    pub reputation_tiers: ReputationTiersItem,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -104,5 +106,6 @@ pub struct ReputationTiers {
     #[serde(rename = "_links")]
     pub links: Links,
     pub id: u32,
-    pub tiers: Vec<ReputationTier>,
+    pub tiers: Vec<Tier>,
+    pub faction: Option<FactionSummary>,
 }

@@ -148,3 +148,54 @@ fn journal_sections_can_group_children_without_body_text() {
     .unwrap();
     assert_eq!(index.categories[0].name, None);
 }
+
+#[test]
+fn reputation_tiers_preserve_negative_thresholds_and_parent_links() {
+    use ironforge::world_of_warcraft::reputations::types::{
+        ReputationFaction, ReputationFactionIndex, ReputationTiers,
+    };
+    let links = json!({"self":link()});
+    let index: ReputationFactionIndex = from_value(json!({
+        "_links":links,"factions":[reference()],"root_factions":[reference()]
+    }))
+    .unwrap();
+    let faction: ReputationFaction = from_value(json!({
+        "_links":links,"id":7,"name":"Example","reputation_tiers":{"key":link(),"id":2}
+    }))
+    .unwrap();
+    assert_eq!(index.reputation_factions[0].id, faction.id);
+    let tiers: ReputationTiers = from_value(json!({
+        "_links":links,"id":2,"faction":reference(),
+        "tiers":[{"id":1,"name":"Example","min_value":-42000,"max_value":-6001}]
+    }))
+    .unwrap();
+    assert_eq!(tiers.id, faction.reputation_tiers.id);
+    assert_eq!(tiers.tiers[0].min_value, -42000);
+}
+
+#[test]
+fn tech_trees_can_be_classless_and_affix_names_can_be_null() {
+    use ironforge::world_of_warcraft::{
+        mythic_keystone_affix::types::{MythicKeystoneAffix, MythicKeystoneAffixIndex},
+        tech_talent::types::{TechTalentResponse, TechTalentTreeResponse},
+    };
+    let links = json!({"self":link()});
+    let media = json!({"key":link(),"id":8});
+    let tree: TechTalentTreeResponse =
+        from_value(json!({"id":7,"max_tiers":2,"talents":[reference()]})).unwrap();
+    assert!(tree.playable_class.is_none());
+    let talent:TechTalentResponse=from_value(json!({
+        "_links":links,"id":2,"tier":0,"display_order":1,"name":"Example","media":media,"talent_tree":reference()
+    })).unwrap();
+    assert_eq!(talent.talent_tree.id, tree.id);
+    let index: MythicKeystoneAffixIndex = from_value(json!({
+        "_links":links,"affixes":[{"key":link(),"id":7,"name":null}]
+    }))
+    .unwrap();
+    let affix: MythicKeystoneAffix = from_value(json!({
+        "_links":links,"id":7,"name":null,"description":null,"media":media
+    }))
+    .unwrap();
+    assert_eq!(index.affixes[0].id, affix.id);
+    assert!(affix.name.is_none() && affix.icon.is_none());
+}

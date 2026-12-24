@@ -12,7 +12,7 @@ pub struct MythicKeystoneAffixIndex {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicKeystoneAffixSummary {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
 }
 
@@ -21,9 +21,9 @@ pub struct MythicKeystoneAffix {
     #[serde(rename = "_links")]
     pub links: Links,
     pub id: u32,
-    pub name: String,
-    pub description: String,
-    pub icon: String,
+    pub name: Option<String>,
+    pub description: Option<String>,
+    pub icon: Option<String>,
     pub media: MythicKeystoneAffixMedia,
 }
 
