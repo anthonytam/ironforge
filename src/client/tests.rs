@@ -614,5 +614,6 @@ async fn typed_searches_preserve_filters_order_and_namespace() {
     );
 }
 
+mod coverage;
 mod pagination;
 mod retail;

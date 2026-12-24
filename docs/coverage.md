@@ -10,7 +10,7 @@ Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 - Achievements
 - Auction House
 - Azerite Essence
-- Connected Realm
+- Connected Realm (index, detail and search)
 - Covenant
 - Creature
 - Guild Crest

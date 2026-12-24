@@ -161,6 +161,43 @@ impl SearchQuery {
     }
 }
 
+// Keep the typed and custom search methods on the same document and namespace.
+// Each resource supplies search_query to translate its filter parameters.
+macro_rules! resource_search {
+    ($api:ident, $doc:literal, $namespace:ident, $params:ty, $page:ty, $hit:ty) => {
+        impl<'a> $api<'a> {
+            const SEARCH: super::search::SearchEndpoint = super::search::SearchEndpoint {
+                document: $doc,
+                namespace: crate::Namespace::$namespace,
+            };
+
+            /// Fetch one page using the resource's typed filters.
+            pub async fn search(&self, params: &$params) -> crate::Result<$page> {
+                self.search_with(&self.search_query(params)).await
+            }
+
+            /// Fetch pages on demand. The paginator owns the filter values.
+            pub fn search_pages(&self, params: &$params) -> crate::SearchPaginator<'a, $hit> {
+                Self::SEARCH.pages(self.wow, self.search_query(params))
+            }
+
+            /// Fetch a typed page using custom Blizzard filters.
+            pub async fn search_with(&self, query: &crate::SearchQuery) -> crate::Result<$page> {
+                Self::SEARCH.fetch(self.wow, query).await
+            }
+
+            /// Paginate a custom query. The paginator owns a copy of the query.
+            pub fn search_pages_with(
+                &self,
+                query: &crate::SearchQuery,
+            ) -> crate::SearchPaginator<'a, $hit> {
+                Self::SEARCH.pages(self.wow, query.clone())
+            }
+        }
+    };
+}
+pub(super) use resource_search;
+
 /// Route shared by a resource's parameter and custom query methods.
 pub(super) struct SearchEndpoint {
     pub document: &'static str,

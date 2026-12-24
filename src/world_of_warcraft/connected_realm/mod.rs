@@ -6,7 +6,27 @@ use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
 
 resource!(ConnectedRealmApi, connected_realms);
 
+super::search::resource_search!(
+    ConnectedRealmApi,
+    "connected-realm",
+    Dynamic,
+    types::ConnectedRealmSearchParameters,
+    types::ConnectedRealmSearchResponse,
+    types::ConnectedRealmSearchResponseItem
+);
+
 impl ConnectedRealmApi<'_> {
+    fn search_query(&self, params: &types::ConnectedRealmSearchParameters) -> crate::SearchQuery {
+        let mut query = crate::SearchQuery::ordered(params._page, params.orderby.as_deref());
+        if let Some(status) = &params.status_type {
+            query = query.field("status.type", status);
+        }
+        if let Some(timezone) = &params.realms_timezone {
+            query = query.field("realms.timezone", timezone);
+        }
+        query
+    }
+
     pub async fn index(&self) -> Result<ConnectedRealmsIndex, BlizzardAPIClientError> {
         self.wow
             .client
