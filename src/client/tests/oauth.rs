@@ -80,3 +80,74 @@ async fn reject_invalid_grants_and_redact_callback_errors() {
     assert!(matches!(error, Error::AccessTokenFetchError(_)));
     assert!(!format!("{error:?} {error}").contains("private"));
 }
+
+fn grant(value: &str) -> UserToken {
+    UserToken::new(value, "wow.profile", Duration::from_secs(600)).unwrap()
+}
+
+fn account_get(route: &str, token: &str) -> wiremock::MockBuilder {
+    Mock::given(method("GET"))
+        .and(path(route))
+        .and(header("Battlenet-Namespace", "profile-us"))
+        .and(super::query_param("locale", "en_US"))
+        .and(header("Authorization", format!("Bearer {token}")))
+}
+
+#[tokio::test]
+async fn concurrent_accounts_are_isolated_from_each_other_and_the_app_cache() {
+    let (server, wow) = setup_with_tokens(1).await;
+    let app_token = wow.client.access_token().await.unwrap();
+    for (user, id) in [("first", 1), ("second", 2)] {
+        account_get("/profile/user/wow",user)
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "_links":{"self":{"href":"https://example.invalid/account"}},"id":id,
+                "wow_accounts":[{"id":3,"characters":[{"realm":{"id":7},"id":5000000000u64,"name":"Example","additional":true}]}]
+            }))).expect(1).mount(&server).await;
+    }
+    account_get(
+        "/profile/user/wow/protected-character/7-5000000000",
+        "first",
+    )
+    .respond_with(ResponseTemplate::new(200).set_body_json(json!({"example":[42]})))
+    .expect(1)
+    .mount(&server)
+    .await;
+    let (a, b) = (grant("first"), grant("second"));
+    let (first, second) = (wow.account(&a), wow.account(&b));
+    let (left, right) = tokio::join!(first.summary(), second.summary());
+    let left = left.unwrap();
+    assert_eq!(left.id, 1);
+    assert_eq!(right.unwrap().id, 2);
+    let character = &left.wow_accounts[0].characters[0];
+    assert_eq!(character.extra["additional"], true);
+    let protected = first
+        .protected_character(character.realm.id, character.id)
+        .await
+        .unwrap();
+    assert_eq!(protected.fields["example"][0], 42);
+    assert_eq!(wow.client.access_token().await.unwrap(), app_token);
+}
+
+#[tokio::test]
+async fn expired_or_rejected_users_never_retry_as_the_application() {
+    let (server, mut wow) = setup_with_tokens(0).await;
+    wow.client.retry_policy = crate::RetryPolicy::exponential();
+    let expired = UserToken::new("expired", "wow.profile", Duration::from_millis(1)).unwrap();
+    tokio::time::sleep(Duration::from_millis(5)).await;
+    assert!(matches!(
+        wow.account(&expired).summary().await,
+        Err(Error::AccessTokenExpiredError(_))
+    ));
+    assert!(server.received_requests().await.unwrap().is_empty());
+    for (name, status) in [("revoked", 401), ("forbidden", 403)] {
+        account_get("/profile/user/wow", name)
+            .respond_with(ResponseTemplate::new(status).set_body_string("private-body"))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let err = wow.account(&grant(name)).summary().await.err().unwrap();
+        assert_eq!(err.http().unwrap().status, status);
+        assert!(!format!("{err:?} {err}").contains("private-body"));
+    }
+    assert_eq!(server.received_requests().await.unwrap().len(), 2);
+}

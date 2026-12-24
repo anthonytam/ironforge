@@ -27,7 +27,10 @@ fn next_slot(history: &VecDeque<Instant>) -> Option<Instant> {
 impl BlizzardAPIClient {
     // Serialize admission only. Waiting in FIFO order prevents a thundering
     // herd, and cancellation while waiting consumes no quota.
-    pub(super) async fn admit_request(&self) -> Result<String, BlizzardAPIClientError> {
+    pub(super) async fn admit_request(
+        &self,
+        user: Option<&super::UserToken>,
+    ) -> Result<String, BlizzardAPIClientError> {
         let mut history = self.rate_limiter.0.lock().await;
         if let Some(deadline) = next_slot(&history)
             && deadline > Instant::now()
@@ -35,7 +38,15 @@ impl BlizzardAPIClient {
             sleep_until(deadline).await;
         }
         // OAuth uses a separate endpoint. Refresh after a potentially long wait.
-        let token = self.access_token().await?;
+        let token = match user {
+            Some(grant) if grant.remaining().is_zero() => {
+                return Err(BlizzardAPIClientError::AccessTokenExpiredError(
+                    "User grant expired".into(),
+                ));
+            }
+            Some(grant) => grant.secret().to_owned(),
+            None => self.access_token().await?,
+        };
         let now = Instant::now();
         while history
             .front()

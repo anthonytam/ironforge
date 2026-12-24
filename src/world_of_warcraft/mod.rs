@@ -26,6 +26,7 @@ pub mod search;
 pub mod types;
 pub use search::{SearchPaginator, SearchQuery};
 
+pub mod account;
 pub mod achievements;
 pub mod auction_house;
 pub mod azerite_essence;

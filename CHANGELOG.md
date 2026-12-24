@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Added isolated user account profiles and protected character requests.
 - Added server-side Battle.net authorization code exchange and scoped user tokens.
 - Added character decor collections and numbered house lookups.
 - Added neighborhood maps and lookup by map and neighborhood ID.
