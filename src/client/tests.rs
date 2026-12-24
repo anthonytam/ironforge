@@ -438,3 +438,124 @@ async fn transport_errors_keep_a_source_without_query_strings() {
     let cause = err.source().unwrap().source().unwrap();
     assert!(!format!("{cause:?}").contains("SENSITIVE"));
 }
+
+#[tokio::test]
+async fn typed_searches_preserve_filters_order_and_namespace() {
+    use crate::world_of_warcraft::{
+        azerite_essence::types::AzeriteEssenceSearchParameters,
+        creature::types::CreatureSearchParameters, item::types::ItemSearchParameters,
+        journal::types::JournalEncounterSearchParameters,
+        media_search::types::MediaSearchParameters, mount::types::MountSearchParameters,
+        realm::types::RealmSearchParameters, spell::types::SpellSearchParameters,
+    };
+    let (server, wow) = setup().await;
+    macro_rules! check {
+        ($api:ident, $method:ident, $doc:literal, $ns:literal, $key:literal, $value:literal, $params:ident { $($fields:tt)* }) => {{
+            get(concat!("/data/wow/search/", $doc))
+                .and(header("Battlenet-Namespace", $ns))
+                .and(query_param("_page", "2"))
+                .and(query_param("orderby", "id:desc"))
+                .and(query_param($key, $value))
+                .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                    "page":2, "pageSize":0, "maxPageSize":100, "pageCount":1, "results":[]
+                })))
+                .expect(1)
+                .mount(&server).await;
+            let params = $params { _page: Some(2), orderby: Some("id:desc".into()), $($fields)* };
+            wow.$api().$method(&params).await.unwrap();
+        }};
+    }
+    check!(
+        items,
+        search,
+        "item",
+        "static-us",
+        "name.fr_FR",
+        "A & B",
+        ItemSearchParameters {
+            name: Some("A & B".into()),
+            locale: Some("fr_FR".into())
+        }
+    );
+    check!(
+        creatures,
+        search,
+        "creature",
+        "static-us",
+        "name.en_US",
+        "fox",
+        CreatureSearchParameters {
+            name: Some("fox".into()),
+            locale: None
+        }
+    );
+    check!(
+        mounts,
+        search,
+        "mount",
+        "static-us",
+        "name.en_US",
+        "cat",
+        MountSearchParameters {
+            name: Some("cat".into()),
+            locale: None
+        }
+    );
+    check!(
+        spells,
+        search,
+        "spell",
+        "static-us",
+        "name.en_US",
+        "fire",
+        SpellSearchParameters {
+            name: Some("fire".into()),
+            locale: None
+        }
+    );
+    check!(
+        realms,
+        search,
+        "realm",
+        "dynamic-us",
+        "timezone",
+        "America/New_York",
+        RealmSearchParameters {
+            timezone: Some("America/New_York".into())
+        }
+    );
+    check!(
+        media,
+        search,
+        "media",
+        "static-us",
+        "tags",
+        "item",
+        MediaSearchParameters {
+            tags: Some("item".into())
+        }
+    );
+    check!(
+        azerite_essences,
+        search,
+        "azerite-essence",
+        "static-us",
+        "allowed_specializations.id",
+        "65",
+        AzeriteEssenceSearchParameters {
+            allowed_specializations_id: Some(65)
+        }
+    );
+    check!(
+        journal,
+        encounter_search,
+        "journal-encounter",
+        "static-us",
+        "instance.name.de_DE",
+        "Turm",
+        JournalEncounterSearchParameters {
+            instance_name: Some("Turm".into()),
+            locale: Some("de_DE".into())
+        }
+    );
+}

@@ -36,21 +36,25 @@ impl JournalApi<'_> {
         &self,
         options: &JournalEncounterSearchParameters,
     ) -> Result<JournalEncounterSearchResponse, BlizzardAPIClientError> {
-        let mut query = super::SearchQuery::new();
-        if let Some(page) = options._page {
-            query = query.page(page);
+        self.encounter_search_request(options).fetch(self.wow).await
+    }
+
+    fn encounter_search_request(
+        &self,
+        options: &JournalEncounterSearchParameters,
+    ) -> super::search::SearchRequest {
+        let query = super::SearchQuery::ordered(options._page, options.orderby.as_deref())
+            .localized(
+                "instance.name",
+                options.instance_name.as_deref(),
+                options.locale.as_deref(),
+                self.wow.client.locale(),
+            );
+        super::search::SearchRequest {
+            document: "journal-encounter",
+            namespace: crate::Namespace::Static,
+            query,
         }
-        if let Some(order) = &options.orderby {
-            query = query.order_by(order);
-        }
-        if let Some(value) = &options.instance_name {
-            let default_locale = self.wow.client.locale().to_string();
-            let locale = options.locale.as_deref().unwrap_or(&default_locale);
-            query = query.field(format!("instance.name.{locale}"), value);
-        }
-        self.wow
-            .search("journal-encounter", crate::Namespace::Static, &query)
-            .await
     }
 
     pub async fn expansion(

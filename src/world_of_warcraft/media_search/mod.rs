@@ -12,19 +12,19 @@ impl MediaSearchApi<'_> {
         &self,
         params: &MediaSearchParameters,
     ) -> Result<MediaSearchResponse, BlizzardAPIClientError> {
-        let mut query = super::SearchQuery::new();
-        if let Some(page) = params._page {
-            query = query.page(page);
-        }
-        if let Some(order) = &params.orderby {
-            query = query.order_by(order);
-        }
+        self.search_request(params).fetch(self.wow).await
+    }
+
+    fn search_request(&self, params: &MediaSearchParameters) -> super::search::SearchRequest {
+        let mut query = super::SearchQuery::ordered(params._page, params.orderby.as_deref());
         if let Some(value) = &params.tags {
             query = query.field("tags", value);
         }
-        self.wow
-            .search("media", crate::Namespace::Static, &query)
-            .await
+        super::search::SearchRequest {
+            document: "media",
+            namespace: crate::Namespace::Static,
+            query,
+        }
     }
 }
 

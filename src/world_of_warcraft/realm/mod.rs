@@ -31,19 +31,19 @@ impl RealmApi<'_> {
         &self,
         params: &RealmSearchParameters,
     ) -> Result<RealmSearchResponse, BlizzardAPIClientError> {
-        let mut query = super::SearchQuery::new();
-        if let Some(page) = params._page {
-            query = query.page(page);
-        }
-        if let Some(order) = &params.orderby {
-            query = query.order_by(order);
-        }
+        self.search_request(params).fetch(self.wow).await
+    }
+
+    fn search_request(&self, params: &RealmSearchParameters) -> super::search::SearchRequest {
+        let mut query = super::SearchQuery::ordered(params._page, params.orderby.as_deref());
         if let Some(value) = &params.timezone {
             query = query.field("timezone", value);
         }
-        self.wow
-            .search("realm", crate::Namespace::Dynamic, &query)
-            .await
+        super::search::SearchRequest {
+            document: "realm",
+            namespace: crate::Namespace::Dynamic,
+            query,
+        }
     }
 }
 

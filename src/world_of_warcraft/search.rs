@@ -37,12 +37,63 @@ impl SearchQuery {
     pub fn order_by(self, fields: impl ToString) -> Self {
         self.field("orderby", fields)
     }
+
+    fn replace(mut self, key: &str, value: u32) -> Self {
+        self.0.retain(|(name, _)| name != key);
+        self.field(key, value)
+    }
+
+    /// Set the one-based page, replacing any previous page selection.
     pub fn page(self, page: u32) -> Self {
-        self.field("_page", page)
+        self.replace("_page", page)
     }
     /// Blizzard accepts page sizes from 1 through 1000.
     pub fn page_size(self, size: u32) -> Self {
-        self.field("_pageSize", size)
+        self.replace("_pageSize", size)
+    }
+}
+
+/// The document, namespace and filters shared by both search entry points.
+pub(super) struct SearchRequest {
+    pub document: &'static str,
+    pub namespace: crate::Namespace,
+    pub query: SearchQuery,
+}
+
+impl SearchRequest {
+    pub async fn fetch<T: DeserializeOwned>(self, wow: &WorldOfWarcraftClient) -> crate::Result<T> {
+        wow.search(self.document, self.namespace, &self.query).await
+    }
+}
+
+impl SearchQuery {
+    pub(super) fn ordered(page: Option<u32>, order: Option<&str>) -> Self {
+        let mut query = Self::new();
+        if let Some(page) = page {
+            query = query.page(page);
+        }
+        if let Some(order) = order {
+            query = query.order_by(order);
+        }
+        query
+    }
+
+    pub(super) fn localized(
+        self,
+        field: &str,
+        value: Option<&str>,
+        locale: Option<&str>,
+        default: crate::Locale,
+    ) -> Self {
+        match value {
+            Some(value) => {
+                let locale = locale
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| default.to_string());
+                self.field(format!("{field}.{locale}"), value)
+            }
+            None => self,
+        }
     }
 }
 
@@ -62,5 +113,36 @@ impl WorldOfWarcraftClient {
             .send_with_query(path, namespace, &query.0)
             .await?;
         crate::client::decode_json(response).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SearchQuery;
+
+    #[test]
+    fn pagination_replaces_only_reserved_terms() {
+        let query = SearchQuery::new()
+            .page(1)
+            .field("id", "[1,20]")
+            .field("_page", 2)
+            .page_size(20)
+            .field("id", "[5,15]")
+            .page(3)
+            .page_size(10);
+        let pairs: Vec<_> = query
+            .0
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        assert_eq!(
+            pairs,
+            [
+                ("id", "[1,20]"),
+                ("id", "[5,15]"),
+                ("_page", "3"),
+                ("_pageSize", "10")
+            ]
+        );
     }
 }
