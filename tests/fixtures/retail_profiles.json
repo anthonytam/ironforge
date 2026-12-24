@@ -1,0 +1,75 @@
+{
+  "/profile/user/wow": {
+    "namespace": "profile-us",
+    "body": {
+      "id": 17,
+      "wow_accounts": []
+    }
+  },
+  "/profile/user/wow/collections": {
+    "namespace": "profile-us",
+    "body": {}
+  },
+  "/profile/user/wow/collections/decor": {
+    "namespace": "profile-us",
+    "body": {
+      "decor_collected": []
+    }
+  },
+  "/profile/user/wow/collections/heirlooms": {
+    "namespace": "profile-us",
+    "body": {
+      "heirlooms": []
+    }
+  },
+  "/profile/user/wow/collections/mounts": {
+    "namespace": "profile-us",
+    "body": {
+      "mounts": []
+    }
+  },
+  "/profile/user/wow/collections/pets": {
+    "namespace": "profile-us",
+    "body": {
+      "pets": []
+    }
+  },
+  "/profile/user/wow/collections/toys": {
+    "namespace": "profile-us",
+    "body": {
+      "toys": []
+    }
+  },
+  "/profile/user/wow/collections/transmogs": {
+    "namespace": "profile-us",
+    "body": {
+      "appearance_sets": [],
+      "slots": []
+    }
+  },
+  "/profile/user/wow/protected-character/17-5000000000": {
+    "namespace": "profile-us",
+    "body": {
+      "example": true
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/collections/decor": {
+    "namespace": "profile-us",
+    "body": {
+      "decor_collected": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/collections/transmogs": {
+    "namespace": "profile-us",
+    "body": {
+      "appearance_sets": [],
+      "slots": []
+    }
+  },
+  "/profile/wow/character/sample-realm/hero/house/house-1": {
+    "namespace": "profile-us",
+    "body": {
+      "example": true
+    }
+  }
+}
