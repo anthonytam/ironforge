@@ -46,7 +46,7 @@ pub struct Bracket {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Character {
-    pub key: Key,
+    pub key: Option<Key>,
     pub name: String,
     pub id: u32,
     pub realm: Realm,
@@ -123,7 +123,8 @@ pub use crate::world_of_warcraft::types::common::ResourceReference as Achievemen
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Faction {
     pub name: String,
-    pub id: u32,
+    #[serde(rename = "type")]
+    pub faction_type: String,
 }
 
 pub use crate::world_of_warcraft::types::common::ResourceReference as SpecializationSummary;

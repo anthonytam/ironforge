@@ -2,6 +2,8 @@
 
 ## 0.4.0 (unreleased)
 
+- Model Mythic raid Hall of Fame entries, Keystone leaderboard runs, PvP
+  characters, reward factions and tier details.
 - Decode signed reputation thresholds, classless tech talent trees and unnamed
   Mythic Keystone affixes.
 - Corrected covenant, soulbind, conduit and journal details and supported

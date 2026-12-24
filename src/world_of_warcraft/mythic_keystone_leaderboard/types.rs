@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world_of_warcraft::types::common::{Href, Links, TypeNode};
+use crate::world_of_warcraft::types::common::{Href, LeaderboardFaction, Links};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicKeystoneLeaderboardIndex {
@@ -26,7 +26,7 @@ pub struct MythicKeystoneLeaderboard {
     pub period_end_timestamp: u64,
     pub connected_realm: MythicKeystoneLeaderboardRealm,
     pub leading_groups: Vec<MythicKeystoneGroup>,
-    pub keystone_affixes: Vec<MythicKeystoneAffixReference>,
+    pub keystone_affixes: Vec<LeaderboardAffix>,
     pub map_challenge_mode_id: u32,
     pub name: String,
 }
@@ -39,10 +39,7 @@ pub struct MythicKeystoneLeaderboardMap {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicKeystoneLeaderboardRealm {
-    pub key: Href,
-    pub name: String,
-    pub id: u32,
-    pub slug: String,
+    pub href: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -57,7 +54,7 @@ pub struct MythicKeystoneGroup {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicKeystoneGroupMember {
     pub profile: MythicKeystoneProfile,
-    pub faction: TypeNode,
+    pub faction: LeaderboardFaction,
     pub specialization: MythicKeystoneSpecialization,
 }
 
@@ -71,7 +68,7 @@ pub struct MythicKeystoneProfile {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicKeystoneRealm {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
     pub slug: String,
 }
@@ -79,13 +76,19 @@ pub struct MythicKeystoneRealm {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicKeystoneSpecialization {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MythicKeystoneAffixReference {
     pub key: Href,
-    pub name: String,
+    pub name: Option<String>,
     pub id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct LeaderboardAffix {
+    pub keystone_affix: MythicKeystoneAffixReference,
+    pub starting_level: u32,
 }
