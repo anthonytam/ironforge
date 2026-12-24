@@ -63,6 +63,7 @@ pub mod mythic_keystone_affix;
 pub mod mythic_keystone_dungeon;
 pub mod mythic_keystone_leaderboard;
 pub mod mythic_raid_leaderboard;
+pub mod neighborhood;
 pub mod pet;
 pub mod playable_class;
 pub mod playable_race;

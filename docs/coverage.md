@@ -26,6 +26,7 @@ Browse the [resource modules](../src/world_of_warcraft) for individual methods.
 - Mythic Keystone Dungeon
 - Mythic Keystone Leaderboard
 - Mythic Raid Leaderboard
+- Neighborhood (map index, map detail and neighborhood detail)
 - Pet
 - Playable Class
 - Playable Race
