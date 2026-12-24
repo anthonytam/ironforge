@@ -153,3 +153,49 @@ You can control log verbosity with the `RUST_LOG` environment variable:
 ```
 RUST_LOG=ironforge=debug cargo run
 ```
+
+## WoW account access
+
+Ironforge 0.4.0 supports Battle.net's [authorization code flow](https://community.developer.battle.net/documentation/guides/using-oauth/authorization-code-flow).
+Use a server-side application with a registered HTTPS callback. Keep the application
+secret on the server. Use a trusted callback URI from configuration.
+
+When a signed-in user chooses to connect their account, create a pending request.
+
+```rust
+let pending = client.wow_authorization("https://example.org/battle-net/callback")?;
+let redirect = pending.authorization_url();
+```
+
+Store `pending` in that user's server-side session with a short timeout and
+redirect their browser to `redirect`. At the callback, take the pending request
+out of the same session. Discard it on denial, timeout or missing parameters.
+Pass the decoded callback values to the one-time exchange.
+
+```rust
+let token = pending.exchange(&state, &code).await?;
+let wow = client.world_of_warcraft();
+let account = wow.account(&token);
+let profile = account.summary().await?;
+let mounts = account.mounts().await?;
+```
+
+The exchange checks state and the granted `wow.profile` scope. Keep the token
+private to this user. Avoid logging authorization URLs, callback parameters,
+tokens or account data. To restore a securely stored grant, call
+`UserToken::new` with its secret, actual granted scopes and remaining lifetime.
+Use an absolute expiry in storage so that restoring a token cannot extend it.
+
+On expiry or a 401, discard the token and request consent again. Check access
+and scope on a 403. Account calls never fall back to application credentials.
+Use `wow.account(&token)` for account endpoints. Public link helpers use
+application credentials.
+
+### Optional local verification
+
+The ignored account test reads all nine routes. Use a consenting US account
+with a protected character. In addition to the application variables above,
+supply a short-lived `BLIZZARD_USER_TOKEN` with `wow.profile` and at least a
+minute remaining through your local secret manager. Run
+`cargo test --locked --test live_account -- --ignored`. Keep user tokens out
+of CI and source control. The scheduled public smoke test is independent.

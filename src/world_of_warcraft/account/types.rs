@@ -54,3 +54,84 @@ pub struct AccountRealm {
 pub struct ProtectedCharacter {
     pub fields: Map<String, Value>,
 }
+
+use crate::world_of_warcraft::character_collections::types::{
+    CharacterHeirloom, CharacterMount, CharacterPet, CharacterToy, CollectedDecor, TransmogSlot,
+};
+
+#[derive(Serialize, Deserialize)]
+pub struct CollectionsIndex {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    #[serde(alias = "decors")]
+    pub decor: Option<Href>,
+    pub heirlooms: Option<Href>,
+    pub mounts: Option<Href>,
+    pub pets: Option<Href>,
+    pub toys: Option<Href>,
+    pub transmogs: Option<Href>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct TransmogCollection {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    #[serde(default)]
+    pub appearance_sets: Vec<ResourceReference>,
+    #[serde(default)]
+    pub slots: Vec<TransmogSlot>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct DecorCollection {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    #[serde(default)]
+    pub decor_collected: Vec<CollectedDecor>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct HeirloomCollection {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    #[serde(default)]
+    pub heirlooms: Vec<CharacterHeirloom>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct MountCollection {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    #[serde(default)]
+    pub mounts: Vec<CharacterMount>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct PetCollection {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    #[serde(default)]
+    pub pets: Vec<CharacterPet>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct ToyCollection {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    #[serde(default)]
+    pub toys: Vec<CharacterToy>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
