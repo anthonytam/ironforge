@@ -37,7 +37,7 @@ pub use client::{
 pub use error::{BlizzardAPIClientError as Error, Endpoint, HttpError, TransportError};
 pub use locale::Locale;
 pub use region::Region;
-pub use world_of_warcraft::{SearchQuery, WorldOfWarcraftClient};
+pub use world_of_warcraft::{SearchPaginator, SearchQuery, WorldOfWarcraftClient};
 
 /// The result returned by Ironforge endpoints.
 pub type Result<T> = std::result::Result<T, Error>;

@@ -24,7 +24,7 @@ macro_rules! resource {
 
 pub mod search;
 pub mod types;
-pub use search::SearchQuery;
+pub use search::{SearchPaginator, SearchQuery};
 
 pub mod achievements;
 pub mod auction_house;
