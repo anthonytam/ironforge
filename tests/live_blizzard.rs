@@ -1,4 +1,4 @@
-//! Small, credentialed smoke test for CI. Avoid player-specific data and large auction snapshots.
+//! Public live suite for scheduled and manual checks. Large snapshots and user grants run separately.
 mod catalog;
 mod retail;
 mod support;
