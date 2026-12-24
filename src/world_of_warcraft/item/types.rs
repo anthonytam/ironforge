@@ -68,7 +68,8 @@ pub struct ItemAppearance {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PreviewItem {
     pub item: ItemReference,
-    pub context: u32,
+    pub context: Option<u32>,
+    #[serde(default)]
     pub bonus_list: Vec<u32>,
     pub quality: TypeNode,
     pub name: String,
@@ -79,10 +80,12 @@ pub struct PreviewItem {
     pub binding: Option<TypeNode>,
     pub unique_equipped: Option<String>,
     pub weapon: Option<Weapon>,
+    #[serde(default)]
     pub stats: Vec<ItemStat>,
+    #[serde(default)]
     pub spells: Vec<ItemSpell>,
-    pub requirements: ItemRequirements,
-    pub level: ItemLevel,
+    pub requirements: Option<ItemRequirements>,
+    pub level: Option<ItemLevel>,
     pub durability: Option<ItemDurability>,
 }
 

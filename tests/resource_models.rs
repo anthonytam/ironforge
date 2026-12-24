@@ -169,3 +169,34 @@ fn spell_search_uses_per_result_links_without_a_page_link() {
     assert_eq!(hit.data.media.id, 21);
     assert_eq!(hit.data.name.as_ref().unwrap()["en_US"], "Example");
 }
+
+#[test]
+fn item_previews_accept_sparse_data_and_require_identity() {
+    use ironforge::world_of_warcraft::item::types::PreviewItem;
+    let reference = json!({"id":1,"name":"Example","key":{"href":"https://example.invalid"}});
+    let kind = json!({"type":"EXAMPLE","name":"Example"});
+    let mut preview = json!({
+        "name":"Example","item":reference,"media":reference,"quality":kind,
+        "item_class":reference,"item_subclass":reference,"inventory_type":kind
+    });
+    let item: PreviewItem = from_value(preview.clone()).unwrap();
+    assert!(item.stats.is_empty() && item.spells.is_empty() && item.bonus_list.is_empty());
+    assert!(item.context.is_none() && item.level.is_none() && item.requirements.is_none());
+    preview["item"].as_object_mut().unwrap().remove("id");
+    assert!(from_value::<PreviewItem>(preview).is_err());
+}
+
+#[test]
+fn stat_displays_preserve_fractional_alpha_and_heirloom_text() {
+    use ironforge::world_of_warcraft::{
+        heirloom::types::HeirloomStatDisplay, item::types::ItemStatDisplay,
+    };
+    for alpha in [json!(1), json!(1.0), json!(0.5)] {
+        let display = json!({"display_string":"+1","color":{"r":1,"g":2,"b":3,"a":alpha}});
+        let item: ItemStatDisplay = from_value(display.clone()).unwrap();
+        let heirloom: HeirloomStatDisplay = from_value(display).unwrap();
+        assert_eq!(item.color.a, alpha.as_f64().unwrap());
+        assert_eq!(heirloom.color.a, item.color.a);
+        assert_eq!(heirloom.display_string, "+1");
+    }
+}
