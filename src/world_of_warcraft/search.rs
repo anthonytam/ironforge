@@ -2,6 +2,9 @@
 use super::{BlizzardAPIClientError, WorldOfWarcraftClient};
 use serde::de::DeserializeOwned;
 
+mod paginator;
+pub use paginator::SearchPaginator;
+
 /// Ordered, unencoded search terms. Multiple fields are ANDed. Use dotted
 /// names for nested or localized fields, `||` for OR and brackets or
 /// parentheses for numeric ranges. Media filters such as `_tag` are fields too.
@@ -38,18 +41,20 @@ impl SearchQuery {
         self.field("orderby", fields)
     }
 
-    fn replace(mut self, key: &str, value: u32) -> Self {
+    fn replace(&mut self, key: &str, value: u32) {
         self.0.retain(|(name, _)| name != key);
-        self.field(key, value)
+        self.0.push((key.into(), value.to_string()));
     }
 
     /// Set the one-based page, replacing any previous page selection.
-    pub fn page(self, page: u32) -> Self {
-        self.replace("_page", page)
+    pub fn page(mut self, page: u32) -> Self {
+        self.replace("_page", page);
+        self
     }
     /// Blizzard accepts page sizes from 1 through 1000.
-    pub fn page_size(self, size: u32) -> Self {
-        self.replace("_pageSize", size)
+    pub fn page_size(mut self, size: u32) -> Self {
+        self.replace("_pageSize", size);
+        self
     }
 }
 
