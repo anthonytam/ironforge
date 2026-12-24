@@ -110,9 +110,8 @@ cargo test --locked --test live_blizzard -- --ignored retail_game_data
 The full check follows one representative result per index when available.
 Known historical combinations and endpoints without a discovery route use
 fixed samples. It never walks entire indexes. Each search requests one page
-of at most three hits. The separate smoke test checks pagination and filters. Realm pagination checks two pages
-of three entries with a timezone filter and ascending IDs. Keep live searches
-bounded and avoid hardcoded result IDs. The test reads the process environment
+of at most three hits. The smoke test separately checks pagination with a
+timezone filter and ascending IDs. Keep searches bounded. The test reads the process environment
 only. A missing credential or failed API call fails the test.
 
 The separate resource tests in the library also support a local, ignored `.env`.
@@ -120,6 +119,35 @@ Run one explicitly, for example
 `cargo test --locked --lib test_item_functions -- --ignored`.
 Some of these tests depend on particular player or guild records or download
 large auction snapshots. They are excluded from the CI smoke test.
+
+### Public Profile checks
+
+Run 34 public Profile routes with application credentials. The numbered house
+lookup is opt-in and runs only when you set `BLIZZARD_TEST_HOUSE`.
+
+```sh
+cargo test --locked --test live_blizzard -- --ignored public_profiles --nocapture
+```
+
+The US check discovers a hunter from the current PvP leaderboards. It
+examines at most three characters for guild membership, then follows the
+guild reference and a Keystone season from the character's history. No
+profile payloads or character names are written to test logs.
+
+Use these optional environment variables when a specific record is needed.
+
+| Variable | Value |
+|---|---|
+| `BLIZZARD_TEST_CHARACTER` | US hunter as `realm-slug/character-name` with Keystone history |
+| `BLIZZARD_TEST_GUILD` | US guild as `realm-slug/guild-slug` |
+| `BLIZZARD_TEST_HOUSE` | House number for a known owner, omitted by default |
+| `BLIZZARD_TEST_BRACKET` | PvP bracket, default `3v3` |
+| `BLIZZARD_STRICT_PROFILES` | Set to require all sampled documents |
+
+Discovery can encounter a character without bracket participation or soulbinds. The report distinguishes these 404s from successful decodes.
+Explicit targets require success. Schema errors and unexpected statuses
+always fail. Use the separate [account test](examples/README.md#optional-local-verification)
+with a consenting user's grant for the nine private endpoints.
 
 ### GitHub Actions
 
