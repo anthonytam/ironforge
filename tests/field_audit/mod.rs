@@ -2,6 +2,9 @@
 //! discovery, assertions and request budget. Never persist response bodies.
 #[path = "../retail/auctions.rs"]
 mod auctions;
+#[cfg(any(feature = "wow-classic", feature = "wow-forever"))]
+#[path = "../editions/auctions.rs"]
+mod editions;
 #[path = "../retail/mod.rs"]
 mod retail;
 #[path = "../support/mod.rs"]

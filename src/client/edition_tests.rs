@@ -131,3 +131,119 @@ async fn forever_uses_rulesets_and_house_scoped_commodities() {
     let commodities = api.commodities(ruleset.id, id).await.unwrap();
     assert_eq!(commodities.auctions[0].unit_price, Some(5000000000));
 }
+
+#[cfg(feature = "wow-classic")]
+#[tokio::test]
+async fn a_missing_classic_market_is_not_an_empty_snapshot() {
+    let (server, client) = setup(1).await;
+    let ns = "dynamic-classic1x-us";
+    for endpoint in [
+        "/data/wow/connected-realm/42/auctions/index",
+        "/data/wow/connected-realm/42/auctions/2",
+    ] {
+        request(endpoint, ns)
+            .respond_with(ResponseTemplate::new(404))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    serve(
+        &server,
+        ns,
+        "/data/wow/connected-realm/42/auctions/7",
+        json!({"id":7,
+        "connected_realm":{"href":"https://example.invalid/realm"}}),
+    )
+    .await;
+    let wow = client.world_of_warcraft_classic_era();
+    let api = wow.auction_house();
+    assert!(matches!(
+        api.index(42).await,
+        Err(crate::Error::EndpointNotFoundError(_))
+    ));
+    assert!(matches!(
+        api.auctions(42, 2).await,
+        Err(crate::Error::EndpointNotFoundError(_))
+    ));
+    assert!(api.auctions(42, 7).await.unwrap().auctions.is_empty());
+}
+
+#[cfg(feature = "wow-forever")]
+#[tokio::test]
+async fn forever_handles_empty_markets_and_rejects_malformed_listings() {
+    let (server, client) = setup(1).await;
+    let ns = "dynamic-forever-us";
+    let link = json!({"href":"https://example.invalid/ref"});
+    serve(
+        &server,
+        ns,
+        "/data/wow/ruleset/1/auctions/5",
+        json!({"id":5,"ruleset":link,"commodities":link}),
+    )
+    .await;
+    serve(
+        &server,
+        ns,
+        "/data/wow/ruleset/1/auctions/5/commodities",
+        json!({}),
+    )
+    .await;
+    serve(
+        &server,
+        ns,
+        "/data/wow/ruleset/1/auctions/6/commodities",
+        json!({"auctions":[{"id":42}]}),
+    )
+    .await;
+    let wow = client.world_of_warcraft_forever();
+    let api = wow.auction_house();
+    assert!(api.auctions(1, 5).await.unwrap().auctions.is_empty());
+    assert!(api.commodities(1, 5).await.unwrap().auctions.is_empty());
+    assert!(matches!(
+        api.commodities(1, 6).await,
+        Err(crate::Error::DeserializationError(_))
+    ));
+}
+
+#[cfg(all(
+    feature = "wow-retail",
+    feature = "wow-classic",
+    feature = "wow-forever"
+))]
+#[tokio::test]
+async fn editions_share_a_token_without_leaking_namespaces() {
+    let (server, client) = setup(1).await;
+    serve(
+        &server,
+        "dynamic-us",
+        "/data/wow/connected-realm/index",
+        json!({"connected_realms":[]}),
+    )
+    .await;
+    serve(
+        &server,
+        "dynamic-classic-us",
+        "/data/wow/connected-realm/index",
+        json!({"connected_realms":[]}),
+    )
+    .await;
+    serve(
+        &server,
+        "dynamic-forever-us",
+        "/data/wow/ruleset/index",
+        json!({"rulesets":[]}),
+    )
+    .await;
+    let retail = client.world_of_warcraft();
+    let classic = client.world_of_warcraft_classic();
+    let forever = client.world_of_warcraft_forever();
+    let (a, b, c) = (
+        retail.connected_realms(),
+        classic.connected_realms(),
+        forever.rulesets(),
+    );
+    let (retail, classic, forever) = tokio::join!(a.index(), b.index(), c.index());
+    retail.unwrap();
+    classic.unwrap();
+    forever.unwrap();
+}
