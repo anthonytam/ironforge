@@ -29,6 +29,7 @@ pub mod locale;
 pub mod namespace;
 pub mod region;
 pub mod world_of_warcraft;
+pub mod wow_common;
 pub use namespace::Namespace;
 
 pub use client::{

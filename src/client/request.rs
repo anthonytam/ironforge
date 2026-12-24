@@ -1,6 +1,6 @@
 use super::{BlizzardAPIClient, BlizzardAPIClientError, Region};
 use crate::error::{Endpoint, HttpError};
-use crate::world_of_warcraft::types::common::Href;
+use crate::types::Href;
 use reqwest::Response;
 use serde::Deserialize;
 use tracing::{debug, instrument, warn};

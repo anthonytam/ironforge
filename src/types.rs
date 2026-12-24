@@ -8,3 +8,14 @@ pub struct BlizzardAccessTokenResponse {
     pub sub: String,
     pub scope: Option<String>,
 }
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct Links {
+    #[serde(rename = "self")]
+    pub self_link: Href,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct Href {
+    pub href: String,
+}

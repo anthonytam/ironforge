@@ -1,15 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct Links {
-    #[serde(rename = "self")]
-    pub self_link: Href,
-}
-
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct Href {
-    pub href: String,
-}
+pub use crate::types::{Href, Links};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Color {

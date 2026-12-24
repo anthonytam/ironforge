@@ -1,6 +1,6 @@
 //! Typed JSON responses for callers that need HTTP metadata.
 use super::BlizzardAPIClient;
-use crate::world_of_warcraft::types::common::Href;
+use crate::types::Href;
 use serde::de::DeserializeOwned;
 
 /// A successful JSON response with the HTTP status and original headers.
