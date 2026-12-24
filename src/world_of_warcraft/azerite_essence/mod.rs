@@ -53,19 +53,22 @@ impl AzeriteEssenceApi<'_> {
         &self,
         params: &AzeriteEssenceSearchParameters,
     ) -> Result<AzeriteEssenceSearchResponse, BlizzardAPIClientError> {
-        let mut query = super::SearchQuery::new();
-        if let Some(page) = params._page {
-            query = query.page(page);
-        }
-        if let Some(order) = &params.orderby {
-            query = query.order_by(order);
-        }
+        self.search_request(params).fetch(self.wow).await
+    }
+
+    fn search_request(
+        &self,
+        params: &AzeriteEssenceSearchParameters,
+    ) -> super::search::SearchRequest {
+        let mut query = super::SearchQuery::ordered(params._page, params.orderby.as_deref());
         if let Some(value) = &params.allowed_specializations_id {
             query = query.field("allowed_specializations.id", value);
         }
-        self.wow
-            .search("azerite-essence", crate::Namespace::Static, &query)
-            .await
+        super::search::SearchRequest {
+            document: "azerite-essence",
+            namespace: crate::Namespace::Static,
+            query,
+        }
     }
 }
 

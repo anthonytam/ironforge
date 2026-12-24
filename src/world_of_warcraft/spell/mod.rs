@@ -34,21 +34,21 @@ impl SpellApi<'_> {
         &self,
         params: &SpellSearchParameters,
     ) -> Result<SpellSearchResponse, BlizzardAPIClientError> {
-        let mut query = super::SearchQuery::new();
-        if let Some(page) = params._page {
-            query = query.page(page);
+        self.search_request(params).fetch(self.wow).await
+    }
+
+    fn search_request(&self, params: &SpellSearchParameters) -> super::search::SearchRequest {
+        let query = super::SearchQuery::ordered(params._page, params.orderby.as_deref()).localized(
+            "name",
+            params.name.as_deref(),
+            params.locale.as_deref(),
+            self.wow.client.locale(),
+        );
+        super::search::SearchRequest {
+            document: "spell",
+            namespace: crate::Namespace::Static,
+            query,
         }
-        if let Some(order) = &params.orderby {
-            query = query.order_by(order);
-        }
-        if let Some(value) = &params.name {
-            let default_locale = self.wow.client.locale().to_string();
-            let locale = params.locale.as_deref().unwrap_or(&default_locale);
-            query = query.field(format!("name.{locale}"), value);
-        }
-        self.wow
-            .search("spell", crate::Namespace::Static, &query)
-            .await
     }
 }
 
