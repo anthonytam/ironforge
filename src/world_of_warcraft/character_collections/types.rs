@@ -202,3 +202,16 @@ pub struct AppearanceReference {
     pub key: Href,
     pub id: u32,
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CharacterDecorCollectionSummaryResponse {
+    #[serde(rename = "_links")]
+    pub links: Links,
+    pub decor_collected: Vec<CollectedDecor>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CollectedDecor {
+    pub decor: ResourceReference,
+    pub quantity: u32,
+}

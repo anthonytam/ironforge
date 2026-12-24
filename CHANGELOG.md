@@ -2,6 +2,7 @@
 
 ## 0.4.0 (unreleased)
 
+- Added character decor collections and numbered house lookups.
 - Added neighborhood maps and lookup by map and neighborhood ID.
 - Added housing decor, fixture, fixture hook and room catalogs with paginated search.
 - Added item appearance detail, set and slot discovery, search and pagination.

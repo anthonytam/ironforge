@@ -99,6 +99,21 @@ impl CharacterCollectionsApi<'_> {
             )
             .await
     }
+
+    /// List the character's collected housing decor and quantities.
+    pub async fn decor_collection_summary(
+        &self,
+        realm_slug: &str,
+        character_name: &str,
+    ) -> crate::Result<types::CharacterDecorCollectionSummaryResponse> {
+        self.wow
+            .client
+            .request_and_deserialize(
+                format!("/profile/wow/character/{realm_slug}/{character_name}/collections/decor"),
+                crate::Namespace::Profile,
+            )
+            .await
+    }
 }
 
 // Remove this compatibility impl in v1.0.0.

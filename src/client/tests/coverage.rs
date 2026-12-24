@@ -262,3 +262,45 @@ async fn neighborhoods_are_scoped_to_dynamic_maps() {
     assert_eq!(village.neighborhood_map.id, 2);
     assert_eq!(village.neighborhood_name, "Village");
 }
+
+#[tokio::test]
+async fn character_housing_preserves_quantities_house_fields_and_missing_house_errors() {
+    let (server, wow) = setup().await;
+    let prefix = "/profile/wow/character/realm/hero";
+    respond(
+        &server,
+        &format!("{prefix}/collections/decor"),
+        "profile-us",
+        json!({"decor_collected":[{"decor":reference(8),"quantity":3}]}),
+    )
+    .await;
+    respond(
+        &server,
+        &format!("{prefix}/house/house-1"),
+        "profile-us",
+        json!({"example":{"nested":[1,2]}}),
+    )
+    .await;
+    get(&format!("{prefix}/house/house-2"))
+        .and(header("Battlenet-Namespace", "profile-us"))
+        .respond_with(ResponseTemplate::new(404))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let collection = wow
+        .character_collections()
+        .decor_collection_summary("realm", "hero")
+        .await
+        .unwrap();
+    assert_eq!(collection.decor_collected[0].decor.id, 8);
+    assert_eq!(collection.decor_collected[0].quantity, 3);
+    let houses = wow.character_houses();
+    let house = houses.summary("realm", "hero", 1).await.unwrap();
+    assert_eq!(house.fields["example"]["nested"], json!([1, 2]));
+    assert!(house.fields["_links"]["self"]["href"].is_string());
+    assert!(matches!(
+        houses.summary("realm", "hero", 2).await,
+        Err(crate::Error::EndpointNotFoundError(_))
+    ));
+}
