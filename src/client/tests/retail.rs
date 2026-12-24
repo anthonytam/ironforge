@@ -149,3 +149,55 @@ async fn keystone_resources_use_dynamic_data_and_accept_active_seasons() {
     let past = api.mythic_keystone_season(2).await.unwrap();
     assert_eq!(past.end_timestamp, Some(3));
 }
+
+#[tokio::test]
+async fn talent_routes_preserve_sparse_nodes_and_hero_choices() {
+    let (server, wow) = setup().await;
+    let key = json!({"href":"https://example.invalid"});
+    let tree = json!({"key":key,"name":"Example"});
+    let entry = json!({"key":key,"name":"Example","id":1});
+    let node = json!({"id":3,"display_col":1,"display_row":2,"raw_position_x":1.5,
+        "raw_position_y":2.5,"node_type":{"id":2,"type":"CHOICE"}});
+    let mut hero_node = node.clone();
+    hero_node["ranks"] = json!([{"rank":1,"choice_of_tooltips":[{
+        "talent":entry,"spell_tooltip":{"spell":entry,"cast_time":"Instant","description":null}
+    }]}]);
+    respond(
+        &server,
+        "/data/wow/talent-tree/index",
+        "static-us",
+        json!({
+            "class_talent_trees":[tree],"spec_talent_trees":[tree],"hero_talent_trees":[entry]
+        }),
+    )
+    .await;
+    respond(
+        &server,
+        "/data/wow/talent-tree/7",
+        "static-us",
+        json!({
+            "id":7,"spec_talent_trees":[tree],"talent_nodes":[node]
+        }),
+    )
+    .await;
+    respond(&server,"/data/wow/talent-tree/7/playable-specialization/1","static-us",json!({
+        "id":7,"name":"Example","media":{"key":key},"playable_class":entry,
+        "playable_specialization":entry,"class_talent_nodes":[],"spec_talent_nodes":[node],
+        "restriction_lines":[{"required_points":4,"restricted_row":1.5,"is_for_class":true}],
+        "hero_talent_trees":[{"name":"Hero","id":1,"media":{"key":key,"id":1},
+            "hero_talent_nodes":[hero_node],"playable_class":entry,"playable_specializations":[entry]}]
+    })).await;
+    let api = wow.talents();
+    let index = api.tree_index().await.unwrap();
+    assert_eq!(index.spec_talent_trees[0].id, None);
+    assert_eq!(index.hero_talent_trees[0].id, 1);
+    let nodes = api.tree_nodes(7).await.unwrap();
+    assert!(nodes.talent_nodes[0].ranks.is_empty());
+    let tree = api.tree(7, 1).await.unwrap();
+    assert_eq!(tree.media.key.href, key["href"]);
+    assert_eq!(tree.restriction_lines[0].restricted_row, 1.5);
+    let rank = &tree.hero_talent_trees[0].hero_talent_nodes[0].ranks[0];
+    let choice = &rank.choice_of_tooltips.as_ref().unwrap()[0];
+    assert_eq!(choice.talent.id, 1);
+    assert!(choice.spell_tooltip.description.is_none());
+}

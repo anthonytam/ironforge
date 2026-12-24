@@ -15,6 +15,12 @@ separate guaranteed `items` from `choice_of`, with optional quantities and requi
 Mythic Keystone dungeon zones expose a `slug`. Their name and ID, dungeon
 media and season end timestamps are optional. Dungeon details expose `is_tracked`.
 
+Talent tree references may omit IDs. Read tree detail URLs through
+`links.self_link.href` and media URLs through `media.key.href`. Restriction rows
+use `f64`. Spell tooltip descriptions can be absent, and nodes without ranks
+decode with empty lists. Tree and rank models now include hero trees,
+choice tooltips and default points where applicable.
+
 ## Search responses in 0.4.0
 
 All eight typed searches return resource-specific aliases for
