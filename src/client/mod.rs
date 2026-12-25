@@ -8,7 +8,7 @@ mod request;
 #[cfg(feature = "wow-retail")]
 pub(crate) use request::decode_json;
 mod response;
-pub use response::ApiResponse;
+pub use response::{ApiResponse, ConditionalResponse, Validators};
 mod retry;
 pub use retry::RetryPolicy;
 #[cfg(test)]
@@ -91,14 +91,9 @@ impl BlizzardAPIClient {
     }
 }
 
+#[cfg(test)]
+mod conditional_tests;
 #[cfg(all(test, any(feature = "wow-classic", feature = "wow-forever")))]
 mod edition_tests;
-#[cfg(all(
-    test,
-    any(
-        feature = "wow-retail",
-        feature = "wow-classic",
-        feature = "wow-forever"
-    )
-))]
+#[cfg(test)]
 mod fixtures;

@@ -1,4 +1,4 @@
-use super::{BlizzardAPIClient, BlizzardAPIClientError, Region};
+use super::{BlizzardAPIClient, BlizzardAPIClientError, Region, Validators};
 use crate::error::{Endpoint, HttpError};
 use crate::types::Href;
 use reqwest::Response;
@@ -159,13 +159,39 @@ impl BlizzardAPIClient {
     }
 
     pub(crate) async fn send_href(&self, href: Href) -> Result<Response, BlizzardAPIClientError> {
+        self.send_href_with_validators(href, &Validators::default())
+            .await
+    }
+
+    pub(super) async fn send_href_with_validators(
+        &self,
+        href: Href,
+        validators: &Validators,
+    ) -> crate::Result<Response> {
         let url = self.validated_href(&href)?;
         let endpoint = Endpoint::Link(url.path().to_owned());
-        checked(
-            self.send_attempts(self.reqwest_client.get(url), None)
-                .await?,
-            endpoint,
-        )
+        self.send_validated_get(self.reqwest_client.get(url), endpoint, validators)
+            .await
+    }
+
+    async fn send_validated_get(
+        &self,
+        request: reqwest::RequestBuilder,
+        endpoint: Endpoint,
+        validators: &Validators,
+    ) -> crate::Result<Response> {
+        let request = validators.apply(request)?;
+        let result = self.send_attempts(request, None).await?;
+        // Only an actual conditional GET can succeed without a response body.
+        match result {
+            Ok(response)
+                if !validators.is_empty()
+                    && response.status() == reqwest::StatusCode::NOT_MODIFIED =>
+            {
+                Ok(response)
+            }
+            other => checked(other, endpoint),
+        }
     }
 
     // Validate before spending quota, fetching credentials or sending a request.

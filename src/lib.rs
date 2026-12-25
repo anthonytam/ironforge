@@ -53,8 +53,8 @@ pub mod wow_common;
 pub use namespace::Namespace;
 
 pub use client::{
-    ApiResponse, BlizzardAPIClient, BlizzardAPIClientBuilder, PendingAuthorization, RateLimiter,
-    RetryPolicy, UserToken,
+    ApiResponse, BlizzardAPIClient, BlizzardAPIClientBuilder, ConditionalResponse,
+    PendingAuthorization, RateLimiter, RetryPolicy, UserToken, Validators,
 };
 pub use error::{BlizzardAPIClientError as Error, Endpoint, HttpError, TransportError};
 pub use locale::Locale;
