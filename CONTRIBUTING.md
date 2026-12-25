@@ -246,3 +246,26 @@ credentials and run `cargo test --locked --test live_auctions -- --ignored`.
 The connected realm defaults to US ID 11. Set `BLIZZARD_CONNECTED_REALM_ID`
 to choose another. The test releases the realm snapshot before downloading
 regional commodities.
+
+### Classic and Forever auction checks
+
+Enable all WoW editions to run the manual US probes. These use the application
+credentials and request budget above. The tests select the first available
+connected realm or ruleset and house. They make at most 13 GETs in total
+and release each large snapshot before requesting the next.
+
+```sh
+cargo test --locked --features wow --test live_auctions -- --ignored editions:: --nocapture --test-threads=1
+```
+
+To audit the same requests for ignored fields, use the following command
+instead. Supply an empty directory for each run. The reports contain field
+paths, types and counts. Keep the test output local.
+
+```sh
+IRONFORGE_FIELD_AUDIT_DIR="$(mktemp -d)" cargo test --locked --features wow --lib -- --ignored field_audit::editions:: --nocapture --test-threads=1
+```
+
+A Classic market returning HTTP 404 is reported as unavailable. Its response
+schema remains unverified. Other failures, including missing discovery data,
+fail the test. Forever checks require successful responses throughout.

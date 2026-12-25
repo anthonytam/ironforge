@@ -14,6 +14,10 @@ static LIMITER: LazyLock<RateLimiter> = LazyLock::new(RateLimiter::default);
 static BUDGET: Mutex<Budget> = Mutex::const_new(Budget::new(240));
 
 pub fn client(region: Region, locale: Locale) -> WorldOfWarcraftClient {
+    application(region, locale).world_of_warcraft()
+}
+
+pub fn application(region: Region, locale: Locale) -> BlizzardAPIClient {
     let required = |name| {
         env::var(name)
             .ok()
@@ -29,7 +33,6 @@ pub fn client(region: Region, locale: Locale) -> WorldOfWarcraftClient {
         .timeout(Duration::from_secs(60))
         .build()
         .unwrap_or_else(|_| panic!("Live client setup failed"))
-        .world_of_warcraft()
 }
 
 pub struct Budget {
