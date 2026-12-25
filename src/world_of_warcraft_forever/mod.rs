@@ -27,6 +27,8 @@ impl WorldOfWarcraftForeverClient {
     }
 }
 
+const DYNAMIC_NAMESPACE: &str = "dynamic-forever";
+
 pub mod auction_house;
 pub mod ruleset;
 
@@ -34,7 +36,7 @@ impl WorldOfWarcraftForeverClient {
     async fn dynamic<T: serde::de::DeserializeOwned>(&self, path: String) -> crate::Result<T> {
         use crate::client::ApiRequestHelper;
         self.client
-            .request_and_deserialize(path, "dynamic-forever")
+            .request_and_deserialize(path, DYNAMIC_NAMESPACE)
             .await
     }
 }

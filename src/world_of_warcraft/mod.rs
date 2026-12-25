@@ -104,6 +104,10 @@ impl WorldOfWarcraftClient {
     /// Request a Blizzard link and parse the Last-Modified header.
     /// This sends a GET even when the resource has not changed.
     #[instrument(skip_all)]
+    #[deprecated(
+        since = "0.5.0",
+        note = "Use get_href_with_metadata or get_href_if_modified on BlizzardAPIClient. This method will be removed in v1.0.0."
+    )]
     pub async fn get_last_update(
         &self,
         href: Href,

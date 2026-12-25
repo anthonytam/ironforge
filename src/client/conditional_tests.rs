@@ -125,3 +125,96 @@ async fn unexpected_304_is_an_error_without_conditions() {
         .unwrap_err();
     assert_eq!(error.http().unwrap().status, 304);
 }
+
+#[cfg(any(
+    feature = "wow-retail",
+    feature = "wow-classic",
+    feature = "wow-forever"
+))]
+#[tokio::test]
+async fn auction_methods_preserve_routes_and_scopes() {
+    let (server, client) = setup(1).await;
+    let validators = Validators {
+        etag: Some(TAG.into()),
+        last_modified: None,
+    };
+    macro_rules! unchanged {
+        ($request:expr,$ns:literal,$path:literal) => {{
+            Mock::given(method("GET"))
+                .and(path($path))
+                .and(header("Authorization", "Bearer fixture-token"))
+                .and(header("Battlenet-Namespace", $ns))
+                .and(query_param("locale", "en_US"))
+                .and(header("If-None-Match", TAG))
+                .respond_with(ResponseTemplate::new(304))
+                .expect(1)
+                .mount(&server)
+                .await;
+            assert!(matches!(
+                $request.await.unwrap(),
+                ConditionalResponse::NotModified
+            ));
+        }};
+    }
+    #[cfg(feature = "wow-retail")]
+    {
+        let wow = client.world_of_warcraft();
+        let ah = wow.auction_house();
+        unchanged!(
+            ah.auctions_if_modified(42, &validators),
+            "dynamic-us",
+            "/data/wow/connected-realm/42/auctions"
+        );
+        unchanged!(
+            ah.commodities_if_modified(&validators),
+            "dynamic-us",
+            "/data/wow/auctions/commodities"
+        );
+    }
+    #[cfg(feature = "wow-classic")]
+    {
+        let wow = client.world_of_warcraft_classic();
+        let ah = wow.auction_house();
+        unchanged!(
+            ah.index_if_modified(42, &validators),
+            "dynamic-classic-us",
+            "/data/wow/connected-realm/42/auctions/index"
+        );
+        unchanged!(
+            ah.auctions_if_modified(42, 2, &validators),
+            "dynamic-classic-us",
+            "/data/wow/connected-realm/42/auctions/2"
+        );
+        let era = client.world_of_warcraft_classic_era();
+        unchanged!(
+            era.auction_house().auctions_if_modified(42, 2, &validators),
+            "dynamic-classic1x-us",
+            "/data/wow/connected-realm/42/auctions/2"
+        );
+        unchanged!(
+            era.auction_house().index_if_modified(42, &validators),
+            "dynamic-classic1x-us",
+            "/data/wow/connected-realm/42/auctions/index"
+        );
+    }
+    #[cfg(feature = "wow-forever")]
+    {
+        let wow = client.world_of_warcraft_forever();
+        let ah = wow.auction_house();
+        unchanged!(
+            ah.index_if_modified(3, &validators),
+            "dynamic-forever-us",
+            "/data/wow/ruleset/3/auctions/index"
+        );
+        unchanged!(
+            ah.auctions_if_modified(3, 110, &validators),
+            "dynamic-forever-us",
+            "/data/wow/ruleset/3/auctions/110"
+        );
+        unchanged!(
+            ah.commodities_if_modified(3, 110, &validators),
+            "dynamic-forever-us",
+            "/data/wow/ruleset/3/auctions/110/commodities"
+        );
+    }
+}

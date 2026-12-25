@@ -164,3 +164,31 @@ impl BlizzardAPIClient {
         decode(self.send_href(href).await?).await
     }
 }
+
+#[cfg(any(
+    feature = "wow-retail",
+    feature = "wow-classic",
+    feature = "wow-forever"
+))]
+impl BlizzardAPIClient {
+    pub(crate) async fn api_with_metadata<T: DeserializeOwned>(
+        &self,
+        path: String,
+        namespace: impl AsRef<str>,
+    ) -> crate::Result<ApiResponse<T>> {
+        decode(self.send_with_query(path, namespace, &[]).await?).await
+    }
+
+    pub(crate) async fn api_if_modified<T: DeserializeOwned>(
+        &self,
+        path: String,
+        namespace: impl AsRef<str>,
+        validators: &Validators,
+    ) -> crate::Result<ConditionalResponse<T>> {
+        conditional(
+            self.send_authenticated(path, namespace, &[], None, validators)
+                .await?,
+        )
+        .await
+    }
+}
