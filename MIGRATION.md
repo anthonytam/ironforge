@@ -1,5 +1,17 @@
 # Migrating Ironforge
 
+## Upgrading from 0.4.0 to 0.5.0
+
+Update `ironforge-bnet` to `"0.5.0"`. Retail stays enabled by default and its
+auction and realm types keep their original import paths. If your manifest
+uses `default-features = false`, enable `wow-retail` explicitly to keep retail
+methods. Choose `wow-classic` for both Classic variants and `wow-forever` for
+Forever. Use `wow` for all editions.
+
+The new clients share the application credentials and quota of the original
+`BlizzardAPIClient`. Classic and Forever require a house ID for listings.
+Only retail has region-wide commodities. See the [auction example](examples/README.md#classic-and-forever-auctions).
+
 ## Upgrading from 0.3.1 to 0.4.0
 
 Update the package in `Cargo.toml` and keep your existing `use ironforge::...` imports.

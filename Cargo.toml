@@ -1,6 +1,6 @@
 [package]
 name = "ironforge-bnet"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Async Rust client for Blizzard’s Battle.net APIs, including World of Warcraft game data and profiles"
@@ -57,6 +57,10 @@ url = "2.5"
 serde_ignored = "0.1.14"
 tokio = { version = "1.46.1", features = ["macros", "rt-multi-thread"] }
 wiremock = "0.6"
+
+[[example]]
+name = "auction_houses"
+required-features = ["wow-classic", "wow-forever"]
 
 [[example]]
 name = "basic_usage"

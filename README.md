@@ -2,7 +2,8 @@
 
 Ironforge is an async Rust client for the [World of Warcraft APIs](https://develop.battle.net/documentation/world-of-warcraft) on Battle.net.
 Use it to look up items, read auction listings, or fetch character and guild
-profiles for retail World of Warcraft. Ironforge returns typed Rust values and
+profiles in retail WoW. Optional features add Classic, Classic Era and Forever
+auction houses. Ironforge returns typed Rust values and
 handles application token renewal and rate limiting.
 
 ## Installation
@@ -11,7 +12,7 @@ Install [`ironforge-bnet`](https://crates.io/crates/ironforge-bnet) and import i
 The example uses Tokio. Add both under `[dependencies]` in your `Cargo.toml`.
 
 ```toml
-ironforge-bnet = "0.4.0"
+ironforge-bnet = "0.5.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -49,6 +50,30 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 Reuse the same client for other resources. For example, call
 `wow.items().get(19019).await?` to look up an item or
 `wow.achievements().index().await?` to list achievements.
+
+## Classic and Forever auctions
+
+Retail is enabled by default. Use the following dependency to access all WoW
+editions from the same client.
+
+```toml
+ironforge-bnet = { version = "0.5.0", features = ["wow"] }
+```
+
+For a smaller build, set `default-features = false` and select
+`wow-classic` (progression and Era), `wow-forever`, or both.
+
+| Client method | Auction house discovery |
+| --- | --- |
+| `world_of_warcraft_classic()` | Connected realm ID |
+| `world_of_warcraft_classic_era()` | Connected realm ID |
+| `world_of_warcraft_forever()` | Ruleset ID |
+
+Use `auction_house().index(id)` to discover houses, then
+`auction_house().auctions(id, house_id)` for one snapshot. Forever also
+offers per-house commodities. Its API is undocumented and may change.
+The [auction example](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/README.md#classic-and-forever-auctions)
+shows how to find IDs and download listings.
 
 ## Examples and API coverage
 
