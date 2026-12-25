@@ -218,3 +218,113 @@ async fn auction_methods_preserve_routes_and_scopes() {
         );
     }
 }
+
+#[tokio::test]
+async fn retries_and_token_refresh_keep_the_original_conditions() {
+    let (server, mut client) = setup(2).await;
+    client.retry_policy = crate::RetryPolicy::exponential().max_delay(std::time::Duration::ZERO);
+    for status in [503, 401, 304] {
+        Mock::given(method("GET"))
+            .and(header("If-None-Match", TAG))
+            .respond_with(ResponseTemplate::new(status))
+            .up_to_n_times(1)
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    let validators = Validators {
+        etag: Some(TAG.into()),
+        last_modified: None,
+    };
+    let result = client
+        .get_href_if_modified::<Value>(Href { href: server.uri() }, &validators)
+        .await
+        .unwrap();
+    assert!(matches!(result, ConditionalResponse::NotModified));
+}
+
+#[tokio::test]
+async fn modified_response_replaces_stale_validators_and_preserves_http_errors() {
+    let (server, client) = setup(1).await;
+    let href = Href { href: server.uri() };
+    let previous = Validators {
+        etag: Some(TAG.into()),
+        last_modified: None,
+    };
+    for response in [
+        ResponseTemplate::new(200)
+            .insert_header("Last-Modified", DATE)
+            .insert_header("ETag", "invalid")
+            .set_body_json(json!({"id":2})),
+        ResponseTemplate::new(404),
+        ResponseTemplate::new(429).insert_header("Retry-After", "12"),
+        ResponseTemplate::new(200).set_body_string("invalid JSON"),
+    ] {
+        Mock::given(method("GET"))
+            .and(header("If-None-Match", TAG))
+            .respond_with(response)
+            .up_to_n_times(1)
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    let poll = || client.get_href_if_modified::<Value>(href.clone(), &previous);
+    let ConditionalResponse::Modified(response) = poll().await.unwrap() else {
+        panic!("missing update")
+    };
+    assert_eq!(response.data["id"], 2);
+    assert_eq!(
+        response.validators(),
+        Validators {
+            last_modified: Some(DATE.into()),
+            etag: None
+        }
+    );
+    assert!(matches!(poll().await, Err(Error::EndpointNotFoundError(_))));
+    let error = poll().await.unwrap_err();
+    assert_eq!(
+        error.http().unwrap().retry_after,
+        Some(std::time::Duration::from_secs(12))
+    );
+    assert!(matches!(poll().await, Err(Error::DeserializationError(_))));
+}
+
+#[cfg(feature = "wow-retail")]
+#[tokio::test]
+async fn retail_snapshot_and_validators_come_from_one_get() {
+    let (server, client) = setup(1).await;
+    for status in [200, 304] {
+        let mut response = ResponseTemplate::new(status);
+        if status == 200 {
+            response = response.insert_header("Last-Modified", DATE).set_body_raw(
+                include_str!("../../tests/fixtures/auctions.json"),
+                "application/json",
+            );
+        }
+        Mock::given(method("GET"))
+            .and(path("/data/wow/connected-realm/42/auctions"))
+            .and(move |r: &wiremock::Request| match status {
+                200 => !r.headers.contains_key("If-Modified-Since"),
+                _ => r
+                    .headers
+                    .get("If-Modified-Since")
+                    .is_some_and(|v| v == DATE),
+            })
+            .respond_with(response)
+            .up_to_n_times(1)
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    let wow = client.world_of_warcraft();
+    let api = wow.auction_house();
+    let first = api.auctions_with_metadata(42).await.unwrap();
+    assert!(!first.data.auctions.is_empty());
+    assert_eq!(first.status, 200);
+    assert!(matches!(
+        api.auctions_if_modified(42, &first.validators())
+            .await
+            .unwrap(),
+        ConditionalResponse::NotModified
+    ));
+}

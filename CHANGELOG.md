@@ -2,6 +2,13 @@
 
 ## 0.5.0 (unreleased)
 
+- Poll auction listings, commodities and house indexes with serializable
+  `Validators`. A conditional HTTP 304 returns `ConditionalResponse::NotModified`
+  without decoding a snapshot. Existing data-only methods remain available.
+- Add `get_href_if_modified` and expose validators on `ApiResponse`.
+  [Migrate from get_last_update](MIGRATION.md#replacing-get_last_update)
+  before its removal in 1.0.0.
+
 - Discover connected realms and auction houses for Classic progression and Era
   with `wow-classic`. Blizzard can return HTTP 404 for a listed realm or house.
 - Discover rulesets, houses, listings and per-house commodities with the
