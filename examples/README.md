@@ -278,8 +278,8 @@ if let Some(house) = houses.auctions.first() {
 
 ## Conditional auction polling
 
-The Git version of Ironforge supports conditional GETs without a separate
-feature. Start with `Validators::default()` for a new market or restore a
+Conditional GETs require no extra feature.
+Start with `Validators::default()` for a new market or restore a
 previously saved value with Serde. The first request returns both the data
 and the response headers. Subsequent requests send `If-Modified-Since` and
 `If-None-Match` when their corresponding validators are available.

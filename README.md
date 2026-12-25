@@ -12,16 +12,8 @@ Install [`ironforge-bnet`](https://crates.io/crates/ironforge-bnet) and import i
 The example uses Tokio. Add both under `[dependencies]` in your `Cargo.toml`.
 
 ```toml
-ironforge-bnet = "0.4.0"
+ironforge-bnet = "0.5.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-```
-
-The published crate supports retail WoW. For the unreleased 0.5.0 features,
-including conditional polling, Classic and Forever, use the Git dependency
-below. Add `rev` with a full commit SHA to pin a specific revision.
-
-```toml
-ironforge-bnet = { git = "https://github.com/Nullpoint-Inc/ironforge", features = ["wow"] }
 ```
 
 ## Look up a realm
@@ -55,11 +47,11 @@ Reuse the same client for other resources. For example, call
 
 ## Classic and Forever auctions
 
-Retail is enabled by default. Use the Git dependency with the `wow` feature
+Retail is enabled by default. Enable the `wow` feature
 to access all editions from the same client.
 
 ```toml
-ironforge-bnet = { git = "https://github.com/Nullpoint-Inc/ironforge", features = ["wow"] }
+ironforge-bnet = { version = "0.5.0", features = ["wow"] }
 ```
 
 For a smaller build, set `default-features = false` and select

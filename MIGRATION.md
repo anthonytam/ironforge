@@ -2,8 +2,7 @@
 
 ## Upgrading from 0.4.0 to 0.5.0
 
-While 0.5.0 is in development, use the [Git dependency](README.md#installation)
-and pin a tested revision with Cargo’s `rev` field. Retail stays enabled by default and its
+Update `ironforge-bnet` to `"0.5.0"`. Retail stays enabled by default and its
 auction and realm types keep their original import paths. If your manifest
 uses `default-features = false`, enable `wow-retail` explicitly to keep retail
 methods. Choose `wow-classic` for both Classic variants and `wow-forever` for
