@@ -116,7 +116,7 @@ impl BlizzardAPIClient {
         namespace: impl AsRef<str>,
         query: &[(String, String)],
     ) -> Result<Response, BlizzardAPIClientError> {
-        self.send_authenticated(api_path, namespace, query, None)
+        self.send_authenticated(api_path, namespace, query, None, &Validators::default())
             .await
     }
 
@@ -127,8 +127,14 @@ impl BlizzardAPIClient {
         token: &super::UserToken,
     ) -> crate::Result<T> {
         decode_json(
-            self.send_authenticated(path, crate::Namespace::Profile, &[], Some(token))
-                .await?,
+            self.send_authenticated(
+                path,
+                crate::Namespace::Profile,
+                &[],
+                Some(token),
+                &Validators::default(),
+            )
+            .await?,
         )
         .await
     }
@@ -138,12 +144,13 @@ impl BlizzardAPIClient {
         feature = "wow-classic",
         feature = "wow-forever"
     ))]
-    async fn send_authenticated(
+    pub(super) async fn send_authenticated(
         &self,
         api_path: String,
         namespace: impl AsRef<str>,
         query: &[(String, String)],
         user: Option<&super::UserToken>,
+        validators: &Validators,
     ) -> crate::Result<Response> {
         let mut url = self.get_api_url();
         url.set_path(&api_path);
@@ -155,7 +162,8 @@ impl BlizzardAPIClient {
             "Battlenet-Namespace",
             crate::namespace::qualify(namespace.as_ref(), self.region),
         );
-        checked(self.send_attempts(request, user).await?, endpoint)
+        self.send_validated_get(request, endpoint, user, validators)
+            .await
     }
 
     pub(crate) async fn send_href(&self, href: Href) -> Result<Response, BlizzardAPIClientError> {
@@ -170,7 +178,7 @@ impl BlizzardAPIClient {
     ) -> crate::Result<Response> {
         let url = self.validated_href(&href)?;
         let endpoint = Endpoint::Link(url.path().to_owned());
-        self.send_validated_get(self.reqwest_client.get(url), endpoint, validators)
+        self.send_validated_get(self.reqwest_client.get(url), endpoint, None, validators)
             .await
     }
 
@@ -178,10 +186,11 @@ impl BlizzardAPIClient {
         &self,
         request: reqwest::RequestBuilder,
         endpoint: Endpoint,
+        user: Option<&super::UserToken>,
         validators: &Validators,
     ) -> crate::Result<Response> {
         let request = validators.apply(request)?;
-        let result = self.send_attempts(request, None).await?;
+        let result = self.send_attempts(request, user).await?;
         // Only an actual conditional GET can succeed without a response body.
         match result {
             Ok(response)

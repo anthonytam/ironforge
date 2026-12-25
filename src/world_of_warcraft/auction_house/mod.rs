@@ -2,32 +2,75 @@ pub mod types;
 
 use self::types::Auctions;
 use super::WorldOfWarcraftClient;
-use crate::api_client::{ApiRequestHelper, BlizzardAPIClientError};
+use crate::api_client::BlizzardAPIClientError;
+use crate::{ApiResponse, ConditionalResponse, Validators};
 
 resource!(AuctionHouseApi, auction_house);
 
+fn auctions_path(realm_id: u32) -> String {
+    format!("/data/wow/connected-realm/{realm_id}/auctions")
+}
+
+fn commodities_path() -> String {
+    "/data/wow/auctions/commodities".into()
+}
+
 impl AuctionHouseApi<'_> {
-    /// Download non-commodity auctions for a connected realm. Pass the connected realm
-    /// ID, which can differ from the individual realm ID. This snapshot may be large.
-    pub async fn auctions(&self, realm_id: u32) -> Result<Auctions, BlizzardAPIClientError> {
+    /// Download listings for a connected realm ID, which can differ from the realm ID.
+    pub async fn auctions(&self, realm_id: u32) -> crate::Result<Auctions> {
+        Ok(self.auctions_with_metadata(realm_id).await?.data)
+    }
+
+    /// Like [Self::auctions], retaining the response headers and status.
+    pub async fn auctions_with_metadata(
+        &self,
+        realm_id: u32,
+    ) -> crate::Result<ApiResponse<Auctions>> {
         self.wow
             .client
-            .request_and_deserialize(
-                format!("/data/wow/connected-realm/{realm_id}/auctions"),
+            .api_with_metadata(auctions_path(realm_id), crate::Namespace::Dynamic)
+            .await
+    }
+
+    /// Poll [Self::auctions] using validators from this exact resource.
+    /// Start with [Validators::default] and keep the previous data on HTTP 304.
+    pub async fn auctions_if_modified(
+        &self,
+        realm_id: u32,
+        validators: &Validators,
+    ) -> crate::Result<ConditionalResponse<Auctions>> {
+        self.wow
+            .client
+            .api_if_modified(
+                auctions_path(realm_id),
                 crate::Namespace::Dynamic,
+                validators,
             )
             .await
     }
 
-    /// Download the region-wide commodity snapshot. Listings use a unit price and
-    /// quantity. This response may be large.
-    pub async fn commodities(&self) -> Result<Auctions, BlizzardAPIClientError> {
+    /// Download the region-wide commodity snapshot with unit prices and quantities.
+    pub async fn commodities(&self) -> crate::Result<Auctions> {
+        Ok(self.commodities_with_metadata().await?.data)
+    }
+
+    /// Like [Self::commodities], retaining the response headers and status.
+    pub async fn commodities_with_metadata(&self) -> crate::Result<ApiResponse<Auctions>> {
         self.wow
             .client
-            .request_and_deserialize(
-                "/data/wow/auctions/commodities".to_string(),
-                crate::Namespace::Dynamic,
-            )
+            .api_with_metadata(commodities_path(), crate::Namespace::Dynamic)
+            .await
+    }
+
+    /// Poll [Self::commodities] using validators from this exact resource.
+    /// Start with [Validators::default] and keep the previous data on HTTP 304.
+    pub async fn commodities_if_modified(
+        &self,
+        validators: &Validators,
+    ) -> crate::Result<ConditionalResponse<Auctions>> {
+        self.wow
+            .client
+            .api_if_modified(commodities_path(), crate::Namespace::Dynamic, validators)
             .await
     }
 }
