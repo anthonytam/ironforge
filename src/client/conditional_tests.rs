@@ -1,0 +1,127 @@
+use super::{ConditionalResponse, Validators, fixtures::setup};
+use crate::{Error, types::Href};
+use serde_json::{Value, json};
+use wiremock::{
+    Mock, ResponseTemplate,
+    matchers::{header, method, path, query_param},
+};
+
+const DATE: &str = "Wed, 21 Oct 2015 07:28:00 GMT";
+const TAG: &str = r#"W/"version-1""#;
+
+#[tokio::test]
+async fn href_round_trips_validators_and_skips_decoding_on_304() {
+    let (server, client) = setup(1).await;
+    let href = Href {
+        href: format!("{}/data?namespace=dynamic-us", server.uri()),
+    };
+    Mock::given(method("GET"))
+        .and(path("/data"))
+        .and(query_param("locale", "en_US"))
+        .and(query_param("namespace", "dynamic-us"))
+        .and(|request: &wiremock::Request| {
+            !request.headers.contains_key("if-none-match")
+                && !request.headers.contains_key("if-modified-since")
+        })
+        .respond_with(
+            ResponseTemplate::new(200)
+                .insert_header("Last-Modified", DATE)
+                .insert_header("ETag", TAG)
+                .set_body_json(json!({"id":9})),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/data"))
+        .and(header("If-None-Match", TAG))
+        // Compare the whole date because the list matcher splits on commas.
+        .and(|r: &wiremock::Request| {
+            r.headers
+                .get("If-Modified-Since")
+                .is_some_and(|v| v == DATE)
+        })
+        .respond_with(ResponseTemplate::new(304))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let ConditionalResponse::Modified(response) = client
+        .get_href_if_modified::<Value>(href.clone(), &Validators::default())
+        .await
+        .unwrap()
+    else {
+        panic!("expected initial data")
+    };
+    assert_eq!(response.data["id"], 9);
+    assert_eq!(
+        response.last_modified(),
+        Some(httpdate::parse_http_date(DATE).unwrap())
+    );
+    assert_eq!(response.etag(), Some(TAG));
+    let saved = serde_json::to_string(&response.validators()).unwrap();
+    let restored = serde_json::from_str(&saved).unwrap();
+    assert!(matches!(
+        client
+            .get_href_if_modified::<Value>(href, &restored)
+            .await
+            .unwrap(),
+        ConditionalResponse::NotModified
+    ));
+}
+
+#[tokio::test]
+async fn rejects_invalid_validators_and_foreign_links_before_authentication() {
+    let (server, client) = setup(0).await;
+    let href = Href { href: server.uri() };
+    for validators in [
+        Validators {
+            last_modified: Some("bad date".into()),
+            etag: None,
+        },
+        Validators {
+            last_modified: None,
+            etag: Some("*".into()),
+        },
+        Validators {
+            last_modified: None,
+            etag: Some("\"tag\"\r\nX-Extra: x".into()),
+        },
+    ] {
+        assert!(matches!(
+            client
+                .get_href_if_modified::<Value>(href.clone(), &validators)
+                .await,
+            Err(Error::ConfigurationError(_))
+        ));
+    }
+    let external = Href {
+        href: "https://example.invalid/data".into(),
+    };
+    assert!(matches!(
+        client
+            .get_href_if_modified::<Value>(external, &Validators::default())
+            .await,
+        Err(Error::InvalidResponseError(_))
+    ));
+}
+
+#[tokio::test]
+async fn unexpected_304_is_an_error_without_conditions() {
+    let (server, client) = setup(1).await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(304))
+        .expect(2)
+        .mount(&server)
+        .await;
+    let href = Href { href: server.uri() };
+    let error = client
+        .get_href_if_modified::<Value>(href.clone(), &Validators::default())
+        .await
+        .unwrap_err();
+    assert_eq!(error.http().unwrap().status, 304);
+    let error = client
+        .get_href_with_metadata::<Value>(href)
+        .await
+        .unwrap_err();
+    assert_eq!(error.http().unwrap().status, 304);
+}
