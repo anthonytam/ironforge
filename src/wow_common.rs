@@ -50,7 +50,11 @@ pub struct AuctionItemModifier {
 
 // Accessors borrow the authenticated client. Endpoint implementations live
 // directly on the resource structs and need no entry in a forwarding table.
-#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
+#[cfg(any(
+    feature = "wow-retail",
+    feature = "wow-classic",
+    feature = "wow-forever"
+))]
 macro_rules! resource {
     ($client:ty, $name:ident, $accessor:ident) => {
         #[doc = concat!("Borrowed access to the `", stringify!($accessor), "` endpoints.")]
@@ -68,7 +72,11 @@ macro_rules! resource {
     };
 }
 
-#[cfg(any(feature = "wow-retail", feature = "wow-classic"))]
+#[cfg(any(
+    feature = "wow-retail",
+    feature = "wow-classic",
+    feature = "wow-forever"
+))]
 pub(crate) use resource;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
