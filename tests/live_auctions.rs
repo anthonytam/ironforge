@@ -6,3 +6,6 @@ mod auctions;
 #[path = "editions/auctions.rs"]
 mod editions;
 mod support;
+
+#[path = "editions/conditional.rs"]
+mod conditional;

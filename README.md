@@ -12,14 +12,16 @@ Install [`ironforge-bnet`](https://crates.io/crates/ironforge-bnet) and import i
 The example uses Tokio. Add both under `[dependencies]` in your `Cargo.toml`.
 
 ```toml
-ironforge-bnet = "0.5.0"
+ironforge-bnet = "0.4.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-To follow development on GitHub, replace the `ironforge-bnet` line with this dependency.
+The published crate supports retail WoW. For the unreleased 0.5.0 features,
+including conditional polling, Classic and Forever, use the Git dependency
+below. Add `rev` with a full commit SHA to pin a specific revision.
 
 ```toml
-ironforge-bnet = { git = "https://github.com/Nullpoint-Inc/ironforge" }
+ironforge-bnet = { git = "https://github.com/Nullpoint-Inc/ironforge", features = ["wow"] }
 ```
 
 ## Look up a realm
@@ -53,11 +55,11 @@ Reuse the same client for other resources. For example, call
 
 ## Classic and Forever auctions
 
-Retail is enabled by default. Use the following dependency to access all WoW
-editions from the same client.
+Retail is enabled by default. Use the Git dependency with the `wow` feature
+to access all editions from the same client.
 
 ```toml
-ironforge-bnet = { version = "0.5.0", features = ["wow"] }
+ironforge-bnet = { git = "https://github.com/Nullpoint-Inc/ironforge", features = ["wow"] }
 ```
 
 For a smaller build, set `default-features = false` and select
@@ -74,6 +76,9 @@ Use `auction_house().index(id)` to discover houses, then
 offers per-house commodities. Its API is undocumented and may change.
 The [auction example](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/README.md#classic-and-forever-auctions)
 shows how to find IDs and download listings.
+
+For repeated scans, [poll with validators](https://github.com/Nullpoint-Inc/ironforge/blob/main/examples/README.md#conditional-auction-polling)
+to skip downloading and decoding unchanged snapshots on HTTP 304.
 
 ## Examples and API coverage
 

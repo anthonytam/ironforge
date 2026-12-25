@@ -275,3 +275,33 @@ if let Some(house) = houses.auctions.first() {
     println!("{} commodity listings", commodities.auctions.len());
 }
 ```
+
+## Conditional auction polling
+
+The Git version of Ironforge supports conditional GETs without a separate
+feature. Start with `Validators::default()` for a new market or restore a
+previously saved value with Serde. The first request returns both the data
+and the response headers. Subsequent requests send `If-Modified-Since` and
+`If-None-Match` when their corresponding validators are available.
+
+| Snapshot | Call on `auction_house()` |
+| --- | --- |
+| Retail listings | `auctions_if_modified(realm_id, &saved)` |
+| Retail commodities | `commodities_if_modified(&saved)` |
+| Classic or Era listings | `auctions_if_modified(realm_id, house_id, &saved)` |
+| Forever listings | `auctions_if_modified(ruleset_id, house_id, &saved)` |
+| Forever commodities | `commodities_if_modified(ruleset_id, house_id, &saved)` |
+
+Here `realm_id` is the connected realm ID. Classic and Forever house indexes
+also support `index_if_modified(scope_id, &saved)`. To make an unconditional
+request with headers, use the corresponding `*_with_metadata` method.
+
+Keep validators separate by edition, region, locale, connected realm or
+ruleset, house and snapshot type. Store `response.validators()` only after
+your snapshot write succeeds. Replace both validators together, even when
+a new response omits one. Keep the last good data and validators on
+`NotModified` or a request failure. A missing market remains an HTTP 404
+error. If a server supplies no usable validators, the next poll performs an
+ordinary GET. Every poll still consumes the client’s request budget.
+
+See the [compiled polling example](../MIGRATION.md#replacing-get_last_update).

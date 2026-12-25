@@ -269,3 +269,16 @@ IRONFORGE_FIELD_AUDIT_DIR="$(mktemp -d)" cargo test --locked --features wow --li
 A Classic market returning HTTP 404 is reported as unavailable. Its response
 schema remains unverified. Other failures, including missing discovery data,
 fail the test. Forever checks require successful responses throughout.
+
+### Conditional snapshot verification
+
+Run the manual revalidation tests separately from the full snapshot suite.
+The tests use the same application credentials and budget. They issue four
+US retail requests and, with Forever enabled, six additional requests.
+An unchanged snapshot should produce HTTP 304. A fresh HTTP 200 must carry
+changed validators. Classic polling has offline contracts while live
+snapshots remain unavailable.
+
+```sh
+cargo test --locked --features wow --test live_auctions -- --ignored conditional:: --nocapture --test-threads=1
+```

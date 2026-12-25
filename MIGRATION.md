@@ -2,7 +2,8 @@
 
 ## Upgrading from 0.4.0 to 0.5.0
 
-Update `ironforge-bnet` to `"0.5.0"`. Retail stays enabled by default and its
+While 0.5.0 is in development, use the [Git dependency](README.md#installation)
+and pin a tested revision with Cargo’s `rev` field. Retail stays enabled by default and its
 auction and realm types keep their original import paths. If your manifest
 uses `default-features = false`, enable `wow-retail` explicitly to keep retail
 methods. Choose `wow-classic` for both Classic variants and `wow-forever` for
@@ -11,6 +12,42 @@ Forever. Use `wow` for all editions.
 The new clients share the application credentials and quota of the original
 `BlizzardAPIClient`. Classic and Forever require a house ID for listings.
 Only retail has region-wide commodities. See the [auction example](examples/README.md#classic-and-forever-auctions).
+
+### Replacing get_last_update
+
+`WorldOfWarcraftClient::get_last_update` makes a GET even if you only want
+the timestamp. It is deprecated for removal in 1.0.0. Use
+`client.get_href_with_metadata::<T>(href)` to obtain both the data and
+`response.last_modified()` as an optional `SystemTime`. To poll a link, use
+`client.get_href_if_modified::<T>(href, &validators)`.
+
+For auctions, start with empty validators. The following example commits the
+replacement validators only after processing succeeds.
+
+```no_run
+use ironforge::{ConditionalResponse, Validators, WorldOfWarcraftClient};
+use ironforge::world_of_warcraft::auction_house::types::Auctions;
+
+async fn poll(
+    wow: &WorldOfWarcraftClient,
+    realm_id: u32,
+    saved: &mut Validators,
+    process: impl FnOnce(Auctions) -> ironforge::Result<()>,
+) -> ironforge::Result<()> {
+    match wow.auction_house().auctions_if_modified(realm_id, saved).await? {
+        ConditionalResponse::Modified(response) => {
+            let next = response.validators();
+            process(response.data)?;
+            *saved = next;
+        }
+        ConditionalResponse::NotModified => {}
+    }
+    Ok(())
+}
+```
+
+See [conditional polling](examples/README.md#conditional-auction-polling) for
+storage and market selection.
 
 ## Upgrading from 0.3.1 to 0.4.0
 
